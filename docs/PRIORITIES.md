@@ -44,7 +44,7 @@ Checklist de mejoras técnicas priorizadas por impacto. Se marca [x] al completa
 - [x] A7 — Threat intelligence (CISA KEV)
 - [x] A8 — Anti prompt injection (escaneo de codigo fuente)
 - [x] **A9 — Secrets en git history**: `GitSecretsScanner` en `scripts/core/git_secrets.py` escanea git log -p con 10 patrones de secrets. CLI `git-secrets`. Tests en `tests/test_git_secrets.py` (9 tests).
-- [ ] **A10 — Analisis de specs OpenAPI/Swagger**: Parsear specs de API y detectar endpoints inseguros, auth faltante, etc.
+- [x] **A10 — Analisis de specs OpenAPI/Swagger**: `OpenAPIAnalyzer` en `scripts/static_analysis/openapi_analyzer.py` detecta endpoints sin auth, sensibles expuestos y schemes debiles. CLI `openapi-scan`. Tests en `tests/test_openapi_analyzer.py` (12 tests).
 - [ ] **A11 — Analizador nativo Go**: Reglas de seguridad para codigo Go (similar a los analizadores JS/TS/PHP).
 - [ ] **A12 — Multi-idioma (i18n)**: Soporte para ingles ademas del espanol actual.
 

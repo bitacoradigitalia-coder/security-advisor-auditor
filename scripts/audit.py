@@ -471,6 +471,14 @@ Examples:
     git_secrets.add_argument('--json', action='store_true', help='Salida en formato JSON')
     git_secrets.add_argument('--list-patterns', action='store_true', help='Listar patrones de deteccion')
     
+    # ========================================================================
+    # OPENAPI-SCAN COMMAND - Análisis de specs OpenAPI/Swagger
+    # ========================================================================
+    openapi_scan = commands.add_parser('openapi-scan', help='Analizar specs OpenAPI/Swagger en busca de problemas de seguridad')
+    openapi_scan.add_argument('target', type=str, help='Archivo de spec o directorio')
+    openapi_scan.add_argument('--output', type=Path, help='Directorio de salida para el reporte')
+    openapi_scan.add_argument('--json', action='store_true', help='Salida en formato JSON')
+    
     commands.add_parser('tools', help='Herramientas disponibles')
     
     # ========================================================================
@@ -590,6 +598,9 @@ Examples:
         
         elif args.command == 'git-secrets':
             return _handle_git_secrets(args)
+        
+        elif args.command == 'openapi-scan':
+            return _handle_openapi_scan(args)
         
         elif args.command == 'ai-defense':
             _handle_ai_defense(args)
@@ -2277,6 +2288,84 @@ def _handle_git_secrets(args):
         print(f"\n[+] Reporte guardado en {path}")
     
     return 0 if len(result.findings) == 0 else 1
+
+
+def _handle_openapi_scan(args):
+    """Handle openapi-scan command - analyze OpenAPI/Swagger specs."""
+    from scripts.static_analysis.openapi_analyzer import OpenAPIAnalyzer
+    from pathlib import Path
+    import json
+    
+    analyzer = OpenAPIAnalyzer()
+    target = Path(args.target)
+    
+    if target.is_dir():
+        results = analyzer.analyze_directory(str(target))
+        all_findings = []
+        for r in results:
+            all_findings.extend(r.findings)
+        total_endpoints = sum(r.total_endpoints for r in results)
+        total_no_auth = sum(r.endpoints_without_auth for r in results)
+        
+        output = {
+            'specs_analyzed': len(results),
+            'total_endpoints': total_endpoints,
+            'endpoints_without_auth': total_no_auth,
+            'findings': [f.to_dict() for f in all_findings],
+        }
+        
+        if args.json:
+            print(json.dumps(output, indent=2, ensure_ascii=False))
+        else:
+            print("=" * 60)
+            print("OPENAPI/SCAFFOLD SECURITY SCAN")
+            print("=" * 60)
+            print(f"\nSpecs analizadas: {len(results)}")
+            print(f"Total endpoints: {total_endpoints}")
+            print(f"Endpoints sin auth: {total_no_auth}")
+            print(f"Findings: {len(all_findings)}")
+            if all_findings:
+                print("\n--- Findings ---")
+                for f in all_findings[:20]:
+                    print(f"  [{f.severity.upper()}] {f.rule_id}: {f.name}")
+                    print(f"      {f.method} {f.path} — {f.description[:60]}")
+    
+    elif target.is_file():
+        result = analyzer.analyze_file(str(target))
+        
+        if args.json:
+            print(json.dumps(result.to_dict(), indent=2, ensure_ascii=False))
+        else:
+            print("=" * 60)
+            print("OPENAPI SPEC SECURITY SCAN")
+            print("=" * 60)
+            print(f"\nAPI: {result.info_title} (v{result.api_version})")
+            print(f"Total endpoints: {result.total_endpoints}")
+            print(f"Endpoints sin auth: {result.endpoints_without_auth}")
+            print(f"Findings: {len(result.findings)}")
+            if result.findings:
+                print("\n--- Findings ---")
+                for f in result.findings:
+                    print(f"  [{f.severity.upper()}] {f.rule_id}: {f.name}")
+                    print(f"      {f.method} {f.path} — {f.description[:60]}")
+    
+    else:
+        print(f"[-] Objetivo no encontrado: {args.target}", file=sys.stderr)
+        return 2
+    
+    if args.output:
+        args.output.mkdir(parents=True, exist_ok=True)
+        path = args.output / 'openapi-scan.json'
+        if target.is_dir():
+            data = output
+        else:
+            data = result.to_dict()
+        with open(path, 'w', encoding='utf-8') as f:
+            json.dump(data, f, indent=2, ensure_ascii=False)
+        print(f"\n[+] Reporte guardado en {path}")
+    
+    total_f = len(all_findings) if target.is_dir() else len(result.findings)
+    return 0 if total_f == 0 else 1
 
 
 def _handle_ai_defense(args):

@@ -1,0 +1,41 @@
+openapi: 3.0.0
+info:
+  title: Test API
+  version: 1.0.0
+
+paths:
+  /users:
+    get:
+      summary: List users
+      responses:
+        '200':
+          description: OK
+    post:
+      summary: Create user
+      security:
+        - api_key: []
+      responses:
+        '201':
+          description: Created
+  /admin/users:
+    get:
+      summary: Admin list users
+      responses:
+        '200':
+          description: OK
+  /debug:
+    get:
+      summary: Debug endpoint
+      responses:
+        '200':
+          description: OK
+
+components:
+  securitySchemes:
+    api_key:
+      type: apiKey
+      name: X-API-Key
+      in: header
+    basic_auth:
+      type: http
+      scheme: basic
