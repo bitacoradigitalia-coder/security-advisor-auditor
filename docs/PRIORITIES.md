@@ -1,6 +1,6 @@
 # Prioridades de Desarrollo
 
- roadmap priorizado para Security Advisor Auditor. Las prioridades P0 ya fueron completadas (ver CHANGELOG).
+Roadmap priorizado para Security Advisor Auditor.
 
 ## Completadas ✅
 
@@ -8,6 +8,10 @@
 |----|-------|-------------|
 | P0-1 | Refactor `audit.py` | Movido `import os` al top, eliminada línea duplicada en `_handle_idor`, header versionado corregido |
 | P0-2 | Unificar versionado | README, audit.py, SKILL.md ahora dicen v2.3.0 |
+| P1-2 | Subcommand `audit.py iac` | `IaCAnalyzer` expuesto como subcomando CLI |
+| P1-3 | Subcommand `audit.py oob` | `OOBServer` expuesto como subcomando CLI |
+| P1-4 | Subcommand `audit.py sca` | SCA migrado a subcomando de `audit.py` |
+| P1-5 | Cerrar issues huérfanos | Issues #9 (M15) y #10 (M16) cerrados |
 
 ---
 
@@ -18,10 +22,6 @@
 | ID | Tarea | Descripción | Issues relacionados |
 |----|-------|-------------|---------------------|
 | P1-1 | Integrar analizadores en `audit.py scan` | Conectar `static_analysis/` (JS, TS, PHP, IaC), SCA e IaC al motor principal `security_auditor/engine.py` para que `scan` los ejecute de forma unificada | roadmap item 2 |
-| P1-2 | Subcommand `audit.py iac` | Exponer `IaCAnalyzer` como subcomando CLI en vez de solo API Python | roadmap |
-| P1-3 | Subcommand `audit.py oob` | Exponer `OOBServer`/`OOBScanner` como subcomando CLI | roadmap |
-| P1-4 | Subcommand `audit.py sca` | Migrar `scripts/sca/cli.py` a subcomando de `audit.py` | roadmap |
-| P1-5 | Cerrar issues huérfanos | M15 y M16 están implementados pero issues #9 y #10 siguen abiertos | #9, #10 |
 
 ### P2 — Media Prioridad (Camino a Purple Team)
 

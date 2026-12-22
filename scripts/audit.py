@@ -235,6 +235,32 @@ Examples:
     cvss.add_argument('--json', action='store_true', help='Salida en formato JSON')
     
     # ========================================================================
+    # IAC COMMAND - Análisis de Infraestructura como Código (M13)
+    # ========================================================================
+    iac = commands.add_parser('iac', help='Análisis de IaC: Dockerfile, K8s, Terraform, GitHub Actions')
+    iac.add_argument('target', type=str, help='Directorio a escanear')
+    iac.add_argument('--output', type=Path, required=True, help='Directorio de salida')
+    iac.add_argument('--format', type=str, default='json',
+                     choices=['json', 'markdown'], help='Formato de salida')
+    
+    # ========================================================================
+    # OOB COMMAND - Canal out-of-band para vulnerabilidades ciegas (M11)
+    # ========================================================================
+    oob = commands.add_parser('oob', help='Servidor OOB para callbacks de vulnerabilidades ciegas')
+    oob.add_argument('--output', type=Path, help='Directorio de salida para callbacks')
+    oob.add_argument('--timeout', type=int, default=60, help='Timeout en segundos para esperar callbacks')
+    
+    # ========================================================================
+    # SCA COMMAND - Software Composition Analysis (M12)
+    # ========================================================================
+    sca = commands.add_parser('sca', help='SCA: SBOM CycloneDX + advisories OSV')
+    sca.add_argument('--requirements', type=Path, default=Path('requirements.txt'),
+                     help='Archivo requirements.txt a auditar')
+    sca.add_argument('--output', type=Path, required=True, help='Directorio de salida')
+    sca.add_argument('--online', action='store_true',
+                     help='Consultar OSV.dev online (requiere alcance autorizado)')
+    
+    # ========================================================================
     # AI-DEFENSE COMMAND - Detección de ataques de IA adversaria
     # ========================================================================
     ai_defense = commands.add_parser('ai-defense', help='Detección de ataques de IA adversaria')
@@ -399,6 +425,15 @@ Examples:
         
         elif args.command == 'cvss':
             _handle_cvss(args)
+        
+        elif args.command == 'iac':
+            _handle_iac(args)
+        
+        elif args.command == 'oob':
+            _handle_oob(args)
+        
+        elif args.command == 'sca':
+            _handle_sca(args)
         
         elif args.command == 'ai-defense':
             _handle_ai_defense(args)
@@ -1120,6 +1155,142 @@ def _handle_cvss(args):
         print(f"Exploitability Score: {score.exploitability_score}")
         print(f"Severity: {score.severity}")
         print("=" * 40)
+
+
+def _handle_iac(args):
+    """Handle IaC scanning command (M13)."""
+    from scripts.static_analysis.iac_analyzer import IaCAnalyzer
+    import json
+    
+    args.output.mkdir(parents=True, exist_ok=True)
+    
+    analyzer = IaCAnalyzer()
+    result = analyzer.analyze_directory(args.target)
+    
+    # Save JSON result
+    json_path = args.output / 'iac-results.json'
+    with open(json_path, 'w', encoding='utf-8') as f:
+        json.dump(result.to_dict(), f, indent=2, ensure_ascii=False)
+    
+    # Save Markdown report if requested
+    if args.format == 'markdown':
+        md_path = args.output / 'iac-report.md'
+        with open(md_path, 'w', encoding='utf-8') as f:
+            f.write(f"# IaC Security Report\n\n")
+            f.write(f"**Target:** {result.target}\n\n")
+            f.write(f"**Files scanned:** {result.statistics.get('files_scanned', 0)}\n\n")
+            f.write(f"## Findings ({len(result.findings)})\n\n")
+            for finding in result.findings:
+                f.write(f"### [{finding.severity.upper()}] {finding.title}\n\n")
+                f.write(f"- **File:** {finding.file}\n")
+                f.write(f"- **Rule:** {finding.id}\n")
+                f.write(f"- **Message:** {finding.message}\n")
+                f.write(f"- **Remediation:** {finding.remediation}\n\n")
+        print(f"[+] Reporte Markdown: {md_path}")
+    
+    print(f"[+] Escaneo IaC completado")
+    print(f"[+] Archivos escaneados: {result.statistics.get('files_scanned', 0)}")
+    print(f"[+] Findings: {len(result.findings)}")
+    print(f"[+] Resultados guardados en {json_path}")
+    
+    if result.findings:
+        print("\n[!] Vulnerabilidades detectadas:")
+        for finding in result.findings:
+            print(f"  - [{finding.severity.upper()}] {finding.title} en {finding.file}")
+
+
+def _handle_oob(args):
+    """Handle OOB server command (M11)."""
+    from scripts.core.oob import OOBServer
+    import json
+    import time
+    
+    server = OOBServer()
+    url = server.start()
+    interaction_id = server.new_interaction()
+    callback_url = server.url_for(interaction_id)
+    
+    print(f"[+] Servidor OOB iniciado en {url}")
+    print(f"[+] Interaction ID: {interaction_id}")
+    print(f"[+] URL de callback: {callback_url}")
+    print(f"[+] Esperando callbacks durante {args.timeout} segundos... (Ctrl+C para salir)")
+    print(f"[+] Inyecta esta URL en tus payloads para recibir callbacks")
+    
+    callbacks = []
+    try:
+        end_time = time.time() + args.timeout
+        while time.time() < end_time:
+            time.sleep(1)
+            new_cbs = server.get_callbacks(interaction_id)
+            for cb in new_cbs:
+                if cb not in callbacks:
+                    callbacks.append(cb)
+                    print(f"\n[!] Callback recibido: {cb.interaction_id} desde {cb.remote_addr}")
+                    print(f"    Method: {cb.method} | Path: {cb.path}")
+        
+    except KeyboardInterrupt:
+        print("\n[+] Interrumpido por el usuario")
+    finally:
+        server.stop()
+    
+    # Save callbacks if output directory specified
+    if args.output and callbacks:
+        args.output.mkdir(parents=True, exist_ok=True)
+        json_path = args.output / 'oob-callbacks.json'
+        with open(json_path, 'w', encoding='utf-8') as f:
+            json.dump([cb.to_dict() for cb in callbacks], f, indent=2, ensure_ascii=False)
+        print(f"[+] Callbacks guardados en {json_path}")
+    
+    print(f"\n[+] Total callbacks recibidos: {len(callbacks)}")
+
+
+def _handle_sca(args):
+    """Handle SCA scanning command (M12)."""
+    from scripts.sca.sbom import SBOMGenerator, parse_requirements
+    from scripts.sca.osv_client import OSVClient
+    from scripts.sca.scanner import SCAScanner
+    import json
+    
+    args.output.mkdir(parents=True, exist_ok=True)
+    
+    scope_manager = None
+    if args.online:
+        try:
+            from scripts.core.scope_manager import ScopeManager, ScopeConfig
+            scope_manager = ScopeManager(ScopeConfig())
+        except Exception as exc:
+            print(f"[!] ScopeManager no disponible: {exc}", file=sys.stderr)
+    
+    sbom_gen = SBOMGenerator().from_requirements(args.requirements)
+    entries = parse_requirements(args.requirements)
+    
+    osv = OSVClient(offline=not args.online, scope_manager=scope_manager)
+    scanner = SCAScanner(osv_client=osv)
+    results = scanner.scan_requirements(entries)
+    
+    # Save SBOM
+    sbom_gen.to_json(args.output / "sbom.json")
+    
+    # Save report
+    report = {
+        "tool": "SCAScanner",
+        "requirements": str(args.requirements),
+        "mode": "online" if args.online else "offline",
+        "dependencies": len(entries),
+        "vulnerable": [r.to_dict() for r in results],
+    }
+    report_path = args.output / "sca-report.json"
+    with open(report_path, "w", encoding="utf-8") as handle:
+        json.dump(report, handle, indent=2, ensure_ascii=False)
+        handle.write("\n")
+    
+    print(f"[+] SBOM: {args.output / 'sbom.json'}")
+    print(f"[+] Reporte: {report_path}")
+    print(f"[+] Dependencias: {len(entries)} | vulnerables: {len(results)}")
+    for item in results:
+        adv = item.advisory
+        print(f"    [{adv.severity.upper()}] {item.package}@{item.version} "
+              f"{adv.advisory_id} -> fix: {adv.fixed}")
 
 
 def _handle_ai_defense(args):

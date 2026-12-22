@@ -4,6 +4,12 @@
 
 ### Mejoras v2.3
 
+16. **Subcommands CLI: `iac`, `oob`, `sca`** (2026-11-11): Agregados subcommands al CLI principal `scripts/audit.py` para exponer features que antes eran solo API Python o CLI separadas:
+    - `audit.py iac DIR --output DIR`: Escaneo IaC (Dockerfile, K8s, Terraform, GitHub Actions) usando `IaCAnalyzer`
+    - `audit.py oob --timeout N`: Servidor OOB local para callbacks de vulnerabilidades ciegas usando `OOBServer`
+    - `audit.py sca --requirements FILE --output DIR [--online]`: SCA con SBOM CycloneDX + advisories OSV
+    También: refactor de `audit.py` (import `os` movido al top, eliminada línea duplicada) y unificación de versionado a v2.3.0 en README, SKILL.md y header del CLI.
+
 14. **M15 - Detección Diferencial IDOR/BOLA Multi-Sesión** (2026-11-09): `scripts/pentesting/differential.py` (`DifferentialTester` con comparación de respuestas entre sesiones, detección de divergencias de status code, longitud de contenido y estructura JSON, generación automática de Findings con evidencia). CLI: `python scripts/audit.py idor https://example.com --session1 admin --session2 user --output ./results`. Tests en `tests/test_differential.py`.
 
 15. **M16 - Exportación SARIF + Calculadora CVSS 3.1** (2026-11-09): `scripts/core/cvss.py` (`CVSSCalculator` con soporte completo para CVSS v3.1, vectores predefinidos para vulnerabilidades comunes, cálculo de base/impact/exploitability scores) y `scripts/reporting/sarif.py` (`SarifExporter` con exportación a SARIF 2.1.0, mapeo de severidad, inclusión de CWE/CVSS en propiedades). CLI: `python scripts/audit.py cvss --vuln-type sqli --json` y `python scripts/audit.py report audit.json --output report.sarif.json --format sarif`. Tests en `tests/test_cvss.py` y `tests/test_sarif.py`.
