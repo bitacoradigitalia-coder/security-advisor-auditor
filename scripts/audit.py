@@ -714,6 +714,17 @@ def _run_additional_analyzers(repository, output_dir):
     except Exception as e:
         print(f'  [PHP] Error: {type(e).__name__}')
     
+    # Go Analyzer
+    try:
+        from scripts.static_analysis.go_analyzer import GoAnalyzer
+        go = GoAnalyzer()
+        go_result = go.analyze_directory(repository)
+        if go_result.findings:
+            results['go'] = go_result.to_dict()
+            print(f'  [Go] {len(go_result.findings)} findings')
+    except Exception as e:
+        print(f'  [Go] Error: {type(e).__name__}')
+    
     # Enrich findings with OWASP/ASVS mapping (M17)
     try:
         from scripts.core.owasp_mapper import OwaspMapper
