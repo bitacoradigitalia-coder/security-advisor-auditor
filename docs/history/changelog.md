@@ -4,6 +4,8 @@
 
 ### Mejoras v2.3
 
+17. **Scan con analizadores adicionales (`--with-analyzers`)** (2026-11-11): El comando `audit.py scan` ahora soporta el flag `--with-analyzers` que ejecuta analizadores nativos adicionales (JavaScript, TypeScript, PHP, IaC) y guarda sus resultados en `analyzers-results.json` dentro del directorio de salida. Los resultados del motor principal (schema v2.0) se preservan intactos; los analizadores adicionales se guardan aparte por incompatibilidad de schemas.
+
 16. **Subcommands CLI: `iac`, `oob`, `sca`** (2026-11-11): Agregados subcommands al CLI principal `scripts/audit.py` para exponer features que antes eran solo API Python o CLI separadas:
     - `audit.py iac DIR --output DIR`: Escaneo IaC (Dockerfile, K8s, Terraform, GitHub Actions) usando `IaCAnalyzer`
     - `audit.py oob --timeout N`: Servidor OOB local para callbacks de vulnerabilidades ciegas usando `OOBServer`

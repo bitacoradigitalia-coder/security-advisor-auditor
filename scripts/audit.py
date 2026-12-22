@@ -95,6 +95,8 @@ Examples:
     scan.add_argument('--max-ast-nodes', type=int, default=50000)
     scan.add_argument('--max-call-depth', type=int, default=4)
     scan.add_argument('--legacy-report', action='store_true', help='Exportar únicamente campos del contrato v2.0')
+    scan.add_argument('--with-analyzers', action='store_true',
+                      help='Ejecutar analizadores adicionales (JS, TS, PHP, IaC) y guardar resultados aparte')
     
     # Active scanning options
     scan.add_argument('--active', action='store_true', help='Habilitar escaneo activo')
@@ -460,6 +462,7 @@ Examples:
 def _handle_static_scan(args):
     """Handle static code analysis (original functionality)."""
     from pathlib import Path
+    import json
     
     repository = Path(args.target)
     if not repository.is_dir():
@@ -484,6 +487,66 @@ def _handle_static_scan(args):
     
     write_outputs(data, args.output, repository)
     print(f'Informe generado; observaciones registradas: {len(data["findings"])}')
+    
+    # Execute additional analyzers if requested
+    if args.with_analyzers:
+        _run_additional_analyzers(repository, args.output)
+
+
+def _run_additional_analyzers(repository, output_dir):
+    """Run JS/TS/PHP/IaC analyzers and save results separately."""
+    results = {}
+    
+    # IaC Analyzer
+    try:
+        from scripts.static_analysis.iac_analyzer import IaCAnalyzer
+        iac = IaCAnalyzer()
+        iac_result = iac.analyze_directory(repository)
+        if iac_result.findings:
+            results['iac'] = iac_result.to_dict()
+            print(f'  [IaC] {len(iac_result.findings)} findings')
+    except Exception as e:
+        print(f'  [IaC] Error: {type(e).__name__}')
+    
+    # JS Analyzer
+    try:
+        from scripts.static_analysis.js_analyzer import JavaScriptAnalyzer
+        js = JavaScriptAnalyzer()
+        js_result = js.analyze_directory(repository)
+        if js_result.findings:
+            results['javascript'] = js_result.to_dict()
+            print(f'  [JS] {len(js_result.findings)} findings')
+    except Exception as e:
+        print(f'  [JS] Error: {type(e).__name__}')
+    
+    # TS Analyzer
+    try:
+        from scripts.static_analysis.ts_analyzer import TypeScriptAnalyzer
+        ts = TypeScriptAnalyzer()
+        ts_result = ts.analyze_directory(repository)
+        if ts_result.findings:
+            results['typescript'] = ts_result.to_dict()
+            print(f'  [TS] {len(ts_result.findings)} findings')
+    except Exception as e:
+        print(f'  [TS] Error: {type(e).__name__}')
+    
+    # PHP Analyzer
+    try:
+        from scripts.static_analysis.php_analyzer import PHPAnalyzer
+        php = PHPAnalyzer()
+        php_result = php.analyze_directory(repository)
+        if php_result.findings:
+            results['php'] = php_result.to_dict()
+            print(f'  [PHP] {len(php_result.findings)} findings')
+    except Exception as e:
+        print(f'  [PHP] Error: {type(e).__name__}')
+    
+    # Save results
+    if results:
+        analyzers_path = output_dir / 'analyzers-results.json'
+        with open(analyzers_path, 'w', encoding='utf-8') as f:
+            json.dump(results, f, indent=2, ensure_ascii=False)
+        print(f'[+] Resultados de analizadores guardados en {analyzers_path}')
 
 
 def _handle_active_scan(args, scope_manager=None, engagement_manager=None, engagement_id=None):

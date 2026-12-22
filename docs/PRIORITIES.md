@@ -12,16 +12,7 @@ Roadmap priorizado para Security Advisor Auditor.
 | P1-3 | Subcommand `audit.py oob` | `OOBServer` expuesto como subcomando CLI |
 | P1-4 | Subcommand `audit.py sca` | SCA migrado a subcomando de `audit.py` |
 | P1-5 | Cerrar issues huérfanos | Issues #9 (M15) y #10 (M16) cerrados |
-
----
-
-## Próximas Prioridades
-
-### P1 — Alta Prioridad
-
-| ID | Tarea | Descripción | Issues relacionados |
-|----|-------|-------------|---------------------|
-| P1-1 | Integrar analizadores en `audit.py scan` | Conectar `static_analysis/` (JS, TS, PHP, IaC), SCA e IaC al motor principal `security_auditor/engine.py` para que `scan` los ejecute de forma unificada | roadmap item 2 |
+| P1-1 | Integrar analizadores en `audit.py scan` | Flag `--with-analyzers` ejecuta JS/TS/PHP/IaC y guarda resultados aparte |
 
 ### P2 — Media Prioridad (Camino a Purple Team)
 
