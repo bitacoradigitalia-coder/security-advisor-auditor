@@ -8,7 +8,7 @@
 ## Estado global
 - CI: pytest BLOQUEANTE + mypy BLOQUEANTE (0 errores) en `ci-tests.yml`. Los dos deben seguir en verde tras cada paso.
 - Base actual: v2.2.0-alpha (tag d1e7ffd). Fases 1-5 + mejoras 1-10 completadas.
-- Mejoras e issues: M11 ✅ (#5) | M12 ✅ (#6) | M13 ✅ (#7) | M14 ⏳ (#8) | M15 ✅ (#9) | M16 ✅ (#10) | M17 ⏳ (#11) | M18 ⏳ (#12) | M19 ✅ (#13) | M20 ✅ (#14)
+- Mejoras e issues: M11 ✅ (#5) | M12 ✅ (#6) | M13 ✅ (#7) | M14 ⏳ (#8) | M15 ✅ (#9) | M16 ✅ (#10) | M17 ✅ (#11) | M18 ⏳ (#12) | M19 ✅ (#13) | M20 ✅ (#14)
 
 ---
 
@@ -101,13 +101,13 @@ Objetivo: confirmar vulnerabilidades ciegas con canal de retorno (estilo interac
 - [ ] 16.5 CI verde + CHANGELOG + checkpoint. Estado M16 → ✅.
 
 ## M17 — Mapeo OWASP Top 10 (2021) + ASVS 4.0 por hallazgo
-**Estado: ⏳ pendiente | Issue: #11 | Prioridad: MEDIA**
+**Estado: ✅ completado (2026-11-11) | Issue: #11 | Prioridad: MEDIA**
 
-- [ ] 17.1 `references/owasp-mapping.json`: mapa CWE → OWASP Top 10 2021 (A01-A10) → puntos ASVS 4.0 relevantes (versionado, auditable, con fuente).
-- [ ] 17.2 Enriquecer Finding con campos `owasp_category` y `asvs_references` (dataclass retrocompatible con from_dict/to_dict).
-- [ ] 17.3 `ProfessionalReporter`: nuevo informe "por control" (severidad agregada por categoría OWASP + coverage de ASVS probado vs no probado).
-- [ ] 17.4 Tests: mapeo completo para los CWE ya usados por las reglas existentes, informe generado sin romper los formatos actuales.
-- [ ] 17.5 CI verde + CHANGELOG + checkpoint. Estado M17 → ✅.
+- [x] 17.1 `references/owasp-mapping.json`: mapa CWE → OWASP Top 10 2021 (A01-A10) → puntos ASVS 4.0 relevantes (versionado, auditable, con fuente).
+- [x] 17.2 Enriquecer Finding con campos `owasp_category` y `asvs_references` (dataclass retrocompatible con from_dict/to_dict).
+- [x] 17.3 `ProfessionalReporter`: nuevo informe "por control" (severidad agregada por categoría OWASP + coverage de ASVS probado vs no probado). Implementado via CLI `owasp-coverage` y enriquecimiento automatico en `scan --with-analyzers`.
+- [x] 17.4 Tests: mapeo completo para los CWE ya usados por las reglas existentes, informe generado sin romper los formatos actuales.
+- [x] 17.5 CI verde + CHANGELOG + checkpoint. Estado M17 → ✅.
 
 ## M18 — Descubrimiento de endpoints desde bundles JS
 **Estado: ⏳ pendiente | Issue: #12 | Prioridad: MEDIA**

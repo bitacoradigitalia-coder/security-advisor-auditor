@@ -15,6 +15,7 @@ Roadmap priorizado para Security Advisor Auditor.
 | P1-5 | Cerrar issues huérfanos | Issues #9 (M15) y #10 (M16) cerrados |
 | P2-1 | M19: Hash encadenado de evidencias | `EvidenceChain` con `verify_chain()` y CLI `verify-evidence`. Detecta manipulacion de reportes (#13) |
 | P2-2 | M20: Threat modeling STRIDE | `StrideAnalyzer` inventaria componentes y mapea amenazas STRIDE a checks (#14) |
+| P2-3 | M17: Mapeo OWASP/ASVS | `OwaspMapper` enriquece findings con categoria OWASP y refs ASVS (#11) |
 
 ---
 
@@ -24,7 +25,6 @@ Roadmap priorizado para Security Advisor Auditor.
 
 | ID | Tarea | Descripción | Issues relacionados |
 |----|-------|-------------|---------------------|
-| P2-3 | M17: Mapeo OWASP Top 10 + ASVS 4.0 | Mapear findings a controles OWASP ASVS para Blue Team | #11 |
 | P2-4 | M18: Descubrimiento endpoints desde JS bundles | Red Team: descubrir endpoints ocultos en bundles JavaScript | #12 |
 | P2-5 | M14: Verificación XSS en DOM con Playwright | Red Team: verificar XSS en DOM real (opcional, requiere Playwright) | #8 |
 | P2-6 | Loop Red→Blue→Red automatizado | Cuando Red Team confirma vuln, genera regla WAF/SIEM, Blue Team la despliega en simulacion, Red Team re-escanea para validar. Si bloquea → producción | roadmap item 5 |
@@ -54,8 +54,8 @@ Red Team encuentra vuln
 
 **Piezas existentes:**
 - ✅ Red Team: pentesting, fuzzing, IDOR/BOLA, OOB, PoC generator
-- ✅ Blue Team: AI Defense, Scope Manager, Verification Engine, Evidence Chain, Threat Modeling STRIDE
-- 🔄 En camino: M17 (OWASP/ASVS)
+- ✅ Blue Team: AI Defense, Scope Manager, Verification Engine, Evidence Chain, Threat Modeling STRIDE, OWASP/ASVS Mapping
+- 🔄 En camino: M18 (JS endpoints)
 
 **Falta para cerrar el ciclo:**
 - Remediacion automatica con rollback

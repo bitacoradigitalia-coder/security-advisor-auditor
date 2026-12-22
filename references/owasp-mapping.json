@@ -1,0 +1,136 @@
+{
+  "version": "1.0",
+  "owasp_top10_version": "2021",
+  "asvs_version": "4.0",
+  "description": "Mapa CWE -> OWASP Top 10 2021 -> ASVS 4.0 para enriquecer findings con categoria OWASP y referencias ASVS",
+  "owasp_top10": {
+    "A01": "Broken Access Control",
+    "A02": "Cryptographic Failures",
+    "A03": "Injection",
+    "A04": "Insecure Design",
+    "A05": "Security Misconfiguration",
+    "A06": "Vulnerable and Outdated Components",
+    "A07": "Identification and Authentication Failures",
+    "A08": "Software and Data Integrity Failures",
+    "A09": "Security Logging and Monitoring Failures",
+    "A10": "Server-Side Request Forgery (SSRF)"
+  },
+  "asvs_chapters": {
+    "V1": "Architecture, Design and Threat Modeling",
+    "V2": "Authentication",
+    "V3": "Session Management",
+    "V4": "Access Control",
+    "V5": "Validation, Sanitization and Encoding",
+    "V6": "Stored Cryptography",
+    "V7": "Error Handling and Logging",
+    "V8": "Data Protection",
+    "V9": "Communications",
+    "V10": "Malicious Code",
+    "V11": "Business Logic",
+    "V12": "Files and Resources",
+    "V13": "API and Web Service",
+    "V14": "Configuration"
+  },
+  "cwe_mapping": {
+    "CWE-22": {
+      "owasp": ["A01", "A05"],
+      "asvs": ["V4.1", "V12.1"],
+      "description": "Path Traversal - ruta de archivo controlada por usuario"
+    },
+    "CWE-78": {
+      "owasp": ["A03"],
+      "asvs": ["V5.1", "V5.2"],
+      "description": "OS Command Injection - inyeccion de comandos del sistema"
+    },
+    "CWE-79": {
+      "owasp": ["A03"],
+      "asvs": ["V5.3", "V5.4"],
+      "description": "Cross-Site Scripting (XSS) - inyeccion de scripts"
+    },
+    "CWE-88": {
+      "owasp": ["A03"],
+      "asvs": ["V5.1"],
+      "description": "Argument Injection - inyeccion de argumentos"
+    },
+    "CWE-89": {
+      "owasp": ["A03"],
+      "asvs": ["V5.1", "V5.5"],
+      "description": "SQL Injection - inyeccion SQL"
+    },
+    "CWE-95": {
+      "owasp": ["A03", "A08"],
+      "asvs": ["V5.1", "V10.1"],
+      "description": "Eval Injection - evaluacion de codigo dinamico"
+    },
+    "CWE-200": {
+      "owasp": ["A01", "A02"],
+      "asvs": ["V8.1", "V8.2"],
+      "description": "Information Exposure - exposicion de informacion sensible"
+    },
+    "CWE-295": {
+      "owasp": ["A02", "A10"],
+      "asvs": ["V9.1", "V9.2"],
+      "description": "Improper Certificate Validation - validacion TLS desactivada"
+    },
+    "CWE-347": {
+      "owasp": ["A02", "A07"],
+      "asvs": ["V2.4", "V6.1"],
+      "description": "Improper Verification of Cryptographic Signature"
+    },
+    "CWE-502": {
+      "owasp": ["A08", "A03"],
+      "asvs": ["V10.1", "V5.1"],
+      "description": "Deserialization of Untrusted Data - deserializacion peligrosa"
+    },
+    "CWE-639": {
+      "owasp": ["A01"],
+      "asvs": ["V4.1", "V4.2"],
+      "description": "Authorization Bypass Through User-Controlled Key (IDOR/BOLA)"
+    },
+    "CWE-798": {
+      "owasp": ["A07", "A02"],
+      "asvs": ["V2.1", "V8.3"],
+      "description": "Use of Hard-coded Credentials - credenciales hardcodeadas"
+    },
+    "CWE-918": {
+      "owasp": ["A10"],
+      "asvs": ["V13.1", "V9.1"],
+      "description": "Server-Side Request Forgery (SSRF)"
+    },
+    "CWE-1336": {
+      "owasp": ["A04"],
+      "asvs": ["V1.1"],
+      "description": "Bad Practices - practicas de desarrollo inseguras"
+    },
+    "CWE-601": {
+      "owasp": ["A01", "A03"],
+      "asvs": ["V13.1", "V5.3"],
+      "description": "Open Redirect - redireccion no validada"
+    },
+    "CWE-330": {
+      "owasp": ["A02"],
+      "asvs": ["V6.1"],
+      "description": "Use of Insufficiently Random Values - aleatoriedad debil"
+    },
+    "CWE-252": {
+      "owasp": ["A09"],
+      "asvs": ["V7.1"],
+      "description": "Unchecked Return Value - error suprimido"
+    },
+    "CWE-843": {
+      "owasp": ["A03", "A08"],
+      "asvs": ["V5.1", "V10.1"],
+      "description": "Type Confusion - conversion de tipo insegura"
+    },
+    "CWE-494": {
+      "owasp": ["A06", "A08"],
+      "asvs": ["V14.1"],
+      "description": "Download of Code Without Integrity Check - supply chain"
+    },
+    "CWE-250": {
+      "owasp": ["A05"],
+      "asvs": ["V14.1", "V4.1"],
+      "description": "Execution with Unnecessary Privileges - contenedor privilegiado"
+    }
+  }
+}

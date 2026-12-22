@@ -50,6 +50,10 @@ class Finding:
     cvss_score: Optional[float] = None
     cvss_vector: str = ""
     
+    # OWASP/ASVS mapping (M17)
+    owasp_category: List[str] = field(default_factory=list)
+    asvs_references: List[str] = field(default_factory=list)
+    
     def to_dict(self) -> Dict[str, Any]:
         """Convert finding to dictionary."""
         return {
@@ -75,6 +79,8 @@ class Finding:
             'tags': self.tags,
             'cvss_score': self.cvss_score,
             'cvss_vector': self.cvss_vector,
+            'owasp_category': self.owasp_category,
+            'asvs_references': self.asvs_references,
         }
     
     @classmethod
@@ -103,6 +109,8 @@ class Finding:
             tags=data.get('tags', []),
             cvss_score=data.get('cvss_score'),
             cvss_vector=data.get('cvss_vector', ''),
+            owasp_category=data.get('owasp_category', []),
+            asvs_references=data.get('asvs_references', []),
         )
 
 

@@ -368,6 +368,14 @@ Examples:
     threat_model.add_argument('--output', type=Path, help='Directorio de salida para el reporte')
     threat_model.add_argument('--json', action='store_true', help='Salida en formato JSON')
     
+    # ========================================================================
+    # OWASP-COVERAGE COMMAND - Coverage OWASP Top 10 + ASVS (M17)
+    # ========================================================================
+    owasp_coverage = commands.add_parser('owasp-coverage', help='Reporte de coverage OWASP Top 10 + ASVS desde findings JSON (M17)')
+    owasp_coverage.add_argument('findings', type=Path, help='Archivo JSON con findings a analizar')
+    owasp_coverage.add_argument('--output', type=Path, help='Directorio de salida para el reporte')
+    owasp_coverage.add_argument('--json', action='store_true', help='Salida en formato JSON')
+    
     commands.add_parser('tools', help='Herramientas disponibles')
     
     # ========================================================================
@@ -457,6 +465,9 @@ Examples:
         
         elif args.command == 'threat-model':
             _handle_threat_model(args)
+        
+        elif args.command == 'owasp-coverage':
+            _handle_owasp_coverage(args)
         
         elif args.command == 'ai-defense':
             _handle_ai_defense(args)
@@ -561,6 +572,19 @@ def _run_additional_analyzers(repository, output_dir):
             print(f'  [PHP] {len(php_result.findings)} findings')
     except Exception as e:
         print(f'  [PHP] Error: {type(e).__name__}')
+    
+    # Enrich findings with OWASP/ASVS mapping (M17)
+    try:
+        from scripts.core.owasp_mapper import OwaspMapper
+        mapper = OwaspMapper()
+        for tool_key, tool_result in results.items():
+            if isinstance(tool_result, dict) and 'findings' in tool_result:
+                enriched = mapper.enrich_findings_list(tool_result['findings'])
+                tool_result['findings'] = enriched
+                # Add coverage summary per tool
+                tool_result['owasp_coverage'] = mapper.get_coverage_summary(enriched)
+    except Exception as e:
+        print(f'  [OWASP] Error enriqueciendo: {type(e).__name__}')
     
     # Save results
     if results:
@@ -1461,6 +1485,84 @@ def _handle_threat_model(args):
         with open(report_path, 'w', encoding='utf-8') as f:
             json.dump(result.to_dict(), f, indent=2, ensure_ascii=False)
         print(f"\n[+] Reporte guardado en {report_path}")
+
+
+def _handle_owasp_coverage(args):
+    """Handle owasp-coverage command (M17)."""
+    from scripts.core.owasp_mapper import OwaspMapper
+    import json
+    
+    if not args.findings.exists():
+        print(f"[-] Archivo no encontrado: {args.findings}", file=sys.stderr)
+        return 2
+    
+    try:
+        with open(args.findings, 'r', encoding='utf-8') as f:
+            data = json.load(f)
+    except Exception as e:
+        print(f"[-] Error cargando findings: {type(e).__name__}: {e}", file=sys.stderr)
+        return 2
+    
+    # Extraer lista de findings desde el JSON
+    if isinstance(data, dict):
+        findings = data.get('findings', data.get('vulnerable', []))
+        if not findings and 'evidences' in data:
+            findings = data['evidences']
+    elif isinstance(data, list):
+        findings = data
+    else:
+        findings = []
+    
+    mapper = OwaspMapper()
+    
+    # Enriquecer findings
+    enriched = mapper.enrich_findings_list(findings)
+    
+    # Generar resumen de coverage
+    summary = mapper.get_coverage_summary(enriched)
+    
+    if args.json:
+        output = {
+            'summary': summary,
+            'enriched_findings': enriched,
+        }
+        print(json.dumps(output, indent=2, ensure_ascii=False))
+    else:
+        print("=" * 60)
+        print("OWASP TOP 10 + ASVS COVERAGE REPORT")
+        print("=" * 60)
+        print(f"\nTotal findings: {summary['total_findings']}")
+        print(f"Mapeados: {summary['mapped_findings']}")
+        print(f"Sin mapear: {len(summary['unmapped_findings'])}")
+        
+        owasp_cov = summary.get('owasp_coverage', {})
+        if owasp_cov:
+            print("\n--- Coverage OWASP Top 10 ---")
+            mapper_obj = OwaspMapper()
+            for cat, info in sorted(owasp_cov.items()):
+                name = mapper_obj.get_owasp_name(cat)
+                print(f"  [{cat}] {name}: {info['count']} findings")
+        
+        asvs_cov = summary.get('asvs_coverage', {})
+        if asvs_cov:
+            print("\n--- Coverage ASVS 4.0 ---")
+            for ref, info in sorted(asvs_cov.items()):
+                print(f"  [{ref}]: {info['count']} findings")
+        
+        if summary['unmapped_findings']:
+            print(f"\n--- Findings sin mapeo CWE ({len(summary['unmapped_findings'])}) ---")
+            for fid in summary['unmapped_findings'][:10]:
+                print(f"  - {fid}")
+    
+    # Save to output if specified
+    if args.output:
+        args.output.mkdir(parents=True, exist_ok=True)
+        report_path = args.output / 'owasp-coverage.json'
+        with open(report_path, 'w', encoding='utf-8') as f:
+            json.dump({'summary': summary, 'enriched_findings': enriched}, f, indent=2, ensure_ascii=False)
+        print(f"\n[+] Reporte guardado en {report_path}")
+    
+    return 0
 
 
 def _handle_ai_defense(args):
