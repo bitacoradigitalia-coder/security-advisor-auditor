@@ -46,7 +46,16 @@ Checklist de mejoras técnicas priorizadas por impacto. Se marca [x] al completa
 - [x] **A9 — Secrets en git history**: `GitSecretsScanner` en `scripts/core/git_secrets.py` escanea git log -p con 10 patrones de secrets. CLI `git-secrets`. Tests en `tests/test_git_secrets.py` (9 tests).
 - [x] **A10 — Analisis de specs OpenAPI/Swagger**: `OpenAPIAnalyzer` en `scripts/static_analysis/openapi_analyzer.py` detecta endpoints sin auth, sensibles expuestos y schemes debiles. CLI `openapi-scan`. Tests en `tests/test_openapi_analyzer.py` (12 tests).
 - [x] **A11 — Analizador nativo Go**: `GoAnalyzer` en `scripts/static_analysis/go_analyzer.py` con 10 reglas Go (command injection, SQLi, TLS skip, hardcoded secrets, weak random, etc.). Integra en `scan --with-analyzers`. Tests en `tests/test_go_analyzer.py` (13 tests).
-- [ ] **A12 — Multi-idioma (i18n)**: Soporte para ingles ademas del espanol actual.
+- [x] **A12 — Multi-idioma (i18n)**: `i18n` en `scripts/core/i18n.py` con diccionarios ES/EN. Flag global `--lang es|en` y variable SA_LANG. Tests en `tests/test_i18n.py` (12 tests).
+
+---
+
+## Completadas — Resumen A9-A12
+
+- [x] A9 — Secrets en git history
+- [x] A10 — Analisis de specs OpenAPI/Swagger
+- [x] A11 — Analizador nativo Go
+- [x] A12 — Multi-idioma (i18n ES/EN)
 
 ---
 

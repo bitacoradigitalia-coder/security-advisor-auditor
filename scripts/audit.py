@@ -73,6 +73,8 @@ Examples:
     parser.add_argument("--engagement-file", type=str, help="Archivo de engagements (JSON)")
     parser.add_argument("--no-scope-validation", action="store_true",
                     help="Deshabilitar validacion de alcance (NO RECOMENDADO)")
+    parser.add_argument("--lang", type=str, default="es", choices=["es", "en"],
+                    help="Idioma de los mensajes (es, en). Default: es")
     
     # ========================================================================
     # SCAN COMMAND - Análisis completo (estático + activo)
@@ -485,6 +487,13 @@ Examples:
     # Parse arguments and execute
     # ========================================================================
     args = parser.parse_args(argv)
+    
+    # Initialize i18n language
+    try:
+        from scripts.core.i18n import set_language
+        set_language(getattr(args, 'lang', 'es'))
+    except ImportError:
+        pass
 
     # Initialize security components
     scope_manager = None
