@@ -8,17 +8,21 @@ Roadmap priorizado para Security Advisor Auditor.
 |----|-------|-------------|
 | P0-1 | Refactor `audit.py` | Movido `import os` al top, eliminada línea duplicada en `_handle_idor`, header versionado corregido |
 | P0-2 | Unificar versionado | README, audit.py, SKILL.md ahora dicen v2.3.0 |
+| P1-1 | Integrar analizadores en `audit.py scan` | Flag `--with-analyzers` ejecuta JS/TS/PHP/IaC y guarda resultados aparte |
 | P1-2 | Subcommand `audit.py iac` | `IaCAnalyzer` expuesto como subcomando CLI |
 | P1-3 | Subcommand `audit.py oob` | `OOBServer` expuesto como subcomando CLI |
 | P1-4 | Subcommand `audit.py sca` | SCA migrado a subcomando de `audit.py` |
 | P1-5 | Cerrar issues huérfanos | Issues #9 (M15) y #10 (M16) cerrados |
-| P1-1 | Integrar analizadores en `audit.py scan` | Flag `--with-analyzers` ejecuta JS/TS/PHP/IaC y guarda resultados aparte |
+| P2-1 | M19: Hash encadenado de evidencias | `EvidenceChain` con `verify_chain()` y CLI `verify-evidence`. Detecta manipulacion de reportes (#13) |
+
+---
+
+## Próximas Prioridades
 
 ### P2 — Media Prioridad (Camino a Purple Team)
 
 | ID | Tarea | Descripción | Issues relacionados |
 |----|-------|-------------|---------------------|
-| P2-1 | M19: Hash encadenado de evidencias | Sello criptográfico encadenado para detectar manipulacion de reportes. Base para el ciclo Purple Team | #13 |
 | P2-2 | M20: Threat modeling STRIDE | Mapeo de findings a categorias STRIDE para priorizacion de defensas Blue Team | #14 |
 | P2-3 | M17: Mapeo OWASP Top 10 + ASVS 4.0 | Mapear findings a controles OWASP ASVS para Blue Team | #11 |
 | P2-4 | M18: Descubrimiento endpoints desde JS bundles | Red Team: descubrir endpoints ocultos en bundles JavaScript | #12 |
@@ -50,8 +54,8 @@ Red Team encuentra vuln
 
 **Piezas existentes:**
 - ✅ Red Team: pentesting, fuzzing, IDOR/BOLA, OOB, PoC generator
-- ✅ Blue Team: AI Defense, Scope Manager, Verification Engine
-- 🔄 En camino: M19 (hash encadenado), M20 (STRIDE), M17 (OWASP/ASVS)
+- ✅ Blue Team: AI Defense, Scope Manager, Verification Engine, Evidence Chain (hash encadenado)
+- 🔄 En camino: M20 (STRIDE), M17 (OWASP/ASVS)
 
 **Falta para cerrar el ciclo:**
 - Remediacion automatica con rollback

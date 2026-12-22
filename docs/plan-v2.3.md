@@ -8,7 +8,7 @@
 ## Estado global
 - CI: pytest BLOQUEANTE + mypy BLOQUEANTE (0 errores) en `ci-tests.yml`. Los dos deben seguir en verde tras cada paso.
 - Base actual: v2.2.0-alpha (tag d1e7ffd). Fases 1-5 + mejoras 1-10 completadas.
-- Mejoras e issues: M11 ✅ (#5) | M12 ✅ (#6) | M13 ✅ (#7) | M14 ⏳ (#8) | M15 ⏳ (#9) | M16 ⏳ (#10) | M17 ⏳ (#11) | M18 ⏳ (#12) | M19 ⏳ (#13) | M20 ⏳ (#14)
+- Mejoras e issues: M11 ✅ (#5) | M12 ✅ (#6) | M13 ✅ (#7) | M14 ⏳ (#8) | M15 ✅ (#9) | M16 ✅ (#10) | M17 ⏳ (#11) | M18 ⏳ (#12) | M19 ✅ (#13) | M20 ⏳ (#14)
 
 ---
 
@@ -119,13 +119,13 @@ Objetivo: confirmar vulnerabilidades ciegas con canal de retorno (estilo interac
 - [ ] 18.5 CI verde + CHANGELOG + checkpoint. Estado M18 → ✅.
 
 ## M19 — Sello de evidencias con hash encadenado (defensabilidad)
-**Estado: ⏳ pendiente | Issue: #13 | Prioridad: BAJA (diferencial de producto)**
+**Estado: ✅ completado (2026-11-11) | Issue: #13 | Prioridad: BAJA (diferencial de producto)**
 
-- [ ] 19.1 `scripts/core/evidence_chain.py`: al persistir cada evidencia, calcular sha256(prev_hash + evidence_json canónico) y guardar `chain_hash`; génesis documentada.
-- [ ] 19.2 `verify_chain()`: recorre el storage y reporta evidencias alteradas o fuera de orden.
-- [ ] 19.3 CLI: `python scripts/audit.py verify-evidence <storage>` y mención del hash en el reporte.
-- [ ] 19.4 Tests: cadena válida pasa, evidencia manipulada rompe exactamente en su posición, orden alterado detectado.
-- [ ] 19.5 CI verde + CHANGELOG + checkpoint. Estado M19 → ✅.
+- [x] 19.1 `scripts/core/evidence_chain.py`: al persistir cada evidencia, calcular sha256(prev_hash + evidence_json canónico) y guardar `chain_hash`; génesis documentada.
+- [x] 19.2 `verify_chain()`: recorre el storage y reporta evidencias alteradas o fuera de orden.
+- [x] 19.3 CLI: `python scripts/audit.py verify-evidence <storage>` y mención del hash en el reporte.
+- [x] 19.4 Tests: cadena válida pasa, evidencia manipulada rompe exactamente en su posición, orden alterado detectado.
+- [x] 19.5 CI verde + CHANGELOG + checkpoint. Estado M19 → ✅.
 
 ## M20 — Threat modeling ligero (STRIDE)
 **Estado: ⏳ pendiente | Issue: #14 | Prioridad: BAJA**

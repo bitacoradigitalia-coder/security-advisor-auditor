@@ -4,6 +4,8 @@
 
 ### Mejoras v2.3
 
+18. **M19 - Sello de evidencias con hash encadenado** (2026-11-11): `scripts/core/evidence_chain.py` (`EvidenceChain` con `compute_chain_hash()` que calcula `sha256(prev_hash + evidence_json_canonico)`, genesis documentada con `GENESIS_HASH`, y `verify_chain()` que detecta evidencias manipuladas y orden alterado). CLI: `python scripts/audit.py verify-evidence <storage> [--json]` con exit code 1 si la cadena esta comprometida. Tests en `tests/test_evidence_chain.py` (8 tests). Defensabilidad legal: detecting manipulacion de reportes de evidencias.
+
 17. **Scan con analizadores adicionales (`--with-analyzers`)** (2026-11-11): El comando `audit.py scan` ahora soporta el flag `--with-analyzers` que ejecuta analizadores nativos adicionales (JavaScript, TypeScript, PHP, IaC) y guarda sus resultados en `analyzers-results.json` dentro del directorio de salida. Los resultados del motor principal (schema v2.0) se preservan intactos; los analizadores adicionales se guardan aparte por incompatibilidad de schemas.
 
 16. **Subcommands CLI: `iac`, `oob`, `sca`** (2026-11-11): Agregados subcommands al CLI principal `scripts/audit.py` para exponer features que antes eran solo API Python o CLI separadas:

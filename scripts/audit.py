@@ -353,6 +353,13 @@ Examples:
     extract.add_argument('archive', type=Path)
     extract.add_argument('--output', type=Path, required=True)
     
+    # ========================================================================
+    # VERIFY-EVIDENCE COMMAND - Verificacion de cadena de evidencias (M19)
+    # ========================================================================
+    verify_evidence = commands.add_parser('verify-evidence', help='Verificar cadena de hash de evidencias (M19)')
+    verify_evidence.add_argument('storage', type=Path, help='Archivo JSON de evidencias a verificar')
+    verify_evidence.add_argument('--json', action='store_true', help='Salida en formato JSON')
+    
     commands.add_parser('tools', help='Herramientas disponibles')
     
     # ========================================================================
@@ -436,6 +443,9 @@ Examples:
         
         elif args.command == 'sca':
             _handle_sca(args)
+        
+        elif args.command == 'verify-evidence':
+            return _handle_verify_evidence(args)
         
         elif args.command == 'ai-defense':
             _handle_ai_defense(args)
@@ -1354,6 +1364,43 @@ def _handle_sca(args):
         adv = item.advisory
         print(f"    [{adv.severity.upper()}] {item.package}@{item.version} "
               f"{adv.advisory_id} -> fix: {adv.fixed}")
+
+
+def _handle_verify_evidence(args):
+    """Handle verify-evidence command (M19)."""
+    from scripts.core.evidence_chain import EvidenceChain
+    import json
+    
+    if not args.storage.exists():
+        print(f"[-] Archivo no encontrado: {args.storage}", file=sys.stderr)
+        return 2
+    
+    try:
+        chain = EvidenceChain.load(str(args.storage))
+    except Exception as e:
+        print(f"[-] Error cargando cadena: {type(e).__name__}: {e}", file=sys.stderr)
+        return 2
+    
+    result = chain.verify_chain()
+    
+    if args.json:
+        print(json.dumps(result.to_dict(), indent=2, ensure_ascii=False))
+    else:
+        if result.valid:
+            print(f"[+] Cadena integra: {result.total_evidences} evidencias verificadas")
+            summary = chain.get_chain_summary()
+            print(f"    Genesis: {summary['genesis_hash']}")
+            print(f"    Head: {summary['head_hash'][:32]}...")
+        else:
+            print(f"[!] CADENA COMPROMETIDA")
+            print(f"    Total evidencias: {result.total_evidences}")
+            print(f"    Rota en posicion: {result.broken_at}")
+            print(f"    Evidencia: {result.broken_evidence_id}")
+            print(f"    Razon: {result.reason}")
+            for error in result.errors:
+                print(f"    - {error}")
+    
+    return 0 if result.valid else 1
 
 
 def _handle_ai_defense(args):
