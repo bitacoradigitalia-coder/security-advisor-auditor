@@ -4,6 +4,8 @@
 
 ### Mejoras v2.3
 
+23. **Purple Team Loop - Ciclo Red->Blue->Red automatizado** (2026-11-11): `scripts/integrations/purple_team.py` (`PurpleTeamLoop` con `SimulatedWAF` local que no requiere APIs externas). Blue Team genera reglas de deteccion desde findings de Red Team (`DetectionRule` con patron regex por tipo de vuln), Red Team simula attacks y verifica si el WAF los bloquea. Modo iterativo ajusta reglas que no bloquean. CLI: `python scripts/audit.py purple-loop <findings.json> [--output DIR] [--iterative] [--json]`. Tests en `tests/test_purple_team.py` (14 tests).
+
 22. **M14 - Verificacion de XSS en DOM con Playwright** (2026-11-11): `scripts/pentesting/dom_verify.py` (`DOMVerifier` que usa Playwright headless SOLO si esta instalado; sin Playwright retorna PROBABLE sin romper nada). Incluye `verify_dom_xss()` (inyeccion de payload canonico con ID unico) y `verify_reflection()` (payload en parametro). CLI: `python scripts/audit.py dom-verify <url> [--param PARAM] [--payload PAYLOAD] [--output DIR] [--json]`. Tests en `tests/test_dom_verify.py` (9 tests, 2 skipped sin Playwright).
 
 21. **M18 - Descubrimiento de endpoints desde bundles JS** (2026-11-11): `scripts/pentesting/js_harvest.py` (`JSHarvester` con extraccion de rutas de bundles .js via regex, parseo de source maps .js.map (sources + sourcesContent), deteccion de source maps expuestos como information disclosure, deduplicacion y filtrado por scope). CLI: `python scripts/audit.py js-harvest <target> [--output DIR] [--base-url URL] [--json]`. Tests en `tests/test_js_harvest.py` (14 tests) con fixtures `tests/fixtures/js_bundle/` (bundle + source map sinteticos).

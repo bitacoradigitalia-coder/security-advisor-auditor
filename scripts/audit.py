@@ -396,6 +396,15 @@ Examples:
     dom_verify.add_argument('--output', type=Path, help='Directorio de salida para el reporte')
     dom_verify.add_argument('--json', action='store_true', help='Salida en formato JSON')
     
+    # ========================================================================
+    # PURPLE-LOOP COMMAND - Ciclo Red->Blue->Red automatizado
+    # ========================================================================
+    purple_loop = commands.add_parser('purple-loop', help='Ciclo Purple Team: Red encuentra, Blue genera reglas, Red valida bloqueo')
+    purple_loop.add_argument('findings', type=Path, help='Archivo JSON con findings de Red Team')
+    purple_loop.add_argument('--output', type=Path, help='Directorio de salida para reglas y reporte')
+    purple_loop.add_argument('--iterative', action='store_true', help='Modo iterativo: ajusta reglas que no bloquean')
+    purple_loop.add_argument('--json', action='store_true', help='Salida en formato JSON')
+    
     commands.add_parser('tools', help='Herramientas disponibles')
     
     # ========================================================================
@@ -494,6 +503,9 @@ Examples:
         
         elif args.command == 'dom-verify':
             _handle_dom_verify(args)
+        
+        elif args.command == 'purple-loop':
+            _handle_purple_loop(args)
         
         elif args.command == 'ai-defense':
             _handle_ai_defense(args)
@@ -1695,6 +1707,80 @@ def _handle_dom_verify(args):
         print(f"\n[+] Reporte guardado en {report_path}")
     
     return 0 if result.status == "CONFIRMED" else 1
+
+
+def _handle_purple_loop(args):
+    """Handle purple-loop command - Red->Blue->Red cycle."""
+    from scripts.integrations.purple_team import PurpleTeamLoop
+    import json
+    
+    if not args.findings.exists():
+        print(f"[-] Archivo no encontrado: {args.findings}", file=sys.stderr)
+        return 2
+    
+    try:
+        with open(args.findings, 'r', encoding='utf-8') as f:
+            data = json.load(f)
+    except Exception as e:
+        print(f"[-] Error cargando findings: {type(e).__name__}: {e}", file=sys.stderr)
+        return 2
+    
+    # Extraer lista de findings
+    if isinstance(data, dict):
+        findings = data.get('findings', data.get('vulnerable', []))
+    elif isinstance(data, list):
+        findings = data
+    else:
+        findings = []
+    
+    loop = PurpleTeamLoop()
+    
+    if args.iterative:
+        result = loop.run_iterative_cycle(findings)
+    else:
+        result = loop.run_cycle(findings)
+    
+    if args.json:
+        print(json.dumps(result.to_dict(), indent=2, ensure_ascii=False))
+    else:
+        print("=" * 60)
+        print("PURPLE TEAM LOOP - Red -> Blue -> Red")
+        print("=" * 60)
+        print(f"\nCycle ID: {result.cycle_id}")
+        print(f"Findings procesados: {result.findings_processed}")
+        print(f"Reglas generadas: {result.rules_generated}")
+        print(f"Ataques bloqueados: {result.rules_blocked_attacks}")
+        print(f"Ataques no bloqueados: {result.rules_failed_to_block}")
+        
+        if result.iterations:
+            print("\n--- Iteraciones ---")
+            for it in result.iterations:
+                status = "[BLOCKED]" if it.get('blocked') else "[ALLOWED]"
+                print(f"  {status} {it.get('finding_id', 'N/A')} -> {it.get('waf_action', 'N/A')}")
+        
+        if result.rules:
+            print("\n--- Reglas generadas ---")
+            for r in result.rules:
+                print(f"  [{r.rule_id}] {r.name} (action={r.action}, hits={r.hit_count})")
+        
+        print(f"\n--- WAF Stats ---")
+        for k, v in result.waf_stats.items():
+            print(f"  {k}: {v}")
+    
+    # Save to output if specified
+    if args.output:
+        args.output.mkdir(parents=True, exist_ok=True)
+        # Save cycle result
+        report_path = args.output / 'purple-cycle.json'
+        with open(report_path, 'w', encoding='utf-8') as f:
+            json.dump(result.to_dict(), f, indent=2, ensure_ascii=False)
+        # Save WAF rules
+        rules_path = args.output / 'waf-rules.json'
+        loop.save_rules(str(rules_path))
+        print(f"\n[+] Reporte guardado en {report_path}")
+        print(f"[+] Reglas WAF guardadas en {rules_path}")
+    
+    return 0
 
 
 def _handle_ai_defense(args):
