@@ -33,7 +33,16 @@ Checklist de mejoras técnicas priorizadas por impacto. Se marca [x] al completa
 - [x] **A5 — Coverage + linting en CI**: CI actualizado con pytest-cov, ruff, Codecov. Pre-commit config en `.pre-commit-config.yaml`.
 - [x] **A6 — Reportes de cumplimiento**: `ComplianceReporter` en `scripts/reporting/compliance.py` mapea CWE a controles PCI-DSS/HIPAA/GDPR/SOC2. CLI `compliance --standard all`. Tests en `tests/test_compliance.py` (11 tests).
 - [x] **A7 — Threat intelligence (CISA KEV)**: `ThreatIntel` en `scripts/core/threat_intel.py` carga catalogo KEV y prioriza findings por match CVE/CWE. CLI `threat-intel`. Tests en `tests/test_threat_intel.py` (10 tests).
-- [ ] **A8 — Anti prompt injection**: Mejoras en la deteccion de prompt injection en el contenido escaneado (AI Defense).
+- [x] **A8 — Anti prompt injection**: `PromptInjectionScanner` en `scripts/ai_defense/prompt_injection_scanner.py` detecta 8 patrones de PI embebida en codigo fuente. CLI `pi-scan` y flag `scan --pi-scan`. Tests en `tests/test_pi_scanner.py` (11 tests).
+
+---
+
+## Completadas — Resumen A5-A8
+
+- [x] A5 — Coverage + linting en CI
+- [x] A6 — Reportes de cumplimiento (PCI-DSS, HIPAA, GDPR, SOC2)
+- [x] A7 — Threat intelligence (CISA KEV)
+- [x] A8 — Anti prompt injection (escaneo de codigo fuente)
 
 ---
 

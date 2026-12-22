@@ -99,6 +99,8 @@ Examples:
                       help='Ejecutar analizadores adicionales (JS, TS, PHP, IaC) y guardar resultados aparte')
     scan.add_argument('--plugins-dir', type=str,
                       help='Directorio con plugins de reglas custom (.py)')
+    scan.add_argument('--pi-scan', action='store_true',
+                      help='Escanear prompt injection embebida en codigo fuente')
     
     # Active scanning options
     scan.add_argument('--active', action='store_true', help='Habilitar escaneo activo')
@@ -450,6 +452,15 @@ Examples:
     threat_intel.add_argument('--output', type=Path, help='Directorio de salida para el reporte')
     threat_intel.add_argument('--json', action='store_true', help='Salida en formato JSON')
     
+    # ========================================================================
+    # PI-SCAN COMMAND - Detección de prompt injection en codigo fuente
+    # ========================================================================
+    pi_scan = commands.add_parser('pi-scan', help='Detectar prompt injection embebida en codigo fuente')
+    pi_scan.add_argument('target', type=str, help='Archivo o directorio a escanear')
+    pi_scan.add_argument('--output', type=Path, help='Directorio de salida para el reporte')
+    pi_scan.add_argument('--json', action='store_true', help='Salida en formato JSON')
+    pi_scan.add_argument('--list-patterns', action='store_true', help='Listar patrones de deteccion')
+    
     commands.add_parser('tools', help='Herramientas disponibles')
     
     # ========================================================================
@@ -564,6 +575,9 @@ Examples:
         elif args.command == 'threat-intel':
             _handle_threat_intel(args)
         
+        elif args.command == 'pi-scan':
+            return _handle_pi_scan(args)
+        
         elif args.command == 'ai-defense':
             _handle_ai_defense(args)
         
@@ -622,6 +636,10 @@ def _handle_static_scan(args):
     # Run custom plugins if requested
     if getattr(args, 'plugins_dir', None):
         _run_plugins(repository, args.output, args.plugins_dir)
+    
+    # Scan for prompt injection in source code if requested
+    if getattr(args, 'pi_scan', False):
+        _run_pi_scan(repository, args.output)
 
 
 def _run_additional_analyzers(repository, output_dir):
@@ -736,6 +754,22 @@ def _run_plugins(repository, output_dir, plugins_dir):
         print(f'  [Plugins] {len(plugin_findings)} findings -> {plugins_path}')
     else:
         print(f'  [Plugins] Sin findings de plugins')
+
+
+def _run_pi_scan(repository, output_dir):
+    """Scan for prompt injection in source code."""
+    from scripts.ai_defense.prompt_injection_scanner import PromptInjectionScanner
+    
+    scanner = PromptInjectionScanner()
+    result = scanner.scan_directory(str(repository))
+    
+    if result.findings:
+        pi_path = output_dir / 'pi-scan-results.json'
+        with open(pi_path, 'w', encoding='utf-8') as f:
+            json.dump(result.to_dict(), f, indent=2, ensure_ascii=False)
+        print(f'  [PI-Scan] {len(result.findings)} prompt injection findings -> {pi_path}')
+    else:
+        print(f'  [PI-Scan] Sin prompt injection detectada')
 
 
 def _handle_active_scan(args, scope_manager=None, engagement_manager=None, engagement_id=None):
@@ -2111,6 +2145,66 @@ def _handle_threat_intel(args):
         print(f"\n[+] Reporte guardado en {path}")
     
     return 0
+
+
+def _handle_pi_scan(args):
+    """Handle pi-scan command - detect prompt injection in source code."""
+    from scripts.ai_defense.prompt_injection_scanner import PromptInjectionScanner
+    from pathlib import Path
+    import json
+    
+    if args.list_patterns:
+        scanner = PromptInjectionScanner()
+        patterns = scanner.get_patterns()
+        if args.json:
+            print(json.dumps(patterns, indent=2, ensure_ascii=False))
+        else:
+            print("=" * 60)
+            print("PROMPT INJECTION PATTERNS (source code)")
+            print("=" * 60)
+            for p in patterns:
+                print(f"  [{p['id']}] [{p['severity'].upper()}] {p['name']}")
+                print(f"      {p['description']}")
+        return 0
+    
+    scanner = PromptInjectionScanner()
+    target = Path(args.target)
+    
+    if target.is_dir():
+        result = scanner.scan_directory(str(target))
+    elif target.is_file():
+        result = scanner.scan_file(str(target))
+    else:
+        print(f"[-] Objetivo no encontrado: {args.target}", file=sys.stderr)
+        return 2
+    
+    if args.json:
+        print(json.dumps(result.to_dict(), indent=2, ensure_ascii=False))
+    else:
+        print("=" * 60)
+        print("PROMPT INJECTION SCAN - Codigo fuente")
+        print("=" * 60)
+        summary = result.to_dict()['summary']
+        print(f"\nArchivos escaneados: {summary['files_scanned']}")
+        print(f"Findings: {summary['total_findings']}")
+        for sev, count in summary['by_severity'].items():
+            print(f"  {sev.upper()}: {count}")
+        
+        if result.findings:
+            print("\n--- Findings ---")
+            for f in result.findings:
+                print(f"  [{f.severity.upper()}] {f.pattern_id}: {f.name}")
+                print(f"      {f.file}:{f.line}")
+                print(f"      Texto: {f.matched_text[:60]}...")
+    
+    if args.output:
+        args.output.mkdir(parents=True, exist_ok=True)
+        path = args.output / 'pi-scan.json'
+        with open(path, 'w', encoding='utf-8') as f:
+            json.dump(result.to_dict(), f, indent=2, ensure_ascii=False)
+        print(f"\n[+] Reporte guardado en {path}")
+    
+    return 0 if len(result.findings) == 0 else 1
 
 
 def _handle_ai_defense(args):
