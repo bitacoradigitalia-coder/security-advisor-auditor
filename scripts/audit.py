@@ -440,6 +440,16 @@ Examples:
     compliance.add_argument('--output', type=Path, help='Directorio de salida para el reporte')
     compliance.add_argument('--json', action='store_true', help='Salida en formato JSON')
     
+    # ========================================================================
+    # THREAT-INTEL COMMAND - Priorizacion con CISA KEV
+    # ========================================================================
+    threat_intel = commands.add_parser('threat-intel', help='Priorizar findings con CISA KEV (vulnerabilidades explotadas activamente)')
+    threat_intel.add_argument('findings', type=Path, help='Archivo JSON con findings')
+    threat_intel.add_argument('--kev-file', type=str, help='Archivo JSON local del catalogo CISA KEV')
+    threat_intel.add_argument('--online', action='store_true', help='Descargar catalogo KEV desde CISA (requiere red)')
+    threat_intel.add_argument('--output', type=Path, help='Directorio de salida para el reporte')
+    threat_intel.add_argument('--json', action='store_true', help='Salida en formato JSON')
+    
     commands.add_parser('tools', help='Herramientas disponibles')
     
     # ========================================================================
@@ -550,6 +560,9 @@ Examples:
         
         elif args.command == 'compliance':
             _handle_compliance(args)
+        
+        elif args.command == 'threat-intel':
+            _handle_threat_intel(args)
         
         elif args.command == 'ai-defense':
             _handle_ai_defense(args)
@@ -2027,6 +2040,75 @@ def _handle_compliance(args):
             with open(path, 'w', encoding='utf-8') as f:
                 json.dump(report.to_dict(), f, indent=2, ensure_ascii=False)
             print(f"\n[+] Reporte guardado en {path}")
+    
+    return 0
+
+
+def _handle_threat_intel(args):
+    """Handle threat-intel command - prioritize findings with CISA KEV."""
+    from scripts.core.threat_intel import ThreatIntel
+    import json
+    
+    if not args.findings.exists():
+        print(f"[-] Archivo no encontrado: {args.findings}", file=sys.stderr)
+        return 2
+    
+    try:
+        with open(args.findings, 'r', encoding='utf-8') as f:
+            data = json.load(f)
+    except Exception as e:
+        print(f"[-] Error cargando findings: {type(e).__name__}: {e}", file=sys.stderr)
+        return 2
+    
+    # Extraer lista de findings
+    if isinstance(data, dict):
+        findings = data.get('findings', data.get('vulnerable', []))
+    elif isinstance(data, list):
+        findings = data
+    else:
+        findings = []
+    
+    ti = ThreatIntel(kev_file=args.kev_file, online=args.online)
+    prioritized = ti.prioritize_findings(findings)
+    
+    if args.json:
+        output = {
+            'kev_stats': ti.get_stats(),
+            'prioritized': [p.to_dict() for p in prioritized],
+        }
+        print(json.dumps(output, indent=2, ensure_ascii=False))
+    else:
+        print("=" * 60)
+        print("THREAT INTELLIGENCE - Priorizacion CISA KEV")
+        print("=" * 60)
+        stats = ti.get_stats()
+        print(f"\nCVE en KEV cargados: {stats['total_kev_entries']}")
+        print(f"Con mapping CWE: {stats['with_cwe_mapping']}")
+        print(f"Con campana ransomware: {stats['ransomware_count']}")
+        
+        kev_count = len([p for p in prioritized if p.is_kev])
+        print(f"\nFindings con match KEV: {kev_count}/{len(prioritized)}")
+        
+        if prioritized:
+            print("\n--- Findings priorizados ---")
+            for p in prioritized[:15]:
+                badge = "[KEV]" if p.is_kev else "[   ]"
+                rw = " [RANSOMWARE]" if p.ransomware else ""
+                print(f"  {badge} [{p.priority_score}] {p.severity.upper()}: {p.title}{rw}")
+                if p.is_kev:
+                    print(f"         -> {p.kev_cve}: {p.kev_name}")
+            if len(prioritized) > 15:
+                print(f"  ... y {len(prioritized) - 15} mas")
+    
+    if args.output:
+        args.output.mkdir(parents=True, exist_ok=True)
+        path = args.output / 'threat-intel.json'
+        with open(path, 'w', encoding='utf-8') as f:
+            json.dump({
+                'kev_stats': ti.get_stats(),
+                'prioritized': [p.to_dict() for p in prioritized],
+            }, f, indent=2, ensure_ascii=False)
+        print(f"\n[+] Reporte guardado en {path}")
     
     return 0
 
