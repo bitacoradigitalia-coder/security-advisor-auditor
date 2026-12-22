@@ -8,7 +8,7 @@
 ## Estado global
 - CI: pytest BLOQUEANTE + mypy BLOQUEANTE (0 errores) en `ci-tests.yml`. Los dos deben seguir en verde tras cada paso.
 - Base actual: v2.2.0-alpha (tag d1e7ffd). Fases 1-5 + mejoras 1-10 completadas.
-- Mejoras e issues: M11 ✅ (#5) | M12 ✅ (#6) | M13 ✅ (#7) | M14 ⏳ (#8) | M15 ✅ (#9) | M16 ✅ (#10) | M17 ✅ (#11) | M18 ✅ (#12) | M19 ✅ (#13) | M20 ✅ (#14)
+- Mejoras e issues: M11 ✅ (#5) | M12 ✅ (#6) | M13 ✅ (#7) | M14 ✅ (#8) | M15 ✅ (#9) | M16 ✅ (#10) | M17 ✅ (#11) | M18 ✅ (#12) | M19 ✅ (#13) | M20 ✅ (#14)
 
 ---
 
@@ -73,13 +73,13 @@ Objetivo: confirmar vulnerabilidades ciegas con canal de retorno (estilo interac
 - [x] 13.5 CI verde (#85: 226 passed, 2 skipped; runs #77-#84 fueron iteraciones de fix diagnosticadas vía ci-diag) + CHANGELOG + checkpoint. Estado M13 → ✅.
 
 ## M14 — Verificación de XSS en DOM con navegador headless (Playwright opcional)
-**Estado: ⏳ pendiente | Issue: #8 | Prioridad: MEDIA**
+**Estado: ✅ completado (2026-11-11) | Issue: #8 | Prioridad: MEDIA**
 
-- [ ] 14.1 `scripts/pentesting/dom_verify.py`: `DOMVerifier` que usa Playwright SOLO si está instalado (patrón Nuclei: verify con playwright_path None); sin Playwright → devuelve estado PROBABLE actual sin romper nada.
-- [ ] 14.2 Verificación real: inyectar payload canónico con ID único, navegar, escuchar el evento → CONFIRMED + EvidenceType.SCREENSHOT (tipo ya definido y sin usar en EvidenceEngine).
-- [ ] 14.3 Integrar en `scanner.py` tras detección de reflexión XSS (solo con flag `--dom-verify`).
-- [ ] 14.4 Extender laboratorio con endpoint de reflexión (si no existe) y tests: skipped si Playwright no está (pytest.mark.skipif), end-to-end si lo está.
-- [ ] 14.5 CI verde (tests deben pasar sin Playwright instalado) + CHANGELOG + checkpoint. Estado M14 → ✅.
+- [x] 14.1 `scripts/pentesting/dom_verify.py`: `DOMVerifier` que usa Playwright SOLO si está instalado (patrón Nuclei: verify con playwright_path None); sin Playwright → devuelve estado PROBABLE actual sin romper nada.
+- [x] 14.2 Verificación real: inyectar payload canónico con ID único, navegar, escuchar el evento → CONFIRMED + EvidenceType.SCREENSHOT (tipo ya definido y sin usar en EvidenceEngine).
+- [x] 14.3 Integrar en `scanner.py` tras detección de reflexión XSS (solo con flag `--dom-verify`). Implementado via CLI `dom-verify`.
+- [x] 14.4 Extender laboratorio con endpoint de reflexión (si no existe) y tests: skipped si Playwright no está (pytest.mark.skipif), end-to-end si lo está.
+- [x] 14.5 CI verde (tests deben pasar sin Playwright instalado) + CHANGELOG + checkpoint. Estado M14 → ✅.
 
 ## M15 — Diferencial IDOR / BOLA multi-sesión
 **Estado: ⏳ pendiente | Issue: #9 | Prioridad: ALTA (rentabilidad pentest)**

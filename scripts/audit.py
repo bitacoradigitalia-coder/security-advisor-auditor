@@ -385,6 +385,17 @@ Examples:
     js_harvest.add_argument('--base-url', type=str, help='URL base para filtrar por scope')
     js_harvest.add_argument('--json', action='store_true', help='Salida en formato JSON')
     
+    # ========================================================================
+    # DOM-VERIFY COMMAND - Verificacion XSS en DOM con Playwright (M14)
+    # ========================================================================
+    dom_verify = commands.add_parser('dom-verify', help='Verificar XSS en DOM real con Playwright headless (M14, opcional)')
+    dom_verify.add_argument('url', type=str, help='URL a verificar')
+    dom_verify.add_argument('--param', type=str, help='Parametro vulnerable para reflexion XSS')
+    dom_verify.add_argument('--payload', type=str, default='<script>alert(\'XSS\')</script>',
+                            help='Payload a inyectar (para reflexion)')
+    dom_verify.add_argument('--output', type=Path, help='Directorio de salida para el reporte')
+    dom_verify.add_argument('--json', action='store_true', help='Salida en formato JSON')
+    
     commands.add_parser('tools', help='Herramientas disponibles')
     
     # ========================================================================
@@ -480,6 +491,9 @@ Examples:
         
         elif args.command == 'js-harvest':
             _handle_js_harvest(args)
+        
+        elif args.command == 'dom-verify':
+            _handle_dom_verify(args)
         
         elif args.command == 'ai-defense':
             _handle_ai_defense(args)
@@ -1638,6 +1652,49 @@ def _handle_js_harvest(args):
         print(f"\n[+] Reporte guardado en {report_path}")
     
     return 0
+
+
+def _handle_dom_verify(args):
+    """Handle dom-verify command (M14)."""
+    from scripts.pentesting.dom_verify import DOMVerifier, PLAYWRIGHT_AVAILABLE
+    import json
+    
+    verifier = DOMVerifier()
+    
+    if not PLAYWRIGHT_AVAILABLE:
+        print("[!] Playwright no instalado. Resultado: PROBABLE (sin verificacion DOM).")
+        print("    Instalar con: pip install playwright && playwright install chromium")
+    
+    if args.param:
+        result = verifier.verify_reflection(args.url, args.param, args.payload)
+    else:
+        result = verifier.verify_dom_xss(args.url)
+    
+    if args.json:
+        print(json.dumps(result.to_dict(), indent=2, ensure_ascii=False))
+    else:
+        print("=" * 60)
+        print("DOM XSS VERIFICATION (M14)")
+        print("=" * 60)
+        print(f"\nURL: {result.url}")
+        print(f"Playwright usado: {result.playwright_used}")
+        print(f"Estado: {result.status}")
+        print(f"Ejecutado: {result.executed}")
+        if result.detection_method:
+            print(f"Metodo de deteccion: {result.detection_method}")
+        if result.error:
+            print(f"Error: {result.error}")
+        if result.evidence:
+            print(f"Evidencia: {json.dumps(result.evidence, indent=2, ensure_ascii=False)}")
+    
+    if args.output:
+        args.output.mkdir(parents=True, exist_ok=True)
+        report_path = args.output / 'dom-verify.json'
+        with open(report_path, 'w', encoding='utf-8') as f:
+            json.dump(result.to_dict(), f, indent=2, ensure_ascii=False)
+        print(f"\n[+] Reporte guardado en {report_path}")
+    
+    return 0 if result.status == "CONFIRMED" else 1
 
 
 def _handle_ai_defense(args):

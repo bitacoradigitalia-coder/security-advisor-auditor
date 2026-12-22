@@ -17,6 +17,7 @@ Roadmap priorizado para Security Advisor Auditor.
 | P2-2 | M20: Threat modeling STRIDE | `StrideAnalyzer` inventaria componentes y mapea amenazas STRIDE a checks (#14) |
 | P2-3 | M17: Mapeo OWASP/ASVS | `OwaspMapper` enriquece findings con categoria OWASP y refs ASVS (#11) |
 | P2-4 | M18: Endpoints desde JS bundles | `JSHarvester` extrae rutas de .js/.js.map y detecta source maps (#12) |
+| P2-5 | M14: XSS en DOM con Playwright | `DOMVerifier` con Playwright headless opcional (#8) |
 
 ---
 
@@ -26,7 +27,6 @@ Roadmap priorizado para Security Advisor Auditor.
 
 | ID | Tarea | Descripción | Issues relacionados |
 |----|-------|-------------|---------------------|
-| P2-5 | M14: Verificación XSS en DOM con Playwright | Red Team: verificar XSS en DOM real (opcional, requiere Playwright) | #8 |
 | P2-6 | Loop Red→Blue→Red automatizado | Cuando Red Team confirma vuln, genera regla WAF/SIEM, Blue Team la despliega en simulacion, Red Team re-escanea para validar. Si bloquea → producción | roadmap item 5 |
 
 ### P3 — Producto y Distribución
@@ -53,9 +53,9 @@ Red Team encuentra vuln
 ```
 
 **Piezas existentes:**
-- ✅ Red Team: pentesting, fuzzing, IDOR/BOLA, OOB, PoC generator, JS endpoint harvest
+- ✅ Red Team: pentesting, fuzzing, IDOR/BOLA, OOB, PoC generator, JS endpoint harvest, DOM XSS verify
 - ✅ Blue Team: AI Defense, Scope Manager, Verification Engine, Evidence Chain, Threat Modeling STRIDE, OWASP/ASVS Mapping
-- 🔄 En camino: M14 (XSS DOM), loop Red→Blue→Red
+- 🔄 En camino: loop Red→Blue→Red automatizado
 
 **Falta para cerrar el ciclo:**
 - Remediacion automatica con rollback

@@ -4,6 +4,8 @@
 
 ### Mejoras v2.3
 
+22. **M14 - Verificacion de XSS en DOM con Playwright** (2026-11-11): `scripts/pentesting/dom_verify.py` (`DOMVerifier` que usa Playwright headless SOLO si esta instalado; sin Playwright retorna PROBABLE sin romper nada). Incluye `verify_dom_xss()` (inyeccion de payload canonico con ID unico) y `verify_reflection()` (payload en parametro). CLI: `python scripts/audit.py dom-verify <url> [--param PARAM] [--payload PAYLOAD] [--output DIR] [--json]`. Tests en `tests/test_dom_verify.py` (9 tests, 2 skipped sin Playwright).
+
 21. **M18 - Descubrimiento de endpoints desde bundles JS** (2026-11-11): `scripts/pentesting/js_harvest.py` (`JSHarvester` con extraccion de rutas de bundles .js via regex, parseo de source maps .js.map (sources + sourcesContent), deteccion de source maps expuestos como information disclosure, deduplicacion y filtrado por scope). CLI: `python scripts/audit.py js-harvest <target> [--output DIR] [--base-url URL] [--json]`. Tests en `tests/test_js_harvest.py` (14 tests) con fixtures `tests/fixtures/js_bundle/` (bundle + source map sinteticos).
 
 20. **M17 - Mapeo OWASP Top 10 2021 + ASVS 4.0** (2026-11-11): `references/owasp-mapping.json` (mapa versionado CWE → OWASP A01-A10 → ASVS 4.0 para 20 CWE) y `scripts/core/owasp_mapper.py` (`OwaspMapper` con `enrich_finding()` que agrega campos `owasp_category` y `asvs_references`, derivando CWE desde `category` cuando falta). Finding dataclass enriquecido retrocompactablemente. CLI: `python scripts/audit.py owasp-coverage <findings.json> [--output DIR] [--json]` con reporte de coverage por categoria OWASP y referencia ASVS. Enriquecimiento automatico en `scan --with-analyzers`. Tests en `tests/test_owasp_mapper.py` (22 tests).
