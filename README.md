@@ -16,7 +16,7 @@
 
 **Security Advisor Auditor** es una herramienta completa de auditoría de seguridad para **cualquier tipo de software**: aplicaciones web, SaaS, APIs, backend, móviles, CLI, bibliotecas, automatizaciones, CI/CD e infraestructura.
 
-- **Versión actual**: v2.2 (feature-complete: Fases 1-5 completadas)
+- **Versión actual**: v2.3.0 (en desarrollo: M11-M16 completados)
 - **Licencia**: MIT
 - **Requisitos**: Python 3.10+ y dependencias de `requirements.txt`
 - **Tests**: consulta [la CI del commit](https://github.com/bitacoradigitalia-coder/security-advisor-auditor/actions/workflows/ci-tests.yml)
@@ -199,4 +199,4 @@ MIT License - Ver archivo [LICENSE](LICENSE) para más detalles.
 
 ---
 
-**Security Advisor Auditor v2.2 - Análisis de Seguridad Profesional para Hackers y Desarrolladores Senior** 🚀
+**Security Advisor Auditor v2.3.0 - Análisis de Seguridad Profesional para Hackers y Desarrolladores Senior** 🚀

@@ -2,6 +2,7 @@
 """Offline CLI. python scripts/audit.py --help"""
 import argparse
 import json
+import os
 from pathlib import Path
 import sys
 import zipfile
@@ -27,7 +28,7 @@ except ImportError:
 
 def main(argv=None):
     parser = argparse.ArgumentParser(
-        description='Security Advisor Auditor v3.0: Análisis de seguridad (estático + activo)',
+        description='Security Advisor Auditor v2.3.0: Análisis de seguridad (estático + activo)',
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog='''
 Examples:
@@ -1055,7 +1056,6 @@ def _handle_idor(args, scope_manager=None, engagement_manager=None, engagement_i
     
     if findings:
         print("\n[!] Vulnerabilidades detectadas:")
-        print("\n[!] Vulnerabilidades detectadas:")
         for finding in findings:
             print(f"  - [{finding.severity.upper()}] {finding.name} en {finding.endpoint}")
 
@@ -1446,10 +1446,6 @@ fi
             output_path.chmod(0o755)
         except (OSError, AttributeError):
             pass
-
-
-# Import required for backward compatibility
-import os
 
 
 if __name__ == '__main__':
