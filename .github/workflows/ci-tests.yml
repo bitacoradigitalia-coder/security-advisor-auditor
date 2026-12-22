@@ -15,8 +15,15 @@ jobs:
         with:
           python-version: "3.10"
       - name: Instalar dependencias
-        run: pip install -r requirements.txt pytest mypy
-      - name: Tests
-        run: python -m pytest tests/ -q
+        run: pip install -r requirements.txt pytest pytest-cov mypy ruff
+      - name: Tests con coverage
+        run: python -m pytest tests/ -q --cov=scripts --cov-report=term-missing --cov-report=xml
+      - name: Lint (ruff)
+        run: ruff check scripts/ tests/ --select E,F,W
       - name: Mypy
         run: mypy --config-file .mypy.ini
+      - name: Subir coverage a Codecov
+        uses: codecov/codecov-action@v4
+        with:
+          files: ./coverage.xml
+          fail_ci_if_error: false

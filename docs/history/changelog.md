@@ -14,6 +14,8 @@
 
 27. **Sistema de plugins** (2026-11-11): `scripts/core/plugins.py` (`PluginManager` carga reglas custom desde archivos .py en un directorio via funcion `get_rules()`). CLI: `audit.py plugins list --plugins-dir DIR` y `audit.py plugins create-example PATH`. Flag `scan --plugins-dir DIR` ejecuta las reglas custom durante el escaneo. Tests en `tests/test_plugins.py` (10 tests) con fixtures en `tests/fixtures/plugins/`.
 
+28. **Coverage + linting en CI** (2026-11-11): Workflow CI actualizado con `pytest-cov` (coverage report + Codecov), `ruff` (lint E/F/W) ademas de pytest y mypy. Agregado `.pre-commit-config.yaml` con hooks de ruff, ruff-format, mypy y pre-commit-hooks basicos.
+
 22. **M14 - Verificacion de XSS en DOM con Playwright** (2026-11-11): `scripts/pentesting/dom_verify.py` (`DOMVerifier` que usa Playwright headless SOLO si esta instalado; sin Playwright retorna PROBABLE sin romper nada). Incluye `verify_dom_xss()` (inyeccion de payload canonico con ID unico) y `verify_reflection()` (payload en parametro). CLI: `python scripts/audit.py dom-verify <url> [--param PARAM] [--payload PAYLOAD] [--output DIR] [--json]`. Tests en `tests/test_dom_verify.py` (9 tests, 2 skipped sin Playwright).
 
 21. **M18 - Descubrimiento de endpoints desde bundles JS** (2026-11-11): `scripts/pentesting/js_harvest.py` (`JSHarvester` con extraccion de rutas de bundles .js via regex, parseo de source maps .js.map (sources + sourcesContent), deteccion de source maps expuestos como information disclosure, deduplicacion y filtrado por scope). CLI: `python scripts/audit.py js-harvest <target> [--output DIR] [--base-url URL] [--json]`. Tests en `tests/test_js_harvest.py` (14 tests) con fixtures `tests/fixtures/js_bundle/` (bundle + source map sinteticos).
