@@ -429,6 +429,17 @@ Examples:
     plugins_example = plugins_sub.add_parser('create-example', help='Crear plugin de ejemplo')
     plugins_example.add_argument('path', type=Path, help='Ruta donde crear el plugin de ejemplo')
     
+    # ========================================================================
+    # COMPLIANCE COMMAND - Reportes de cumplimiento (PCI-DSS, HIPAA, GDPR, SOC2)
+    # ========================================================================
+    compliance = commands.add_parser('compliance', help='Reportes de cumplimiento: mapea findings a controles PCI-DSS/HIPAA/GDPR/SOC2')
+    compliance.add_argument('findings', type=Path, help='Archivo JSON con findings')
+    compliance.add_argument('--standard', type=str, default='pci-dss',
+                            choices=['pci-dss', 'hipaa', 'gdpr', 'soc2', 'all'],
+                            help='Estandar de cumplimiento (default: pci-dss, all = todos)')
+    compliance.add_argument('--output', type=Path, help='Directorio de salida para el reporte')
+    compliance.add_argument('--json', action='store_true', help='Salida en formato JSON')
+    
     commands.add_parser('tools', help='Herramientas disponibles')
     
     # ========================================================================
@@ -536,6 +547,9 @@ Examples:
         
         elif args.command == 'plugins':
             _handle_plugins(args)
+        
+        elif args.command == 'compliance':
+            _handle_compliance(args)
         
         elif args.command == 'ai-defense':
             _handle_ai_defense(args)
@@ -1943,6 +1957,78 @@ def _handle_plugins(args):
         return 0
     
     return 2
+
+
+def _handle_compliance(args):
+    """Handle compliance command - generate compliance reports."""
+    from scripts.reporting.compliance import ComplianceReporter
+    import json
+    
+    if not args.findings.exists():
+        print(f"[-] Archivo no encontrado: {args.findings}", file=sys.stderr)
+        return 2
+    
+    try:
+        with open(args.findings, 'r', encoding='utf-8') as f:
+            data = json.load(f)
+    except Exception as e:
+        print(f"[-] Error cargando findings: {type(e).__name__}: {e}", file=sys.stderr)
+        return 2
+    
+    # Extraer lista de findings
+    if isinstance(data, dict):
+        findings = data.get('findings', data.get('vulnerable', []))
+    elif isinstance(data, list):
+        findings = data
+    else:
+        findings = []
+    
+    reporter = ComplianceReporter()
+    
+    if args.standard == 'all':
+        reports = reporter.generate_all_standards(findings)
+        if args.json:
+            output = {std: r.to_dict() for std, r in reports.items()}
+            print(json.dumps(output, indent=2, ensure_ascii=False))
+        else:
+            print("=" * 60)
+            print("COMPLIANCE REPORTS - Todos los estandares")
+            print("=" * 60)
+            for std, report in reports.items():
+                print(f"\n--- {report.standard_name} ---")
+                print(f"  Findings mapeados: {report.mapped_findings}/{report.total_findings}")
+                print(f"  Controles cubiertos: {len(report.controls_covered)}")
+        
+        if args.output:
+            args.output.mkdir(parents=True, exist_ok=True)
+            for std, report in reports.items():
+                path = args.output / f'compliance-{std}.json'
+                with open(path, 'w', encoding='utf-8') as f:
+                    json.dump(report.to_dict(), f, indent=2, ensure_ascii=False)
+            print(f"\n[+] Reportes guardados en {args.output}")
+    else:
+        report = reporter.generate_report(findings, args.standard)
+        if args.json:
+            print(json.dumps(report.to_dict(), indent=2, ensure_ascii=False))
+        else:
+            print("=" * 60)
+            print(f"COMPLIANCE REPORT - {report.standard_name}")
+            print("=" * 60)
+            print(f"\nTotal findings: {report.total_findings}")
+            print(f"Mapeados: {report.mapped_findings}")
+            print(f"Sin mapear: {report.unmapped_findings}")
+            print(f"\n--- Controles cubiertos ({len(report.controls_covered)}) ---")
+            for ctrl, fids in sorted(report.controls_covered.items()):
+                print(f"  [{ctrl}]: {len(fids)} findings")
+        
+        if args.output:
+            args.output.mkdir(parents=True, exist_ok=True)
+            path = args.output / f'compliance-{args.standard}.json'
+            with open(path, 'w', encoding='utf-8') as f:
+                json.dump(report.to_dict(), f, indent=2, ensure_ascii=False)
+            print(f"\n[+] Reporte guardado en {path}")
+    
+    return 0
 
 
 def _handle_ai_defense(args):

@@ -31,7 +31,7 @@ Checklist de mejoras técnicas priorizadas por impacto. Se marca [x] al completa
 - [x] **A3 — Diff de escaneos**: `ScanDiffer` en `scripts/core/scan_diff.py` compara dos audit.json: nuevos, cerrados, persistentes. CLI `scan-diff`. Tests en `tests/test_scan_diff.py` (8 tests).
 - [x] **A4 — Sistema de plugins**: `PluginManager` en `scripts/core/plugins.py` carga reglas custom desde directorio. CLI `plugins list/create-example` y flag `scan --plugins-dir`. Tests en `tests/test_plugins.py` (10 tests).
 - [x] **A5 — Coverage + linting en CI**: CI actualizado con pytest-cov, ruff, Codecov. Pre-commit config en `.pre-commit-config.yaml`.
-- [ ] **A6 — Reportes de cumplimiento**: Mapear findings a estandares PCI-DSS, HIPAA, GDPR, SOC2.
+- [x] **A6 — Reportes de cumplimiento**: `ComplianceReporter` en `scripts/reporting/compliance.py` mapea CWE a controles PCI-DSS/HIPAA/GDPR/SOC2. CLI `compliance --standard all`. Tests en `tests/test_compliance.py` (11 tests).
 - [ ] **A7 — Threat intelligence (CISA KEV)**: Conectar con CISA Known Exploited Vulnerabilities para priorizar findings por riesgo real.
 - [ ] **A8 — Anti prompt injection**: Mejoras en la deteccion de prompt injection en el contenido escaneado (AI Defense).
 
