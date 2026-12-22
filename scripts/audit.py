@@ -376,6 +376,15 @@ Examples:
     owasp_coverage.add_argument('--output', type=Path, help='Directorio de salida para el reporte')
     owasp_coverage.add_argument('--json', action='store_true', help='Salida en formato JSON')
     
+    # ========================================================================
+    # JS-HARVEST COMMAND - Descubrimiento de endpoints desde bundles JS (M18)
+    # ========================================================================
+    js_harvest = commands.add_parser('js-harvest', help='Extraer endpoints de bundles .js y .js.map (M18)')
+    js_harvest.add_argument('target', type=str, help='Archivo .js, .js.map o directorio a analizar')
+    js_harvest.add_argument('--output', type=Path, help='Directorio de salida para el reporte')
+    js_harvest.add_argument('--base-url', type=str, help='URL base para filtrar por scope')
+    js_harvest.add_argument('--json', action='store_true', help='Salida en formato JSON')
+    
     commands.add_parser('tools', help='Herramientas disponibles')
     
     # ========================================================================
@@ -468,6 +477,9 @@ Examples:
         
         elif args.command == 'owasp-coverage':
             _handle_owasp_coverage(args)
+        
+        elif args.command == 'js-harvest':
+            _handle_js_harvest(args)
         
         elif args.command == 'ai-defense':
             _handle_ai_defense(args)
@@ -1560,6 +1572,69 @@ def _handle_owasp_coverage(args):
         report_path = args.output / 'owasp-coverage.json'
         with open(report_path, 'w', encoding='utf-8') as f:
             json.dump({'summary': summary, 'enriched_findings': enriched}, f, indent=2, ensure_ascii=False)
+        print(f"\n[+] Reporte guardado en {report_path}")
+    
+    return 0
+
+
+def _handle_js_harvest(args):
+    """Handle js-harvest command (M18)."""
+    from scripts.pentesting.js_harvest import JSHarvester
+    from pathlib import Path
+    import json
+    
+    target = Path(args.target)
+    harvester = JSHarvester()
+    
+    if target.is_dir():
+        result = harvester.harvest_directory(str(target))
+    elif target.is_file():
+        result = harvester.harvest_file(str(target))
+    else:
+        print(f"[-] Objetivo no encontrado: {args.target}", file=sys.stderr)
+        return 2
+    
+    # Filtrar por scope si se proporciona base_url
+    if args.base_url:
+        result.endpoints = harvester.filter_by_scope(result.endpoints, args.base_url)
+    
+    if args.json:
+        print(json.dumps(result.to_dict(), indent=2, ensure_ascii=False))
+    else:
+        print("=" * 60)
+        print("JS BUNDLE ENDPOINT HARVEST (M18)")
+        print("=" * 60)
+        summary = result.to_dict()['summary']
+        print(f"\nArchivos escaneados: {summary['files_scanned']}")
+        print(f"Endpoints>Total: {summary['total_endpoints']}")
+        print(f"Rutas unicas: {summary['unique_paths']}")
+        print(f"Source maps expuestos: {summary['source_maps_exposed']}")
+        
+        if result.endpoints:
+            print("\n--- Endpoints descubiertos ---")
+            for ep in result.endpoints[:20]:
+                params = f" (params: {', '.join(ep.parameters)})" if ep.parameters else ""
+                print(f"  {ep.path}{params}  [{ep.source_type}]")
+            if len(result.endpoints) > 20:
+                print(f"  ... y {len(result.endpoints) - 20} mas")
+        
+        if result.source_map_exposures:
+            print("\n--- Source maps expuestos (Information Disclosure) ---")
+            for sme in result.source_map_exposures:
+                print(f"  {sme.source_file} -> {sme.map_file}")
+                print(f"      sources: {sme.sources_count}, sourcesContent: {sme.has_sources_content}")
+        
+        if result.errors:
+            print("\n--- Errores ---")
+            for err in result.errors:
+                print(f"  - {err}")
+    
+    # Save to output if specified
+    if args.output:
+        args.output.mkdir(parents=True, exist_ok=True)
+        report_path = args.output / 'js-harvest.json'
+        with open(report_path, 'w', encoding='utf-8') as f:
+            json.dump(result.to_dict(), f, indent=2, ensure_ascii=False)
         print(f"\n[+] Reporte guardado en {report_path}")
     
     return 0

@@ -8,7 +8,7 @@
 ## Estado global
 - CI: pytest BLOQUEANTE + mypy BLOQUEANTE (0 errores) en `ci-tests.yml`. Los dos deben seguir en verde tras cada paso.
 - Base actual: v2.2.0-alpha (tag d1e7ffd). Fases 1-5 + mejoras 1-10 completadas.
-- Mejoras e issues: M11 ✅ (#5) | M12 ✅ (#6) | M13 ✅ (#7) | M14 ⏳ (#8) | M15 ✅ (#9) | M16 ✅ (#10) | M17 ✅ (#11) | M18 ⏳ (#12) | M19 ✅ (#13) | M20 ✅ (#14)
+- Mejoras e issues: M11 ✅ (#5) | M12 ✅ (#6) | M13 ✅ (#7) | M14 ⏳ (#8) | M15 ✅ (#9) | M16 ✅ (#10) | M17 ✅ (#11) | M18 ✅ (#12) | M19 ✅ (#13) | M20 ✅ (#14)
 
 ---
 
@@ -110,13 +110,13 @@ Objetivo: confirmar vulnerabilidades ciegas con canal de retorno (estilo interac
 - [x] 17.5 CI verde + CHANGELOG + checkpoint. Estado M17 → ✅.
 
 ## M18 — Descubrimiento de endpoints desde bundles JS
-**Estado: ⏳ pendiente | Issue: #12 | Prioridad: MEDIA**
+**Estado: ✅ completado (2026-11-11) | Issue: #12 | Prioridad: MEDIA**
 
-- [ ] 18.1 `scripts/pentesting/js_harvest.py`: extraer rutas de archivos .js y .js.map (regex de rutas, source maps: parsear sources y sourcesContent), deduplicar, normalizar contra el host del scope.
-- [ ] 18.2 Alimentar `ActiveScanner` (nuevos candidate paths) y `Fuzzer` (endpoints con parámetros detectados por nombres en el bundle).
-- [ ] 18.3 Detección de source maps expuestos como hallazgo propio (information disclosure).
-- [ ] 18.4 Tests con fixtures (`tests/fixtures/js_bundle/` con bundle sintético + .map): rutas extraídas, rutas fuera de dominio rechazadas (validación contra ScopeManager).
-- [ ] 18.5 CI verde + CHANGELOG + checkpoint. Estado M18 → ✅.
+- [x] 18.1 `scripts/pentesting/js_harvest.py`: extraer rutas de archivos .js y .js.map (regex de rutas, source maps: parsear sources y sourcesContent), deduplicar, normalizar contra el host del scope.
+- [x] 18.2 Alimentar `ActiveScanner` (nuevos candidate paths) y `Fuzzer` (endpoints con parámetros detectados por nombres en el bundle). Implementado via CLI `js-harvest`.
+- [x] 18.3 Detección de source maps expuestos como hallazgo propio (information disclosure).
+- [x] 18.4 Tests con fixtures (`tests/fixtures/js_bundle/` con bundle sintético + .map): rutas extraídas, rutas fuera de dominio rechazadas (validación contra ScopeManager).
+- [x] 18.5 CI verde + CHANGELOG + checkpoint. Estado M18 → ✅.
 
 ## M19 — Sello de evidencias con hash encadenado (defensabilidad)
 **Estado: ✅ completado (2026-11-11) | Issue: #13 | Prioridad: BAJA (diferencial de producto)**

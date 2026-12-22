@@ -1,0 +1,10 @@
+{
+  "version": 3,
+  "file": "app.js",
+  "sources": ["src/api.js", "src/components/UserList.js"],
+  "sourcesContent": [
+    "export async function getProducts() {\n  const res = await fetch('/api/v1/products');\n  return res.json();\n}\n\nexport async function deleteProduct(id) {\n  return fetch(`/api/v1/products/${id}`, { method: 'DELETE' });\n}",
+    "import React from 'react';\n\nexport function UserProfile({ userId }) {\n  const [user, setUser] = React.useState(null);\n  React.useEffect(() => {\n    fetch(`/api/v1/users/${userId}`).then(r => r.json()).then(setUser);\n  }, [userId]);\n  return <div>{user?.name}</div>;\n}"
+  ],
+  "mappings": "AAAA"
+}

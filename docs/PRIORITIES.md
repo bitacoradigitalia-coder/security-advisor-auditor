@@ -13,9 +13,10 @@ Roadmap priorizado para Security Advisor Auditor.
 | P1-3 | Subcommand `audit.py oob` | `OOBServer` expuesto como subcomando CLI |
 | P1-4 | Subcommand `audit.py sca` | SCA migrado a subcomando de `audit.py` |
 | P1-5 | Cerrar issues huérfanos | Issues #9 (M15) y #10 (M16) cerrados |
-| P2-1 | M19: Hash encadenado de evidencias | `EvidenceChain` con `verify_chain()` y CLI `verify-evidence`. Detecta manipulacion de reportes (#13) |
+| P2-1 | M19: Hash encadenado de evidencias | `EvidenceChain` con `verify_chain()` y CLI `verify-evidence` (#13) |
 | P2-2 | M20: Threat modeling STRIDE | `StrideAnalyzer` inventaria componentes y mapea amenazas STRIDE a checks (#14) |
 | P2-3 | M17: Mapeo OWASP/ASVS | `OwaspMapper` enriquece findings con categoria OWASP y refs ASVS (#11) |
+| P2-4 | M18: Endpoints desde JS bundles | `JSHarvester` extrae rutas de .js/.js.map y detecta source maps (#12) |
 
 ---
 
@@ -25,7 +26,6 @@ Roadmap priorizado para Security Advisor Auditor.
 
 | ID | Tarea | Descripción | Issues relacionados |
 |----|-------|-------------|---------------------|
-| P2-4 | M18: Descubrimiento endpoints desde JS bundles | Red Team: descubrir endpoints ocultos en bundles JavaScript | #12 |
 | P2-5 | M14: Verificación XSS en DOM con Playwright | Red Team: verificar XSS en DOM real (opcional, requiere Playwright) | #8 |
 | P2-6 | Loop Red→Blue→Red automatizado | Cuando Red Team confirma vuln, genera regla WAF/SIEM, Blue Team la despliega en simulacion, Red Team re-escanea para validar. Si bloquea → producción | roadmap item 5 |
 
@@ -53,9 +53,9 @@ Red Team encuentra vuln
 ```
 
 **Piezas existentes:**
-- ✅ Red Team: pentesting, fuzzing, IDOR/BOLA, OOB, PoC generator
+- ✅ Red Team: pentesting, fuzzing, IDOR/BOLA, OOB, PoC generator, JS endpoint harvest
 - ✅ Blue Team: AI Defense, Scope Manager, Verification Engine, Evidence Chain, Threat Modeling STRIDE, OWASP/ASVS Mapping
-- 🔄 En camino: M18 (JS endpoints)
+- 🔄 En camino: M14 (XSS DOM), loop Red→Blue→Red
 
 **Falta para cerrar el ciclo:**
 - Remediacion automatica con rollback
