@@ -8,7 +8,7 @@
 ## Estado global
 - CI: pytest BLOQUEANTE + mypy BLOQUEANTE (0 errores) en `ci-tests.yml`. Los dos deben seguir en verde tras cada paso.
 - Base actual: v2.2.0-alpha (tag d1e7ffd). Fases 1-5 + mejoras 1-10 completadas.
-- Mejoras e issues: M11 ✅ (#5) | M12 ✅ (#6) | M13 ✅ (#7) | M14 ⏳ (#8) | M15 ✅ (#9) | M16 ✅ (#10) | M17 ⏳ (#11) | M18 ⏳ (#12) | M19 ✅ (#13) | M20 ⏳ (#14)
+- Mejoras e issues: M11 ✅ (#5) | M12 ✅ (#6) | M13 ✅ (#7) | M14 ⏳ (#8) | M15 ✅ (#9) | M16 ✅ (#10) | M17 ⏳ (#11) | M18 ⏳ (#12) | M19 ✅ (#13) | M20 ✅ (#14)
 
 ---
 
@@ -128,13 +128,13 @@ Objetivo: confirmar vulnerabilidades ciegas con canal de retorno (estilo interac
 - [x] 19.5 CI verde + CHANGELOG + checkpoint. Estado M19 → ✅.
 
 ## M20 — Threat modeling ligero (STRIDE)
-**Estado: ⏳ pendiente | Issue: #14 | Prioridad: BAJA**
+**Estado: ✅ completado (2026-11-11) | Issue: #14 | Prioridad: BAJA**
 
-- [ ] 20.1 `scripts/threat_model/stride.py`: inventario de componentes del objetivo (manifiestos/infra: BD, cola, storage, API, frontend) y generación de candidatos STRIDE por tipo de componente (tabla de heurísticas versionada).
-- [ ] 20.2 Cada amenaza candidata → check concreto: mapear a reglas del static analyzer y a módulos del escáner activo (loop cerrado "qué debería preocuparme" → "qué he testeado").
-- [ ] 20.3 Reporte de brechas: amenazas sin check disponible → limitación documentada.
-- [ ] 20.4 Tests con fixture de manifiesto (docker-compose sintético): componentes detectados, amenazas mínimas, checks sugeridos resolubles.
-- [ ] 20.5 CI verde + CHANGELOG + checkpoint. Estado M20 → ✅.
+- [x] 20.1 `scripts/threat_model/stride.py`: inventario de componentes del objetivo (manifiestos/infra: BD, cola, storage, API, frontend) y generación de candidatos STRIDE por tipo de componente (tabla de heurísticas versionada).
+- [x] 20.2 Cada amenaza candidata → check concreto: mapear a reglas del static analyzer y a módulos del escáner activo (loop cerrado "qué debería preocuparme" → "qué he testeado").
+- [x] 20.3 Reporte de brechas: amenazas sin check disponible → limitación documentada.
+- [x] 20.4 Tests con fixture de manifiesto (docker-compose sintético): componentes detectados, amenazas mínimas, checks sugeridos resolubles.
+- [x] 20.5 CI verde + CHANGELOG + checkpoint. Estado M20 → ✅.
 
 ---
 

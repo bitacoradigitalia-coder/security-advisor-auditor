@@ -14,6 +14,7 @@ Roadmap priorizado para Security Advisor Auditor.
 | P1-4 | Subcommand `audit.py sca` | SCA migrado a subcomando de `audit.py` |
 | P1-5 | Cerrar issues huérfanos | Issues #9 (M15) y #10 (M16) cerrados |
 | P2-1 | M19: Hash encadenado de evidencias | `EvidenceChain` con `verify_chain()` y CLI `verify-evidence`. Detecta manipulacion de reportes (#13) |
+| P2-2 | M20: Threat modeling STRIDE | `StrideAnalyzer` inventaria componentes y mapea amenazas STRIDE a checks (#14) |
 
 ---
 
@@ -23,7 +24,6 @@ Roadmap priorizado para Security Advisor Auditor.
 
 | ID | Tarea | Descripción | Issues relacionados |
 |----|-------|-------------|---------------------|
-| P2-2 | M20: Threat modeling STRIDE | Mapeo de findings a categorias STRIDE para priorizacion de defensas Blue Team | #14 |
 | P2-3 | M17: Mapeo OWASP Top 10 + ASVS 4.0 | Mapear findings a controles OWASP ASVS para Blue Team | #11 |
 | P2-4 | M18: Descubrimiento endpoints desde JS bundles | Red Team: descubrir endpoints ocultos en bundles JavaScript | #12 |
 | P2-5 | M14: Verificación XSS en DOM con Playwright | Red Team: verificar XSS en DOM real (opcional, requiere Playwright) | #8 |
@@ -54,8 +54,8 @@ Red Team encuentra vuln
 
 **Piezas existentes:**
 - ✅ Red Team: pentesting, fuzzing, IDOR/BOLA, OOB, PoC generator
-- ✅ Blue Team: AI Defense, Scope Manager, Verification Engine, Evidence Chain (hash encadenado)
-- 🔄 En camino: M20 (STRIDE), M17 (OWASP/ASVS)
+- ✅ Blue Team: AI Defense, Scope Manager, Verification Engine, Evidence Chain, Threat Modeling STRIDE
+- 🔄 En camino: M17 (OWASP/ASVS)
 
 **Falta para cerrar el ciclo:**
 - Remediacion automatica con rollback

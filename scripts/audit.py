@@ -360,6 +360,14 @@ Examples:
     verify_evidence.add_argument('storage', type=Path, help='Archivo JSON de evidencias a verificar')
     verify_evidence.add_argument('--json', action='store_true', help='Salida en formato JSON')
     
+    # ========================================================================
+    # THREAT-MODEL COMMAND - Threat modeling STRIDE (M20)
+    # ========================================================================
+    threat_model = commands.add_parser('threat-model', help='Threat modeling STRIDE: inventar componentes y mapear amenazas a checks')
+    threat_model.add_argument('target', type=str, help='Directorio del objetivo a analizar')
+    threat_model.add_argument('--output', type=Path, help='Directorio de salida para el reporte')
+    threat_model.add_argument('--json', action='store_true', help='Salida en formato JSON')
+    
     commands.add_parser('tools', help='Herramientas disponibles')
     
     # ========================================================================
@@ -446,6 +454,9 @@ Examples:
         
         elif args.command == 'verify-evidence':
             return _handle_verify_evidence(args)
+        
+        elif args.command == 'threat-model':
+            _handle_threat_model(args)
         
         elif args.command == 'ai-defense':
             _handle_ai_defense(args)
@@ -1401,6 +1412,55 @@ def _handle_verify_evidence(args):
                 print(f"    - {error}")
     
     return 0 if result.valid else 1
+
+
+def _handle_threat_model(args):
+    """Handle threat-model command (M20)."""
+    from scripts.threat_model.stride import StrideAnalyzer
+    import json
+    
+    analyzer = StrideAnalyzer()
+    result = analyzer.analyze_directory(args.target)
+    
+    if args.json:
+        print(json.dumps(result.to_dict(), indent=2, ensure_ascii=False))
+    else:
+        print("=" * 60)
+        print("THREAT MODELING - STRIDE")
+        print("=" * 60)
+        print(f"\nComponentes detectados: {len(result.components)}")
+        for comp in result.components:
+            print(f"  - [{comp.component_type}] ({comp.confidence}) "
+                  f"en {len(comp.evidence_files)} archivos")
+        
+        print(f"\nAmenazas STRIDE generadas: {len(result.threats)}")
+        print(f"  Cubiertas por checks: {len(result.covered)}")
+        print(f"  Brechas (sin check): {len(result.gaps)}")
+        
+        if result.covered:
+            print("\n--- Amenazas con check disponible ---")
+            for t in result.covered:
+                print(f"  [{t.stride}] {t.name}")
+                print(f"      Check: {t.check} ({t.check_module}) rules={t.check_rules}")
+        
+        if result.gaps:
+            print("\n--- Brechas: amenazas sin check disponible ---")
+            for t in result.gaps:
+                print(f"  [{t.stride}] {t.name} ({t.component_type})")
+                print(f"      Descripción: {t.description}")
+        
+        if result.limitations:
+            print("\n--- Limitaciones ---")
+            for lim in result.limitations:
+                print(f"  - {lim}")
+    
+    # Save to output if specified
+    if args.output:
+        args.output.mkdir(parents=True, exist_ok=True)
+        report_path = args.output / 'threat-model.json'
+        with open(report_path, 'w', encoding='utf-8') as f:
+            json.dump(result.to_dict(), f, indent=2, ensure_ascii=False)
+        print(f"\n[+] Reporte guardado en {report_path}")
 
 
 def _handle_ai_defense(args):

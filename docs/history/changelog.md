@@ -4,6 +4,8 @@
 
 ### Mejoras v2.3
 
+19. **M20 - Threat modeling ligero STRIDE** (2026-11-11): `scripts/threat_model/stride.py` (`StrideAnalyzer` con inventario de componentes desde manifiestos — docker-compose, requirements.txt, Dockerfile, K8s, GitHub Actions — y tabla de heuristicas STRIDE versionada 1.0 para 9 tipos de componente). Cada amenaza candidata se mapea a check concreto disponible en el escaner (`CHECK_AVAILABILITY`); las brechas se documentan como limitaciones. CLI: `python scripts/audit.py threat-model <dir> [--output DIR] [--json]`. Tests en `tests/test_stride.py` (15 tests) con fixture `tests/fixtures/threat_model/` (docker-compose sintético + requirements + Dockerfile).
+
 18. **M19 - Sello de evidencias con hash encadenado** (2026-11-11): `scripts/core/evidence_chain.py` (`EvidenceChain` con `compute_chain_hash()` que calcula `sha256(prev_hash + evidence_json_canonico)`, genesis documentada con `GENESIS_HASH`, y `verify_chain()` que detecta evidencias manipuladas y orden alterado). CLI: `python scripts/audit.py verify-evidence <storage> [--json]` con exit code 1 si la cadena esta comprometida. Tests en `tests/test_evidence_chain.py` (8 tests). Defensabilidad legal: detecting manipulacion de reportes de evidencias.
 
 17. **Scan con analizadores adicionales (`--with-analyzers`)** (2026-11-11): El comando `audit.py scan` ahora soporta el flag `--with-analyzers` que ejecuta analizadores nativos adicionales (JavaScript, TypeScript, PHP, IaC) y guarda sus resultados en `analyzers-results.json` dentro del directorio de salida. Los resultados del motor principal (schema v2.0) se preservan intactos; los analizadores adicionales se guardan aparte por incompatibilidad de schemas.
