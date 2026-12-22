@@ -1,0 +1,79 @@
+name: Security Advisor Auditor
+description: Escaneo de seguridad estático y activo para código en PRs y pushes
+author: bitacoradigitalia-coder
+inputs:
+  target:
+    description: 'Directorio o repo a escanear (default: ${{ github.workspace }})'
+    required: false
+    default: ${{ github.workspace }}
+  mode:
+    description: 'Modo de analisis estatico: QUICK, STANDARD, DEEP'
+    required: false
+    default: 'STANDARD'
+  output:
+    description: 'Directorio de salida para el reporte'
+    required: false
+    default: './security-report'
+  with-analyzers:
+    description: 'Ejecutar analizadores adicionales (JS, TS, PHP, IaC)'
+    required: false
+    default: 'true'
+  fail-on:
+    description: 'Fallar el workflow si hay findings de severidad >= este nivel (critical, high, medium, low, info, never)'
+    required: false
+    default: 'never'
+runs:
+  using: composite
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.10'
+    - name: Install dependencies
+      shell: bash
+      run: |
+        if [ -f requirements.txt ]; then
+          pip install -r requirements.txt
+        fi
+    - name: Run security scan
+      shell: bash
+      env:
+        TARGET: ${{ inputs.target }}
+        MODE: ${{ inputs.mode }}
+        OUTPUT: ${{ inputs.output }}
+        WITH_ANALYZERS: ${{ inputs.with-analyzers }}
+      run: |
+        ARGS="scan \"$TARGET\" --output \"$OUTPUT\" --mode \"$MODE\""
+        if [ "$WITH_ANALYZERS" = "true" ]; then
+          ARGS="$ARGS --with-analyzers"
+        fi
+        eval "python scripts/audit.py $ARGS"
+    - name: Upload report artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: security-report
+        path: ${{ inputs.output }}
+        retention-days: 7
+    - name: Check severity threshold
+      shell: bash
+      env:
+        FAIL_ON: ${{ inputs.fail-on }}
+        OUTPUT: ${{ inputs.output }}
+      run: |
+        if [ "$FAIL_ON" = "never" ]; then
+          echo "Severity threshold: never (no se falla el workflow)"
+          exit 0
+        fi
+        python3 -c "
+import json, sys
+with open('$OUTPUT/audit.json') as f:
+    data = json.load(f)
+order = ['info', 'low', 'medium', 'high', 'critical']
+threshold = '$FAIL_ON'
+for f in data.get('findings', []):
+    sev = f.get('severity', 'info').lower()
+    if order.index(sev) >= order.index(threshold):
+        print(f'[!] Finding {sev}: {f.get(\"title\", \"N/A\")}')
+        sys.exit(1)
+print('No findings above threshold', threshold)
+"

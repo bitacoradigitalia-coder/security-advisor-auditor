@@ -8,6 +8,8 @@
 
 24. **Dogfooding - La herramienta se audita a sí misma** (2026-11-11): Workflow CI `.github/workflows/dogfood.yml` que ejecuta `audit.py scan . --with-analyzers` automaticamente en cada push/PR a main y sube el reporte como artifact. Documentacion en `docs/dogfooding.md`. Valida que la herramienta funciona sobre codigo real.
 
+25. **GitHub Action para CI/CD** (2026-11-11): `action.yml` define una composite action oficial con inputs `target`, `mode`, `output`, `with-analyzers` y `fail-on` (falla el workflow si hay findings >= severidad umbral). Sube el reporte como artifact. Documentacion en `docs/github-action.md`.
+
 22. **M14 - Verificacion de XSS en DOM con Playwright** (2026-11-11): `scripts/pentesting/dom_verify.py` (`DOMVerifier` que usa Playwright headless SOLO si esta instalado; sin Playwright retorna PROBABLE sin romper nada). Incluye `verify_dom_xss()` (inyeccion de payload canonico con ID unico) y `verify_reflection()` (payload en parametro). CLI: `python scripts/audit.py dom-verify <url> [--param PARAM] [--payload PAYLOAD] [--output DIR] [--json]`. Tests en `tests/test_dom_verify.py` (9 tests, 2 skipped sin Playwright).
 
 21. **M18 - Descubrimiento de endpoints desde bundles JS** (2026-11-11): `scripts/pentesting/js_harvest.py` (`JSHarvester` con extraccion de rutas de bundles .js via regex, parseo de source maps .js.map (sources + sourcesContent), deteccion de source maps expuestos como information disclosure, deduplicacion y filtrado por scope). CLI: `python scripts/audit.py js-harvest <target> [--output DIR] [--base-url URL] [--json]`. Tests en `tests/test_js_harvest.py` (14 tests) con fixtures `tests/fixtures/js_bundle/` (bundle + source map sinteticos).

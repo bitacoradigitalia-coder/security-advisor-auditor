@@ -27,7 +27,7 @@ Roadmap priorizado para Security Advisor Auditor.
 Checklist de mejoras técnicas priorizadas por impacto. Se marca [x] al completar cada una.
 
 - [x] **A1 — Dogfooding**: La herramienta se audita a sí misma (`audit.py scan .` sobre su propio código). Workflow CI en `.github/workflows/dogfood.yml`, docs en `docs/dogfooding.md`.
-- [ ] **A2 — GitHub Action para CI/CD**: Action oficial que escanee automáticamente en cada PR (`uses: bitacoradigitalia/security-advisor-auditor@v1`).
+- [x] **A2 — GitHub Action para CI/CD**: Action oficial en `action.yml` con inputs mode/fail-on/with-analyzers. Docs en `docs/github-action.md`.
 - [ ] **A3 — Diff de escaneos**: Comparar dos escaneos para detectar vulnerabilities nuevas, cerradas y persistentes (tracking de regresiones).
 - [ ] **A4 — Sistema de plugins**: Permitir que usuarios agreguen reglas propias sin modificar el core.
 
