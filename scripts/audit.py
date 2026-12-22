@@ -97,6 +97,8 @@ Examples:
     scan.add_argument('--legacy-report', action='store_true', help='Exportar únicamente campos del contrato v2.0')
     scan.add_argument('--with-analyzers', action='store_true',
                       help='Ejecutar analizadores adicionales (JS, TS, PHP, IaC) y guardar resultados aparte')
+    scan.add_argument('--plugins-dir', type=str,
+                      help='Directorio con plugins de reglas custom (.py)')
     
     # Active scanning options
     scan.add_argument('--active', action='store_true', help='Habilitar escaneo activo')
@@ -414,6 +416,19 @@ Examples:
     scan_diff.add_argument('--output', type=Path, help='Directorio de salida para el reporte de diff')
     scan_diff.add_argument('--json', action='store_true', help='Salida en formato JSON')
     
+    # ========================================================================
+    # PLUGINS COMMAND - Gestion de plugins de reglas custom
+    # ========================================================================
+    plugins_cmd = commands.add_parser('plugins', help='Gestion de plugins de reglas custom')
+    plugins_sub = plugins_cmd.add_subparsers(dest='plugins_command', required=True)
+    
+    plugins_list = plugins_sub.add_parser('list', help='Listar plugins cargados')
+    plugins_list.add_argument('--plugins-dir', type=str, required=True, help='Directorio de plugins')
+    plugins_list.add_argument('--json', action='store_true', help='Salida en formato JSON')
+    
+    plugins_example = plugins_sub.add_parser('create-example', help='Crear plugin de ejemplo')
+    plugins_example.add_argument('path', type=Path, help='Ruta donde crear el plugin de ejemplo')
+    
     commands.add_parser('tools', help='Herramientas disponibles')
     
     # ========================================================================
@@ -519,6 +534,9 @@ Examples:
         elif args.command == 'scan-diff':
             _handle_scan_diff(args)
         
+        elif args.command == 'plugins':
+            _handle_plugins(args)
+        
         elif args.command == 'ai-defense':
             _handle_ai_defense(args)
         
@@ -573,6 +591,10 @@ def _handle_static_scan(args):
     # Execute additional analyzers if requested
     if args.with_analyzers:
         _run_additional_analyzers(repository, args.output)
+    
+    # Run custom plugins if requested
+    if getattr(args, 'plugins_dir', None):
+        _run_plugins(repository, args.output, args.plugins_dir)
 
 
 def _run_additional_analyzers(repository, output_dir):
@@ -642,6 +664,51 @@ def _run_additional_analyzers(repository, output_dir):
         with open(analyzers_path, 'w', encoding='utf-8') as f:
             json.dump(results, f, indent=2, ensure_ascii=False)
         print(f'[+] Resultados de analizadores guardados en {analyzers_path}')
+
+
+def _run_plugins(repository, output_dir, plugins_dir):
+    """Run custom rule plugins and save results."""
+    from scripts.core.plugins import PluginManager
+    from scripts.static_analysis.regex_rules import RuleEngine
+    
+    manager = PluginManager()
+    infos = manager.load_from_directory(plugins_dir)
+    loaded = [i for i in infos if i.loaded]
+    
+    if not loaded:
+        print(f'  [Plugins] Ningun plugin cargado de {plugins_dir}')
+        return
+    
+    all_rules = manager.get_all_rules()
+    print(f'  [Plugins] {len(loaded)} plugins, {len(all_rules)} reglas cargadas')
+    
+    # Escanear con las reglas de plugins
+    engine = RuleEngine('custom_plugins', 'custom', all_rules)
+    plugin_findings = []
+    
+    for fp in sorted(repository.rglob('*')):
+        if not fp.is_file():
+            continue
+        if fp.suffix not in ('.py', '.js', '.ts', '.php', '.go', '.rs', '.java', '.rb'):
+            continue
+        try:
+            content = fp.read_text(encoding='utf-8', errors='replace')
+            plugin_findings.extend(engine.scan_code(content, file_path=str(fp)))
+        except OSError:
+            pass
+    
+    if plugin_findings:
+        results = {
+            'tool': 'custom_plugins',
+            'plugins_loaded': [i.name for i in loaded],
+            'findings': [f.to_dict() for f in plugin_findings],
+        }
+        plugins_path = output_dir / 'plugins-results.json'
+        with open(plugins_path, 'w', encoding='utf-8') as f:
+            json.dump(results, f, indent=2, ensure_ascii=False)
+        print(f'  [Plugins] {len(plugin_findings)} findings -> {plugins_path}')
+    else:
+        print(f'  [Plugins] Sin findings de plugins')
 
 
 def _handle_active_scan(args, scope_manager=None, engagement_manager=None, engagement_id=None):
@@ -1844,6 +1911,38 @@ def _handle_scan_diff(args):
         print(f"\n[+] Reporte guardado en {report_path}")
     
     return 0
+
+
+def _handle_plugins(args):
+    """Handle plugins command - manage custom rule plugins."""
+    from scripts.core.plugins import PluginManager, create_example_plugin
+    import json
+    
+    if args.plugins_command == 'list':
+        manager = PluginManager()
+        manager.load_from_directory(args.plugins_dir)
+        plugins = manager.list_plugins()
+        
+        if args.json:
+            print(json.dumps(plugins, indent=2, ensure_ascii=False))
+        else:
+            print("=" * 60)
+            print("PLUGINS CARGADOS")
+            print("=" * 60)
+            if not plugins:
+                print("No hay plugins cargados")
+            for p in plugins:
+                status = "[OK]" if p['loaded'] else "[ERROR]"
+                print(f"  {status} {p['name']}: {p['rules_count']} reglas"
+                      + (f" ({p['error']})" if p['error'] else ""))
+        return 0
+    
+    elif args.plugins_command == 'create-example':
+        create_example_plugin(str(args.path))
+        print(f"[+] Plugin de ejemplo creado en {args.path}")
+        return 0
+    
+    return 2
 
 
 def _handle_ai_defense(args):
