@@ -28,7 +28,7 @@ Checklist de mejoras técnicas priorizadas por impacto. Se marca [x] al completa
 
 - [x] **A1 — Dogfooding**: La herramienta se audita a sí misma (`audit.py scan .` sobre su propio código). Workflow CI en `.github/workflows/dogfood.yml`, docs en `docs/dogfooding.md`.
 - [x] **A2 — GitHub Action para CI/CD**: Action oficial en `action.yml` con inputs mode/fail-on/with-analyzers. Docs en `docs/github-action.md`.
-- [ ] **A3 — Diff de escaneos**: Comparar dos escaneos para detectar vulnerabilities nuevas, cerradas y persistentes (tracking de regresiones).
+- [x] **A3 — Diff de escaneos**: `ScanDiffer` en `scripts/core/scan_diff.py` compara dos audit.json: nuevos, cerrados, persistentes. CLI `scan-diff`. Tests en `tests/test_scan_diff.py` (8 tests).
 - [ ] **A4 — Sistema de plugins**: Permitir que usuarios agreguen reglas propias sin modificar el core.
 
 ---

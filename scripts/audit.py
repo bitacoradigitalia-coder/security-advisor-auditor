@@ -405,6 +405,15 @@ Examples:
     purple_loop.add_argument('--iterative', action='store_true', help='Modo iterativo: ajusta reglas que no bloquean')
     purple_loop.add_argument('--json', action='store_true', help='Salida en formato JSON')
     
+    # ========================================================================
+    # SCAN-DIFF COMMAND - Comparar dos escaneos (detectar regresiones)
+    # ========================================================================
+    scan_diff = commands.add_parser('scan-diff', help='Comparar dos reportes audit.json: nuevos, cerrados, persistentes')
+    scan_diff.add_argument('old', type=Path, help='Reporte audit.json mas viejo (baseline)')
+    scan_diff.add_argument('new', type=Path, help='Reporte audit.json mas nuevo')
+    scan_diff.add_argument('--output', type=Path, help='Directorio de salida para el reporte de diff')
+    scan_diff.add_argument('--json', action='store_true', help='Salida en formato JSON')
+    
     commands.add_parser('tools', help='Herramientas disponibles')
     
     # ========================================================================
@@ -506,6 +515,9 @@ Examples:
         
         elif args.command == 'purple-loop':
             _handle_purple_loop(args)
+        
+        elif args.command == 'scan-diff':
+            _handle_scan_diff(args)
         
         elif args.command == 'ai-defense':
             _handle_ai_defense(args)
@@ -1779,6 +1791,57 @@ def _handle_purple_loop(args):
         loop.save_rules(str(rules_path))
         print(f"\n[+] Reporte guardado en {report_path}")
         print(f"[+] Reglas WAF guardadas en {rules_path}")
+    
+    return 0
+
+
+def _handle_scan_diff(args):
+    """Handle scan-diff command - compare two scan reports."""
+    from scripts.core.scan_diff import ScanDiffer
+    import json
+    
+    for label, path in (('viejo', args.old), ('nuevo', args.new)):
+        if not path.exists():
+            print(f"[-] Reporte {label} no encontrado: {path}", file=sys.stderr)
+            return 2
+    
+    differ = ScanDiffer()
+    result = differ.compare(str(args.old), str(args.new))
+    
+    if args.json:
+        print(json.dumps(result.to_dict(), indent=2, ensure_ascii=False))
+    else:
+        print("=" * 60)
+        print("SCAN DIFF - Comparacion de escaneos")
+        print("=" * 60)
+        print(f"\nBaseline: {args.old}")
+        print(f"Nuevo:    {args.new}")
+        summary = result.to_dict()['summary']
+        print(f"\nNuevos: {summary['total_new']} | Cerrados: {summary['total_closed']} | Persistentes: {summary['total_persistent']}")
+        
+        if result.new_findings:
+            print("\n--- Findings NUEVOS ---")
+            for e in result.new_findings:
+                print(f"  [+] [{e.severity.upper()}] {e.title} en {e.file}:{e.line}")
+        
+        if result.closed_findings:
+            print("\n--- Findings CERRADOS ---")
+            for e in result.closed_findings:
+                print(f"  [-] [{e.severity.upper()}] {e.title} en {e.file}:{e.line}")
+        
+        if result.persistent_findings:
+            print(f"\n--- Findings PERSISTENTES ({len(result.persistent_findings)}) ---")
+            for e in result.persistent_findings[:10]:
+                print(f"  [~] [{e.severity.upper()}] {e.title} en {e.file}:{e.line}")
+            if len(result.persistent_findings) > 10:
+                print(f"  ... y {len(result.persistent_findings) - 10} mas")
+    
+    if args.output:
+        args.output.mkdir(parents=True, exist_ok=True)
+        report_path = args.output / 'scan-diff.json'
+        with open(report_path, 'w', encoding='utf-8') as f:
+            json.dump(result.to_dict(), f, indent=2, ensure_ascii=False)
+        print(f"\n[+] Reporte guardado en {report_path}")
     
     return 0
 
