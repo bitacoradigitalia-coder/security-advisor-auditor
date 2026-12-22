@@ -1,0 +1,29 @@
+name: Dogfood Scan
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  dogfood:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+      - name: Dogfood scan (la herramienta se audita a si misma)
+        run: |
+          python scripts/audit.py scan . --output ./dogfood-report --with-analyzers
+          echo "Dogfood scan completado. Findings en ./dogfood-report/"
+      - name: Subir reporte como artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dogfood-report
+          path: ./dogfood-report/
+          retention-days: 7
