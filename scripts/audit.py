@@ -461,6 +461,16 @@ Examples:
     pi_scan.add_argument('--json', action='store_true', help='Salida en formato JSON')
     pi_scan.add_argument('--list-patterns', action='store_true', help='Listar patrones de deteccion')
     
+    # ========================================================================
+    # GIT-SECRETS COMMAND - Detección de secrets en git history
+    # ========================================================================
+    git_secrets = commands.add_parser('git-secrets', help='Escanear git history en busca de secrets commitados')
+    git_secrets.add_argument('repo', type=str, help='Ruta al repositorio git')
+    git_secrets.add_argument('--max-commits', type=int, default=500, help='Maximo de commits a escanear')
+    git_secrets.add_argument('--output', type=Path, help='Directorio de salida para el reporte')
+    git_secrets.add_argument('--json', action='store_true', help='Salida en formato JSON')
+    git_secrets.add_argument('--list-patterns', action='store_true', help='Listar patrones de deteccion')
+    
     commands.add_parser('tools', help='Herramientas disponibles')
     
     # ========================================================================
@@ -577,6 +587,9 @@ Examples:
         
         elif args.command == 'pi-scan':
             return _handle_pi_scan(args)
+        
+        elif args.command == 'git-secrets':
+            return _handle_git_secrets(args)
         
         elif args.command == 'ai-defense':
             _handle_ai_defense(args)
@@ -2200,6 +2213,65 @@ def _handle_pi_scan(args):
     if args.output:
         args.output.mkdir(parents=True, exist_ok=True)
         path = args.output / 'pi-scan.json'
+        with open(path, 'w', encoding='utf-8') as f:
+            json.dump(result.to_dict(), f, indent=2, ensure_ascii=False)
+        print(f"\n[+] Reporte guardado en {path}")
+    
+    return 0 if len(result.findings) == 0 else 1
+
+
+def _handle_git_secrets(args):
+    """Handle git-secrets command - scan git history for secrets."""
+    from scripts.core.git_secrets import GitSecretsScanner
+    import json
+    
+    if args.list_patterns:
+        scanner = GitSecretsScanner()
+        patterns = scanner.get_patterns()
+        if args.json:
+            print(json.dumps(patterns, indent=2, ensure_ascii=False))
+        else:
+            print("=" * 60)
+            print("GIT SECRETS PATTERNS")
+            print("=" * 60)
+            for p in patterns:
+                print(f"  [{p['id']}] [{p['severity'].upper()}] {p['name']}")
+        return 0
+    
+    scanner = GitSecretsScanner(max_commits=args.max_commits)
+    result = scanner.scan_repo(args.repo)
+    
+    if args.json:
+        print(json.dumps(result.to_dict(), indent=2, ensure_ascii=False))
+    else:
+        print("=" * 60)
+        print("GIT HISTORY SECRETS SCAN")
+        print("=" * 60)
+        summary = result.to_dict()['summary']
+        print(f"\nCommits escaneados: {summary['commits_scanned']}")
+        print(f"Secrets encontrados: {summary['total_findings']}")
+        print(f"Aun presentes en HEAD: {summary['still_present']}")
+        for sev, count in summary['by_severity'].items():
+            print(f"  {sev.upper()}: {count}")
+        
+        if result.findings:
+            print("\n--- Findings ---")
+            for f in result.findings[:20]:
+                status = "[ACTIVO]" if f.is_still_present else "[ELIMINADO]"
+                print(f"  {status} [{f.severity.upper()}] {f.name}")
+                print(f"      Commit: {f.commit_hash} | Archivo: {f.file_path}")
+                print(f"      Texto: {f.matched_text[:50]}...")
+            if len(result.findings) > 20:
+                print(f"  ... y {len(result.findings) - 20} mas")
+        
+        if result.errors:
+            print("\n--- Errores ---")
+            for err in result.errors:
+                print(f"  - {err}")
+    
+    if args.output:
+        args.output.mkdir(parents=True, exist_ok=True)
+        path = args.output / 'git-secrets.json'
         with open(path, 'w', encoding='utf-8') as f:
             json.dump(result.to_dict(), f, indent=2, ensure_ascii=False)
         print(f"\n[+] Reporte guardado en {path}")
