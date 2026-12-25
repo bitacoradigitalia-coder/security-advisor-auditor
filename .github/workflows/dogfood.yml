@@ -19,11 +19,11 @@ jobs:
         run: pip install -r requirements.txt
       - name: Dogfood scan (la herramienta se audita a si misma)
         run: |
-          python scripts/audit.py scan . --output ./dogfood-report --with-analyzers
-          echo "Dogfood scan completado. Findings en ./dogfood-report/"
+          python scripts/audit.py scan . --output "$RUNNER_TEMP/dogfood-report" --with-analyzers
+          echo "Dogfood scan completado. Findings en $RUNNER_TEMP/dogfood-report/"
       - name: Subir reporte como artifact
         uses: actions/upload-artifact@v4
         with:
           name: dogfood-report
-          path: ./dogfood-report/
+          path: ${{ runner.temp }}/dogfood-report/
           retention-days: 7
