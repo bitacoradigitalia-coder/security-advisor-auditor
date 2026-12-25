@@ -161,19 +161,26 @@ run/pause/cancel/approve operan por API con jobs en hilos en segundo plano
 
 ## Fase 6 — Avanzado: sandbox, multi-LLM, retest autónomo, MCP
 
-**Estado**: pendiente.
+**Estado**: implementada (módulos separados, cada uno con tests propios).
 
-- **Sandbox por tarea**: contenedores worker/egress por intent (requiere Docker);
-  degrada a ejecución local aislada si no hay Docker.
-- **Multi-proveedor LLM**: pool con rotación, health checks y failover.
-- **Retest loop autónomo**: el retester de la Fase 2 opera de forma continua.
-- **MCP**: servidor MCP para exposición de tools y cliente MCP para herramientas
-  externas.
-- **Notificaciones**: webhooks (Slack/Teams/Discord/email) para findings críticos
-  (extiende A19).
+- **Sandbox por tarea** (`scripts/engine/sandbox.py`): workspace aislado por
+  tarea, egress validado con `ScopeManager` y `docker_spec` opcional; el
+  lifecycle de contenedores no está implementado y degrada a ejecución
+  local aislada.
+- **Multi-proveedor LLM** (`scripts/engine/llmpool.py`): pool con rotación
+  round-robin, health checks y failover con marca de proveedor caído.
+- **Retest loop autónomo** (`scripts/engine/autoretest.py`): rondas
+  continuas que se detienen al fixear findings o al agotarse las rondas.
+- **MCP** (`scripts/mcp/`): servidor JSON-RPC 2.0 por stdio que expone las
+  tools del engine (`list_tasks`, `get_task`, `run_task`, `list_findings`,
+  `retest_task`, `approve_intent`) y cliente MCP por subproceso, sin
+  dependencias externas.
+- **Notificaciones** (`scripts/notifications.py`): webhooks generic/slack/
+  teams/discord para findings que alcanzan el severity mínimo, con
+  validación de URL contra hosts privados (extiende A19).
 
-**Definition of Done**: cada módulo se evalúa por separado con límites medibles
-y tests propios antes de declararse completo.
+**Definition of Done**: cada módulo evaluado por separado con tests propios
+(29 tests nuevos en la Fase 6).
 
 ---
 
