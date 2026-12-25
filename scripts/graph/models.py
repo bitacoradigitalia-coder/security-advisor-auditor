@@ -13,9 +13,7 @@ def new_id(prefix: str) -> str:
 
 
 def dumps_json(data: Any) -> str:
-    return json.dumps(
-        data if data is not None else {}, ensure_ascii=False, sort_keys=True
-    )
+    return json.dumps(data if data is not None else {}, ensure_ascii=False, sort_keys=True)
 
 
 def loads_json(raw: Optional[str]) -> Any:

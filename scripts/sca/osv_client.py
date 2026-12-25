@@ -7,6 +7,7 @@ sin-red del proyecto. El modo ONLINE (OSV.dev, API publica sin key) es
 OPT-IN explicito (online=True) y, si se pasa un ScopeManager, exige que
 api.osv.dev este dentro del alcance autorizado.
 """
+
 import json
 from dataclasses import dataclass
 from pathlib import Path
@@ -26,6 +27,7 @@ except ImportError:
 @dataclass
 class Advisory:
     """Un advisory (vulnerabilidad conocida) de un paquete PyPI."""
+
     advisory_id: str
     package: str
     summary: str
@@ -77,6 +79,7 @@ def _version_lt(left: str, right: str) -> bool:
 def lower_bound_version_of(spec: str) -> str:
     """Alias de compatibilidad para el scanner."""
     import sca.osv_client as _self  # noqa: F401 (evitado: alias directo abajo)
+
     return _lower_bound_version(spec)
 
 
@@ -158,7 +161,10 @@ class OSVClient:
 
             response = requests.post(
                 OSV_API_URL,
-                json={"package": {"name": package, "ecosystem": "PyPI"}, "version": version},
+                json={
+                    "package": {"name": package, "ecosystem": "PyPI"},
+                    "version": version,
+                },
                 timeout=10,
             )
             if response.status_code != 200:
@@ -167,16 +173,18 @@ class OSVClient:
                 advisory_id = vuln.get("id", "OSV-UNKNOWN")
                 if any(a.advisory_id == advisory_id for a in affected):
                     continue
-                affected.append(Advisory(
-                    advisory_id=advisory_id,
-                    package=package,
-                    summary=vuln.get("summary", ""),
-                    severity="high",
-                    cwe="",
-                    introduced="0",
-                    fixed="",
-                    url="https://osv.dev/vulnerability/" + advisory_id,
-                ))
+                affected.append(
+                    Advisory(
+                        advisory_id=advisory_id,
+                        package=package,
+                        summary=vuln.get("summary", ""),
+                        severity="high",
+                        cwe="",
+                        introduced="0",
+                        fixed="",
+                        url="https://osv.dev/vulnerability/" + advisory_id,
+                    )
+                )
         except Exception:
             pass  # sin red: la cache offline sigue siendo la respuesta
         return affected

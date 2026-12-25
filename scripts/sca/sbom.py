@@ -5,13 +5,14 @@ Genera un SBOM (JSON) desde requirements.txt (dependencias declaradas).
 La generacion es DETERMINISTA (sin timestamps) para que los tests y el
 diff de commits sean estables.
 """
+
 import json
 import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 # "requests>=2.31.0  # comment" -> name + spec
-_REQ_RE = re.compile(r'^\s*([A-Za-z0-9][A-Za-z0-9._-]*)\s*([<>=!~][^\s#;]*|\[[^\]]+\])?\s*(?:[#;].*)?$')
+_REQ_RE = re.compile(r"^\s*([A-Za-z0-9][A-Za-z0-9._-]*)\s*([<>=!~][^\s#;]*|\[[^\]]+\])?\s*(?:[#;].*)?$")
 
 
 def parse_requirements(path: Any) -> List[Dict[str, str]]:
@@ -70,16 +71,18 @@ class SBOMGenerator:
     def to_dict(self) -> Dict[str, Any]:
         components: List[Dict[str, Any]] = []
         for entry in self.components:
-            components.append({
-                "type": "library",
-                "bom-ref": "pkg:pypi/" + entry["name"],
-                "name": entry["name"],
-                "version": pinned_version(entry["spec"]) or lower_bound_version(entry["spec"]),
-                "purl": "pkg:pypi/" + entry["name"],
-                "properties": [
-                    {"name": "sca:declared-spec", "value": entry["spec"] or "*"},
-                ],
-            })
+            components.append(
+                {
+                    "type": "library",
+                    "bom-ref": "pkg:pypi/" + entry["name"],
+                    "name": entry["name"],
+                    "version": pinned_version(entry["spec"]) or lower_bound_version(entry["spec"]),
+                    "purl": "pkg:pypi/" + entry["name"],
+                    "properties": [
+                        {"name": "sca:declared-spec", "value": entry["spec"] or "*"},
+                    ],
+                }
+            )
         return {
             "bomFormat": "CycloneDX",
             "specVersion": "1.5",

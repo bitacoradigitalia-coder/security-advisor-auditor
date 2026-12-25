@@ -30,9 +30,7 @@ class AssetGraph:
 
     def add_company(self, name: str, handle: Optional[str] = None) -> Company:
         if handle:
-            existing = self.db.query_one(
-                "SELECT * FROM companies WHERE handle = ?", (handle,)
-            )
+            existing = self.db.query_one("SELECT * FROM companies WHERE handle = ?", (handle,))
             if existing:
                 return Company.from_row(existing)
         company = Company(
@@ -185,9 +183,7 @@ class AssetGraph:
         )
         return Asset.from_row(row) if row else None
 
-    def list_assets(
-        self, company_id: Optional[str] = None, type: Optional[str] = None
-    ) -> list[Asset]:
+    def list_assets(self, company_id: Optional[str] = None, type: Optional[str] = None) -> list[Asset]:
         sql = "SELECT * FROM assets"
         clauses: list[str] = []
         params: list[Any] = []
@@ -209,9 +205,7 @@ class AssetGraph:
         return None
 
     def children(self, asset_id: str) -> list[Asset]:
-        rows = self.db.query_all(
-            "SELECT * FROM assets WHERE parent_id = ? ORDER BY value", (asset_id,)
-        )
+        rows = self.db.query_all("SELECT * FROM assets WHERE parent_id = ? ORDER BY value", (asset_id,))
         return [Asset.from_row(row) for row in rows]
 
     # ------------------------------------------------------------------

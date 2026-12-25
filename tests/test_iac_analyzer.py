@@ -2,6 +2,7 @@
 Tests del IaCAnalyzer (mejora M13): Dockerfile, K8s/compose, Terraform y
 GitHub Actions, con fixtures versionados y casos negativos limpios.
 """
+
 import sys
 import tempfile
 import unittest
@@ -51,7 +52,9 @@ class TestIaCAnalyzer(unittest.TestCase):
 
     def test_k8s_limpio(self):
         with tempfile.NamedTemporaryFile("w", suffix=".yaml", delete=False) as handle:
-            handle.write("apiVersion: v1\nkind: Pod\nspec:\n  containers:\n    - name: app\n      image: app:1.0\n      securityContext:\n        runAsNonRoot: true\n")
+            handle.write(
+                "apiVersion: v1\nkind: Pod\nspec:\n  containers:\n    - name: app\n      image: app:1.0\n      securityContext:\n        runAsNonRoot: true\n"
+            )
             tmp = Path(handle.name)
         try:
             self.assertEqual(self.analyzer.analyze_file(tmp), [])
@@ -70,7 +73,9 @@ class TestIaCAnalyzer(unittest.TestCase):
 
     def test_github_actions_limpio(self):
         with tempfile.NamedTemporaryFile("w", suffix=".yml", delete=False) as handle:
-            handle.write("name: CI\non:\n  push:\n    branches: [main]\npermissions:\n  contents: read\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: echo ok\n")
+            handle.write(
+                "name: CI\non:\n  push:\n    branches: [main]\npermissions:\n  contents: read\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: echo ok\n"
+            )
             tmp = Path(handle.name)
         try:
             self.assertEqual(self.analyzer.analyze_file(tmp), [])

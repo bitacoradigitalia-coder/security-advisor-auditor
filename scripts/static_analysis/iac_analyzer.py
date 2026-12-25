@@ -24,32 +24,45 @@ from .regex_rules import Rule, RuleEngine
 
 DOCKERFILE_RULES: List[Rule] = [
     Rule(
-        rule_id="DOCK001", title="Contenedor ejecutando como root",
-        category="container_misconfiguration", severity="high", confidence="high",
+        rule_id="DOCK001",
+        title="Contenedor ejecutando como root",
+        category="container_misconfiguration",
+        severity="high",
+        confidence="high",
         pattern=r"USER\s+root\b",
         message="El contenedor se ejecuta como root: escape de contenedor = root en el host",
         remediation="Crear un usuario sin privilegios y usar USER <usuario>",
         tags=["owasp:a05"],
     ),
     Rule(
-        rule_id="DOCK002", title="Secreto hardcodeado en Dockerfile",
-        category="hardcoded_secret", severity="critical", confidence="medium",
+        rule_id="DOCK002",
+        title="Secreto hardcodeado en Dockerfile",
+        category="hardcoded_secret",
+        severity="critical",
+        confidence="medium",
         pattern=r"(ENV|ARG|RUN\s+export)\s+[^\n]*(password|passwd|secret|token|api[_-]?key)[\s=]*=[^\s$][^\n]*",
         message="Posible credencial escrita en el Dockerfile (queda en las capas de la imagen)",
         remediation="Inyectar secretos en runtime (env/mounts), nunca en build",
-        tags=["secrets", "owasp:a07"], case_insensitive=True,
+        tags=["secrets", "owasp:a07"],
+        case_insensitive=True,
     ),
     Rule(
-        rule_id="DOCK003", title="ADD de una URL remota",
-        category="supply_chain", severity="high", confidence="medium",
+        rule_id="DOCK003",
+        title="ADD de una URL remota",
+        category="supply_chain",
+        severity="high",
+        confidence="medium",
         pattern=r"^ADD\s+(https?://|[^\s]+@)",
         message="ADD de URL remota: descarga no verificada en build (supply chain)",
         remediation="Descargar con verificacion (checksum) en un RUN o usar COPY de fuentes locales",
         tags=["supply-chain"],
     ),
     Rule(
-        rule_id="DOCK004", title="Imagen flotante (:latest o sin tag)",
-        category="container_misconfiguration", severity="medium", confidence="high",
+        rule_id="DOCK004",
+        title="Imagen flotante (:latest o sin tag)",
+        category="container_misconfiguration",
+        severity="medium",
+        confidence="high",
         pattern=r"FROM\s+\S+:latest\b|^FROM\s+[^\s:]+\s*$",
         message="FROM :latest (o sin tag): builds no reproducibles y actualizaciones no controladas",
         remediation="Fijar la imagen por digest o version exacta (FROM python:3.10.13)",
@@ -59,24 +72,33 @@ DOCKERFILE_RULES: List[Rule] = [
 
 K8S_RULES: List[Rule] = [
     Rule(
-        rule_id="K8S001", title="Contenedor privilegiado",
-        category="container_misconfiguration", severity="critical", confidence="high",
+        rule_id="K8S001",
+        title="Contenedor privilegiado",
+        category="container_misconfiguration",
+        severity="critical",
+        confidence="high",
         pattern=r"privileged\s*:\s*true",
         message="privileged: true da acceso casi total al host al contenedor",
         remediation="Eliminar privileged y conceder solo los permisos necesarios",
         tags=["owasp:a05"],
     ),
     Rule(
-        rule_id="K8S002", title="Red/puertos del host expuestos",
-        category="container_misconfiguration", severity="high", confidence="high",
+        rule_id="K8S002",
+        title="Red/puertos del host expuestos",
+        category="container_misconfiguration",
+        severity="high",
+        confidence="high",
         pattern=r"(hostPort|hostNetwork|network_mode\s*:\s*host)",
         message="El contenedor usa red o puertos del host (bypass del aislamiento de red)",
         remediation="Publicar puertos via Service/Ingress; evitar hostNetwork/hostPort",
         tags=["owasp:a05"],
     ),
     Rule(
-        rule_id="K8S004", title="Capabilities peligrosas anadidas",
-        category="container_misconfiguration", severity="high", confidence="medium",
+        rule_id="K8S004",
+        title="Capabilities peligrosas anadidas",
+        category="container_misconfiguration",
+        severity="high",
+        confidence="medium",
         pattern=r"ADD\s*:?\s*\[?\s*(NET_ADMIN|SYS_ADMIN|ALL|AUDIT_WRITE|DAC_OVERRIDE)\b",
         message="Capabilities peligrosas (p.ej. NET_ADMIN, SYS_ADMIN) concedidas al contenedor",
         remediation="Usar drop: [ALL] y anadir solo las capabilities imprescindibles",
@@ -86,51 +108,70 @@ K8S_RULES: List[Rule] = [
 
 TERRAFORM_RULES: List[Rule] = [
     Rule(
-        rule_id="TF001", title="Acceso abierto 0.0.0.0/0",
-        category="network_exposure", severity="high", confidence="high",
+        rule_id="TF001",
+        title="Acceso abierto 0.0.0.0/0",
+        category="network_exposure",
+        severity="high",
+        confidence="high",
         pattern=r"0\.0\.0\.0/0",
         message="Regla de ingress/acceso abierta a Internet (0.0.0.0/0)",
         remediation="Restringir cidr_blocks a los rangos necesarios",
         tags=["owasp:a05"],
     ),
     Rule(
-        rule_id="TF003", title="Recurso expuesto publicamente",
-        category="network_exposure", severity="high", confidence="medium",
+        rule_id="TF003",
+        title="Recurso expuesto publicamente",
+        category="network_exposure",
+        severity="high",
+        confidence="medium",
         pattern=r'(acl|public)\s*=\s*"(public|true)',
         message="Recurso marcado como publico (acl public / public = true)",
         remediation="Desactivar el acceso publico; usar politica de acceso explicita",
-        tags=["owasp:a01"], case_insensitive=True,
+        tags=["owasp:a01"],
+        case_insensitive=True,
     ),
 ]
 
 GHA_RULES: List[Rule] = [
     Rule(
-        rule_id="GHA001", title="pull_request_target con codigo externo",
-        category="ci_cd_hijacking", severity="critical", confidence="medium",
+        rule_id="GHA001",
+        title="pull_request_target con codigo externo",
+        category="ci_cd_hijacking",
+        severity="critical",
+        confidence="medium",
         pattern=r"pull_request_target",
         message="pull_request_target ejecuta con secretos accesibles; con checkout del PR = inyeccion de codigo",
         remediation="Evitar pull_request_target o no hacer checkout de refs del PR",
         tags=["owasp:a08", "supply-chain"],
     ),
     Rule(
-        rule_id="GHA002", title="Inyeccion de expresiones de evento en run",
-        category="ci_cd_hijacking", severity="high", confidence="high",
+        rule_id="GHA002",
+        title="Inyeccion de expresiones de evento en run",
+        category="ci_cd_hijacking",
+        severity="high",
+        confidence="high",
         pattern=r"run\s*:.*\$\{\{\s*(github\.event|github\.head_ref|github\.ref|github\.sha)",
         message="Expresion de evento interpolada directamente en un bloque run: inyeccion de comandos via titulo/branch del PR",
         remediation="Pasar las expresiones por env y usar una variable de entorno en el script",
         tags=["owasp:a03", "supply-chain"],
     ),
     Rule(
-        rule_id="GHA003", title="Permisos amplios (write-all)",
-        category="ci_cd_hijacking", severity="high", confidence="high",
+        rule_id="GHA003",
+        title="Permisos amplios (write-all)",
+        category="ci_cd_hijacking",
+        severity="high",
+        confidence="high",
         pattern=r"permissions\s*:\s*write-all|write-all",
         message="GITHUB_TOKEN con write-all: un paso comprometido puede escribir el repo",
         remediation="Declarar permissions minimos por job (principio de minimo privilegio)",
         tags=["owasp:a01"],
     ),
     Rule(
-        rule_id="GHA004", title="Secretos interpolados en bloques run/env",
-        category="secrets_exposure", severity="medium", confidence="medium",
+        rule_id="GHA004",
+        title="Secretos interpolados en bloques run/env",
+        category="secrets_exposure",
+        severity="medium",
+        confidence="medium",
         pattern=r"(env|with|run)\s*:.*\$\{\{\s*secrets\.|^\s*[A-Za-z_][\w-]*\s*:\s*\$\{\{\s*secrets\.",
         message="Secreto interpolado en env/run: los scripts y procesos hijos pueden leerlo (posible volcado a logs)",
         remediation="Minimizar el uso de secrets; nunca hacer echo/env-export hacia logs",
@@ -145,7 +186,15 @@ class IaCAnalyzer(JavaScriptAnalyzer):
     """Analizador IaC/CI-CD nativo: offline, sin dependencias externas."""
 
     TOOL_NAME = "iac_native"
-    SUPPORTED_LANGUAGES = ["docker", "dockerfile", "yaml", "yml", "terraform", "hcl", "k8s"]
+    SUPPORTED_LANGUAGES = [
+        "docker",
+        "dockerfile",
+        "yaml",
+        "yml",
+        "terraform",
+        "hcl",
+        "k8s",
+    ]
     LANGUAGE = "iac"
 
     def __init__(self) -> None:
@@ -165,17 +214,35 @@ class IaCAnalyzer(JavaScriptAnalyzer):
         """Elimina lineas de comentario (#) de Dockerfile/YAML/Terraform."""
         return "\n".join(line for line in content.splitlines() if not line.strip().startswith("#"))
 
-    def _absence_finding(self, rule_id: str, title: str, severity: str, message: str, remediation: str, file_path: str) -> Finding:
+    def _absence_finding(
+        self,
+        rule_id: str,
+        title: str,
+        severity: str,
+        message: str,
+        remediation: str,
+        file_path: str,
+    ) -> Finding:
         return Finding(
             id=rule_id + ":" + file_path + ":0",
-            tool=self.TOOL_NAME, language=self.LANGUAGE,
-            severity=severity, confidence="medium",
+            tool=self.TOOL_NAME,
+            language=self.LANGUAGE,
+            severity=severity,
+            confidence="medium",
             type="vulnerability" if severity in ("critical", "high") else "risk",
             category="container_misconfiguration",
-            title=title, message=message,
+            title=title,
+            message=message,
             description=message + ". Comprobacion de ausencia a nivel de archivo.",
-            file=file_path, line=0, column=0, code="", evidence="<ausencia de atributo>",
-            remediation=remediation, fix=remediation, references=[], tags=[rule_id],
+            file=file_path,
+            line=0,
+            column=0,
+            code="",
+            evidence="<ausencia de atributo>",
+            remediation=remediation,
+            fix=remediation,
+            references=[],
+            tags=[rule_id],
         )
 
     def analyze_file(self, file_path: Union[str, Path]) -> List[Finding]:
@@ -196,12 +263,16 @@ class IaCAnalyzer(JavaScriptAnalyzer):
             findings.extend(self.engines["tf"].scan_code(code, file_path=str(path)))
             # TF002 (ausencia): bucket S3 sin configuracion de cifrado
             if "aws_s3_bucket" in code and "server_side_encryption" not in code:
-                findings.append(self._absence_finding(
-                    "TF002", "Bucket S3 sin cifrado en reposo", "high",
-                    "Recurso aws_s3_bucket sin aws_s3_bucket_server_side_encryption_configuration",
-                    "Anadir aws_s3_bucket_server_side_encryption_configuration con AES256 o KMS",
-                    str(path),
-                ))
+                findings.append(
+                    self._absence_finding(
+                        "TF002",
+                        "Bucket S3 sin cifrado en reposo",
+                        "high",
+                        "Recurso aws_s3_bucket sin aws_s3_bucket_server_side_encryption_configuration",
+                        "Anadir aws_s3_bucket_server_side_encryption_configuration con AES256 o KMS",
+                        str(path),
+                    )
+                )
             return findings
 
         if path.suffix in (".yml", ".yaml"):
@@ -214,12 +285,16 @@ class IaCAnalyzer(JavaScriptAnalyzer):
                 findings.extend(self.engines["k8s"].scan_code(code, file_path=str(path)))
                 # K8S003 (ausencia): pods con contenedores sin runAsNonRoot
                 if "containers:" in code and "runAsNonRoot" not in code:
-                    findings.append(self._absence_finding(
-                        "K8S003", "Contenedor sin runAsNonRoot", "high",
-                        "El manifiesto define contenedores sin runAsNonRoot: true (posible root por defecto)",
-                        "Anadir securityContext.runAsNonRoot: true (y runAsUser no privilegiado)",
-                        str(path),
-                    ))
+                    findings.append(
+                        self._absence_finding(
+                            "K8S003",
+                            "Contenedor sin runAsNonRoot",
+                            "high",
+                            "El manifiesto define contenedores sin runAsNonRoot: true (posible root por defecto)",
+                            "Anadir securityContext.runAsNonRoot: true (y runAsUser no privilegiado)",
+                            str(path),
+                        )
+                    )
             return findings
 
         return findings
@@ -227,7 +302,14 @@ class IaCAnalyzer(JavaScriptAnalyzer):
     def analyze_directory(self, dir_path: Union[str, Path], languages: Optional[List[str]] = None) -> ScanResult:
         root = Path(dir_path)
         if not root.exists():
-            return ScanResult(target=str(root), tool=self.TOOL_NAME, language=self.LANGUAGE, findings=[], errors=["Directorio no encontrado: " + str(root)], success=False)
+            return ScanResult(
+                target=str(root),
+                tool=self.TOOL_NAME,
+                language=self.LANGUAGE,
+                findings=[],
+                errors=["Directorio no encontrado: " + str(root)],
+                success=False,
+            )
         all_findings: List[Finding] = []
         errors: List[str] = []
         scanned = 0
@@ -235,7 +317,12 @@ class IaCAnalyzer(JavaScriptAnalyzer):
             if not path.is_file():
                 continue
             name = path.name.lower()
-            if "dockerfile" not in name and path.suffix not in (".yml", ".yaml", ".tf", ".hcl"):
+            if "dockerfile" not in name and path.suffix not in (
+                ".yml",
+                ".yaml",
+                ".tf",
+                ".hcl",
+            ):
                 continue
             scanned += 1
             try:
@@ -247,7 +334,10 @@ class IaCAnalyzer(JavaScriptAnalyzer):
             tool=self.TOOL_NAME,
             language=self.LANGUAGE,
             findings=all_findings,
-            statistics={"files_scanned": scanned, "by_severity": self._count_by_severity(all_findings)},
+            statistics={
+                "files_scanned": scanned,
+                "by_severity": self._count_by_severity(all_findings),
+            },
             errors=errors,
             success=True,
         )

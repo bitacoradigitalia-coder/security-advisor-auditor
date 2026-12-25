@@ -27,12 +27,7 @@ class TestGraphDB(unittest.TestCase):
 
     def test_initialize_creates_schema(self):
         db = GraphDB(self.db_path)
-        tables = {
-            row["name"]
-            for row in db.query_all(
-                "SELECT name FROM sqlite_master WHERE type = 'table'"
-            )
-        }
+        tables = {row["name"] for row in db.query_all("SELECT name FROM sqlite_master WHERE type = 'table'")}
         expected = {
             "schema_migrations",
             "companies",

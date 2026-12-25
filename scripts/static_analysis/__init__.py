@@ -29,21 +29,21 @@ from .external import (
 )
 
 __all__ = [
-    'BaseAnalyzer',
-    'Finding',
-    'ScanResult',
-    'MultiLanguageAnalyzer',
-    'Rule',
-    'RuleEngine',
-    'JavaScriptAnalyzer',
-    'TypeScriptAnalyzer',
-    'PHPAnalyzer',
-    'IaCAnalyzer',
-    'SemgrepAnalyzer',
-    'NucleiAnalyzer',
-    'BanditAnalyzer',
-    'EslintAnalyzer',
-    'PHPStanAnalyzer',
+    "BaseAnalyzer",
+    "Finding",
+    "ScanResult",
+    "MultiLanguageAnalyzer",
+    "Rule",
+    "RuleEngine",
+    "JavaScriptAnalyzer",
+    "TypeScriptAnalyzer",
+    "PHPAnalyzer",
+    "IaCAnalyzer",
+    "SemgrepAnalyzer",
+    "NucleiAnalyzer",
+    "BanditAnalyzer",
+    "EslintAnalyzer",
+    "PHPStanAnalyzer",
 ]
 
 
@@ -60,15 +60,15 @@ def get_analyzer(language: str = None, tool: str = None):
     """
     if tool:
         tools_map = {
-            'js_native': JavaScriptAnalyzer,
-            'ts_native': TypeScriptAnalyzer,
-            'php_native': PHPAnalyzer,
-            'iac_native': IaCAnalyzer,
-            'semgrep': SemgrepAnalyzer,
-            'nuclei': NucleiAnalyzer,
-            'bandit': BanditAnalyzer,
-            'eslint': EslintAnalyzer,
-            'phpstan': PHPStanAnalyzer,
+            "js_native": JavaScriptAnalyzer,
+            "ts_native": TypeScriptAnalyzer,
+            "php_native": PHPAnalyzer,
+            "iac_native": IaCAnalyzer,
+            "semgrep": SemgrepAnalyzer,
+            "nuclei": NucleiAnalyzer,
+            "bandit": BanditAnalyzer,
+            "eslint": EslintAnalyzer,
+            "phpstan": PHPStanAnalyzer,
         }
         if tool in tools_map:
             return tools_map[tool]()
@@ -76,21 +76,21 @@ def get_analyzer(language: str = None, tool: str = None):
     if language:
         # Analizadores nativos: sin dependencias externas
         native_map = {
-            'javascript': JavaScriptAnalyzer,
-            'js': JavaScriptAnalyzer,
-            'jsx': JavaScriptAnalyzer,
-            'typescript': TypeScriptAnalyzer,
-            'ts': TypeScriptAnalyzer,
-            'tsx': TypeScriptAnalyzer,
-            'php': PHPAnalyzer,
-            'docker': IaCAnalyzer,
-            'dockerfile': IaCAnalyzer,
-            'yaml': IaCAnalyzer,
-            'yml': IaCAnalyzer,
-            'terraform': IaCAnalyzer,
-            'hcl': IaCAnalyzer,
-            'k8s': IaCAnalyzer,
-            'iac': IaCAnalyzer,
+            "javascript": JavaScriptAnalyzer,
+            "js": JavaScriptAnalyzer,
+            "jsx": JavaScriptAnalyzer,
+            "typescript": TypeScriptAnalyzer,
+            "ts": TypeScriptAnalyzer,
+            "tsx": TypeScriptAnalyzer,
+            "php": PHPAnalyzer,
+            "docker": IaCAnalyzer,
+            "dockerfile": IaCAnalyzer,
+            "yaml": IaCAnalyzer,
+            "yml": IaCAnalyzer,
+            "terraform": IaCAnalyzer,
+            "hcl": IaCAnalyzer,
+            "k8s": IaCAnalyzer,
+            "iac": IaCAnalyzer,
         }
         if language in native_map:
             return native_map[language]()

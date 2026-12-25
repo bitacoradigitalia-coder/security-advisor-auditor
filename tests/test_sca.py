@@ -2,6 +2,7 @@
 Tests del modulo SCA (mejora M12): SBOM CycloneDX, matching offline
 determinista contra la cache de advisories y hallazgos con fix sugerido.
 """
+
 import sys
 import unittest
 from pathlib import Path
@@ -51,8 +52,10 @@ class TestOSVMatching(unittest.TestCase):
         self.assertEqual(len(affected), 1)
         self.assertEqual(affected[0].advisory_id, "GHSA-jpzg-p363-qq3p")
         # Determinista: misma llamada, mismo resultado
-        self.assertEqual([a.advisory_id for a in self.client.check("requests", "2.30.0")],
-                         [a.advisory_id for a in self.client.check("requests", "2.30.0")])
+        self.assertEqual(
+            [a.advisory_id for a in self.client.check("requests", "2.30.0")],
+            [a.advisory_id for a in self.client.check("requests", "2.30.0")],
+        )
 
     def test_version_parcheada_no_afectada(self):
         self.assertEqual(self.client.check("requests", "2.31.0"), [])
@@ -84,7 +87,9 @@ class TestSCAScanner(unittest.TestCase):
         self.assertTrue(finding.evidences)
 
     def test_requisitos_limpios_sin_hallazgos(self):
-        import tempfile, os
+        import tempfile
+        import os
+
         with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False) as handle:
             handle.write("pyyaml>=6.0\n")
             tmp = handle.name

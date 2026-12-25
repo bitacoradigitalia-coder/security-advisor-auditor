@@ -9,6 +9,7 @@ re-transcribirlo supera el beneficio). Uso:
   python scripts/sca/cli.py --requirements requirements.txt --output ./sca-report
   python scripts/sca/cli.py --requirements requirements.txt --output ./sca-report --online
 """
+
 import argparse
 import json
 import sys
@@ -29,13 +30,18 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="SCA: SBOM CycloneDX 1.5 + advisories (offline por defecto)")
     parser.add_argument("--requirements", type=Path, default=Path("requirements.txt"))
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--online", action="store_true", help="Consultar OSV.dev (opt-in; requiere alcance autorizado)")
+    parser.add_argument(
+        "--online",
+        action="store_true",
+        help="Consultar OSV.dev (opt-in; requiere alcance autorizado)",
+    )
     args = parser.parse_args(argv)
 
     scope_manager = None
     if args.online:
         try:
             from core.scope_manager import ScopeManager, ScopeConfig
+
             scope_manager = ScopeManager(ScopeConfig())
         except Exception as exc:  # pragma: no cover - entorno sin core
             print("[!] ScopeManager no disponible: " + str(exc), file=sys.stderr)
@@ -65,8 +71,18 @@ def main(argv=None) -> int:
     print("[+] Dependencias: " + str(len(entries)) + " | vulnerables: " + str(len(results)))
     for item in results:
         adv = item.advisory
-        print("    [" + adv.severity.upper() + "] " + item.package + "@" + item.version +
-              " " + adv.advisory_id + " -> fix: " + adv.fixed)
+        print(
+            "    ["
+            + adv.severity.upper()
+            + "] "
+            + item.package
+            + "@"
+            + item.version
+            + " "
+            + adv.advisory_id
+            + " -> fix: "
+            + adv.fixed
+        )
     return 0
 
 

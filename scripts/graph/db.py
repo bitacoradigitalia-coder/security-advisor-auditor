@@ -142,8 +142,7 @@ class GraphDB:
         self.conn.executescript(SCHEMA_SQL)
         digest = hashlib.sha256(SCHEMA_SQL.encode("utf-8")).hexdigest()
         self.conn.execute(
-            "INSERT OR IGNORE INTO schema_migrations (name, sha256, applied_at)"
-            " VALUES (?, ?, ?)",
+            "INSERT OR IGNORE INTO schema_migrations (name, sha256, applied_at) VALUES (?, ?, ?)",
             (MIGRATION_NAME, digest, utc_now()),
         )
         self.conn.commit()
@@ -160,9 +159,7 @@ class GraphDB:
         return cur
 
     def migrations(self) -> list[dict[str, Any]]:
-        rows = self.query_all(
-            "SELECT name, sha256, applied_at FROM schema_migrations ORDER BY name"
-        )
+        rows = self.query_all("SELECT name, sha256, applied_at FROM schema_migrations ORDER BY name")
         return [dict(row) for row in rows]
 
     def close(self) -> None:

@@ -28,11 +28,7 @@ HOME_HTML = """<!DOCTYPE html>
 
 DEBUG_BODY = "config: debug=true, display_errors=On, env=dev"
 
-ROBOTS_BODY = (
-    "User-agent: *" + chr(10)
-    + "Disallow: /private/" + chr(10)
-    + "Disallow: /debug" + chr(10)
-)
+ROBOTS_BODY = "User-agent: *" + chr(10) + "Disallow: /private/" + chr(10) + "Disallow: /debug" + chr(10)
 
 
 class VulnerableHandler(http.server.BaseHTTPRequestHandler):

@@ -88,9 +88,7 @@ def _cmd_scope_show(args: argparse.Namespace, assets: AssetGraph) -> None:
 
 def _cmd_asset_observe(args: argparse.Namespace, assets: AssetGraph) -> None:
     metadata = _parse_json_object(args.meta, "--meta") if args.meta else None
-    asset = assets.observe_asset(
-        args.company, args.type, args.value, parent_id=args.parent, metadata=metadata
-    )
+    asset = assets.observe_asset(args.company, args.type, args.value, parent_id=args.parent, metadata=metadata)
     _emit(asset.to_dict(), args.json)
 
 
@@ -106,9 +104,7 @@ def _cmd_asset_list(args: argparse.Namespace, assets: AssetGraph) -> None:
 
 def _cmd_task_new(args: argparse.Namespace, exploration: ExplorationGraph) -> None:
     scope = _parse_scope_entries(args.scope) if args.scope else None
-    task = exploration.create_task(
-        args.name, company_id=args.company, goal=args.goal, scope=scope
-    )
+    task = exploration.create_task(args.name, company_id=args.company, goal=args.goal, scope=scope)
     _emit(task.to_dict(), args.json)
 
 
@@ -128,9 +124,7 @@ def _cmd_task_status(args: argparse.Namespace, exploration: ExplorationGraph) ->
 
 def _cmd_node_add(args: argparse.Namespace, exploration: ExplorationGraph) -> None:
     content = _parse_json_object(args.content, "--content") if args.content else None
-    node = exploration.add_node(
-        args.task, args.type, content=content, external_id=args.external_id
-    )
+    node = exploration.add_node(args.task, args.type, content=content, external_id=args.external_id)
     _emit(node.to_dict(), args.json)
 
 
@@ -140,9 +134,7 @@ def _cmd_node_list(args: argparse.Namespace, exploration: ExplorationGraph) -> N
         _emit([n.to_dict() for n in nodes], True)
     else:
         for node in nodes:
-            summary = (
-                node.content.get("description") or node.content.get("summary") or ""
-            )
+            summary = node.content.get("description") or node.content.get("summary") or ""
             print(f"{node.id}  [{node.type}] {summary}")
 
 

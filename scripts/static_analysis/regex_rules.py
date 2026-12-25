@@ -9,7 +9,7 @@ delegan el escaneo en RuleEngine. Aniadir un lenguaje nuevo = escribir reglas.
 
 import re
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional
+from typing import Any, List, Optional
 
 from .base_analyzer import Finding
 
@@ -21,9 +21,9 @@ class Rule:
     rule_id: str
     title: str
     category: str
-    severity: str          # critical, high, medium, low, info
-    confidence: str        # high, medium, low
-    pattern: str           # expresion regular (se compila al registrar)
+    severity: str  # critical, high, medium, low, info
+    confidence: str  # high, medium, low
+    pattern: str  # expresion regular (se compila al registrar)
     message: str = ""
     remediation: str = ""
     references: List[str] = field(default_factory=list)

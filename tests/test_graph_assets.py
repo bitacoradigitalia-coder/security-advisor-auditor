@@ -47,9 +47,7 @@ class TestAssetGraph(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.graph.set_scope(self.company.id, [{"type": "bogus", "value": "x"}])
         with self.assertRaises(ValueError):
-            self.graph.set_scope(
-                self.company.id, [{"type": "cidr", "value": "no-cidr"}]
-            )
+            self.graph.set_scope(self.company.id, [{"type": "cidr", "value": "no-cidr"}])
         with self.assertRaises(ValueError):
             self.graph.set_scope("co_inexistente", [{"type": "ip", "value": "1.1.1.1"}])
 
@@ -67,20 +65,14 @@ class TestAssetGraph(unittest.TestCase):
         self.assertTrue(self.graph.in_scope(self.company.id, "api.example.com"))
         self.assertTrue(self.graph.in_scope(self.company.id, "192.0.2.10"))
         self.assertTrue(self.graph.in_scope(self.company.id, "10.1.2.3"))
-        self.assertTrue(
-            self.graph.in_scope(self.company.id, "https://api.example.com/login")
-        )
+        self.assertTrue(self.graph.in_scope(self.company.id, "https://api.example.com/login"))
         self.assertFalse(self.graph.in_scope(self.company.id, "otro.dominio.net"))
         self.assertFalse(self.graph.in_scope(self.company.id, "192.0.2.11"))
         self.assertFalse(self.graph.in_scope(self.company.id, "11.1.2.3"))
 
     def test_observe_asset_upsert_dedup(self):
-        first = self.graph.observe_asset(
-            self.company.id, "root_domain", "Example.COM", metadata={"source": "dns"}
-        )
-        second = self.graph.observe_asset(
-            self.company.id, "root_domain", "example.com", metadata={"source": "tls"}
-        )
+        first = self.graph.observe_asset(self.company.id, "root_domain", "Example.COM", metadata={"source": "dns"})
+        second = self.graph.observe_asset(self.company.id, "root_domain", "example.com", metadata={"source": "tls"})
         self.assertEqual(first.id, second.id)
         self.assertEqual(second.metadata, {"source": "tls"})
         self.assertEqual(len(self.graph.list_assets(self.company.id)), 1)
@@ -96,12 +88,8 @@ class TestAssetGraph(unittest.TestCase):
     def test_hierarchy_auto_parent(self):
         root = self.graph.observe_asset(self.company.id, "root_domain", "example.com")
         sub = self.graph.observe_asset(self.company.id, "subdomain", "api.example.com")
-        service = self.graph.observe_asset(
-            self.company.id, "service", "api.example.com:443"
-        )
-        endpoint = self.graph.observe_asset(
-            self.company.id, "endpoint", "https://API.example.com/login"
-        )
+        service = self.graph.observe_asset(self.company.id, "service", "api.example.com:443")
+        endpoint = self.graph.observe_asset(self.company.id, "endpoint", "https://API.example.com/login")
         self.assertEqual(sub.parent_id, root.id)
         self.assertEqual(service.parent_id, sub.id)
         self.assertEqual(endpoint.parent_id, service.id)
@@ -115,21 +103,15 @@ class TestAssetGraph(unittest.TestCase):
         self.graph.observe_asset(self.company.id, "subdomain", "a.example.com")
         self.graph.observe_asset(self.company.id, "subdomain", "b.example.com")
         self.assertEqual(len(self.graph.children(root.id)), 2)
-        self.assertEqual(
-            len(self.graph.list_assets(self.company.id, type="subdomain")), 2
-        )
+        self.assertEqual(len(self.graph.list_assets(self.company.id, type="subdomain")), 2)
         other = self.graph.add_company("Otra", handle="otra")
         self.graph.observe_asset(other.id, "root_domain", "otra.net")
         self.assertEqual(len(self.graph.list_assets()), 4)
         self.assertEqual(len(self.graph.list_assets(company_id=other.id)), 1)
 
     def test_endpoint_normalization_dedup(self):
-        first = self.graph.observe_asset(
-            self.company.id, "endpoint", "HTTPS://API.Example.COM:443/Login#fragment"
-        )
-        second = self.graph.observe_asset(
-            self.company.id, "endpoint", "https://api.example.com:443/Login"
-        )
+        first = self.graph.observe_asset(self.company.id, "endpoint", "HTTPS://API.Example.COM:443/Login#fragment")
+        second = self.graph.observe_asset(self.company.id, "endpoint", "https://api.example.com:443/Login")
         self.assertEqual(first.id, second.id)
 
 

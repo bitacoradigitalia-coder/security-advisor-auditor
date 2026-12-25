@@ -10,6 +10,7 @@ Metrica: FP / (FP + TP) donde:
 
 El corpus vive en tests/fixtures/benchmark/{clean,vulnerable}/.
 """
+
 import sys
 import unittest
 from pathlib import Path

@@ -22,18 +22,10 @@ class TestExplorationGraph(unittest.TestCase):
         self.db = GraphDB(":memory:")
         self.graph = ExplorationGraph(self.db)
         self.company = self.graph.assets.add_company("Acme", handle="acme")
-        self.graph.assets.set_scope(
-            self.company.id, [{"type": "root_domain", "value": "example.com"}]
-        )
-        self.root = self.graph.assets.observe_asset(
-            self.company.id, "root_domain", "example.com"
-        )
-        self.endpoint = self.graph.assets.observe_asset(
-            self.company.id, "endpoint", "https://example.com/login"
-        )
-        self.outside = self.graph.assets.observe_asset(
-            self.company.id, "root_domain", "otro.net"
-        )
+        self.graph.assets.set_scope(self.company.id, [{"type": "root_domain", "value": "example.com"}])
+        self.root = self.graph.assets.observe_asset(self.company.id, "root_domain", "example.com")
+        self.endpoint = self.graph.assets.observe_asset(self.company.id, "endpoint", "https://example.com/login")
+        self.outside = self.graph.assets.observe_asset(self.company.id, "root_domain", "otro.net")
 
     def tearDown(self):
         self.db.close()
@@ -60,9 +52,7 @@ class TestExplorationGraph(unittest.TestCase):
         goal = self.graph.list_nodes(task.id, type="goal")[0]
         intent = self.graph.add_node(task.id, "intent", {"description": "Probar login"})
         fact = self.graph.add_node(task.id, "fact", {"description": "id vulnerable"})
-        finding = self.graph.add_node(
-            task.id, "finding", {"description": "SQLi"}, external_id="SAA-0001"
-        )
+        finding = self.graph.add_node(task.id, "finding", {"description": "SQLi"}, external_id="SAA-0001")
         self.graph.add_edge(task.id, goal.id, intent.id, "spawns")
         self.graph.add_edge(task.id, intent.id, fact.id, "yields")
         self.graph.add_edge(task.id, fact.id, finding.id, "proves")

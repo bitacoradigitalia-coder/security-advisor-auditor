@@ -80,9 +80,7 @@ class ExplorationGraph:
 
     def list_tasks(self, status: Optional[str] = None) -> list[Task]:
         if status:
-            rows = self.db.query_all(
-                "SELECT * FROM tasks WHERE status = ? ORDER BY created_at", (status,)
-            )
+            rows = self.db.query_all("SELECT * FROM tasks WHERE status = ? ORDER BY created_at", (status,))
         else:
             rows = self.db.query_all("SELECT * FROM tasks ORDER BY created_at")
         return [Task.from_row(row) for row in rows]
@@ -137,16 +135,13 @@ class ExplorationGraph:
         return node
 
     def get_node(self, node_id: str) -> Optional[Node]:
-        row = self.db.query_one(
-            "SELECT * FROM exploration_nodes WHERE id = ?", (node_id,)
-        )
+        row = self.db.query_one("SELECT * FROM exploration_nodes WHERE id = ?", (node_id,))
         return Node.from_row(row) if row else None
 
     def list_nodes(self, task_id: str, type: Optional[str] = None) -> list[Node]:
         if type:
             rows = self.db.query_all(
-                "SELECT * FROM exploration_nodes WHERE task_id = ? AND type = ?"
-                " ORDER BY created_at",
+                "SELECT * FROM exploration_nodes WHERE task_id = ? AND type = ? ORDER BY created_at",
                 (task_id, type),
             )
         else:
@@ -170,13 +165,11 @@ class ExplorationGraph:
         if source.task_id != task_id or target.task_id != task_id:
             raise ValueError("Los nodos deben pertenecer a la misma tarea")
         self.db.execute(
-            "INSERT OR IGNORE INTO exploration_edges"
-            " (task_id, source_id, target_id, type) VALUES (?, ?, ?, ?)",
+            "INSERT OR IGNORE INTO exploration_edges (task_id, source_id, target_id, type) VALUES (?, ?, ?, ?)",
             (task_id, source_id, target_id, type),
         )
         row = self.db.query_one(
-            "SELECT * FROM exploration_edges WHERE task_id = ? AND source_id = ?"
-            " AND target_id = ? AND type = ?",
+            "SELECT * FROM exploration_edges WHERE task_id = ? AND source_id = ? AND target_id = ? AND type = ?",
             (task_id, source_id, target_id, type),
         )
         return Edge.from_row(row)  # type: ignore[arg-type]
@@ -184,8 +177,7 @@ class ExplorationGraph:
     def get_edges(self, task_id: str, source_id: Optional[str] = None) -> list[Edge]:
         if source_id:
             rows = self.db.query_all(
-                "SELECT * FROM exploration_edges WHERE task_id = ? AND source_id = ?"
-                " ORDER BY id",
+                "SELECT * FROM exploration_edges WHERE task_id = ? AND source_id = ? ORDER BY id",
                 (task_id, source_id),
             )
         else:
@@ -203,8 +195,7 @@ class ExplorationGraph:
         while queue:
             current = queue.pop(0)
             rows = self.db.query_all(
-                "SELECT source_id FROM exploration_edges WHERE task_id = ?"
-                " AND target_id = ?",
+                "SELECT source_id FROM exploration_edges WHERE task_id = ? AND target_id = ?",
                 (task_id, current),
             )
             for row in rows:
@@ -228,14 +219,11 @@ class ExplorationGraph:
         if self.assets.get_asset(asset_id) is None:
             raise ValueError(f"Asset no encontrado: {asset_id}")
         self.db.execute(
-            "INSERT OR IGNORE INTO exploration_anchors (node_id, asset_id)"
-            " VALUES (?, ?)",
+            "INSERT OR IGNORE INTO exploration_anchors (node_id, asset_id) VALUES (?, ?)",
             (node_id, asset_id),
         )
 
-    def list_anchors(
-        self, node_id: Optional[str] = None, asset_id: Optional[str] = None
-    ) -> list[dict[str, str]]:
+    def list_anchors(self, node_id: Optional[str] = None, asset_id: Optional[str] = None) -> list[dict[str, str]]:
         sql = "SELECT node_id, asset_id FROM exploration_anchors"
         clauses: list[str] = []
         params: list[str] = []
@@ -248,9 +236,7 @@ class ExplorationGraph:
         if clauses:
             sql += " WHERE " + " AND ".join(clauses)
         rows = self.db.query_all(sql, tuple(params))
-        return [
-            {"node_id": row["node_id"], "asset_id": row["asset_id"]} for row in rows
-        ]
+        return [{"node_id": row["node_id"], "asset_id": row["asset_id"]} for row in rows]
 
     def nodes_for_asset(self, asset_id: str) -> list[Node]:
         rows = self.db.query_all(
@@ -275,8 +261,7 @@ class ExplorationGraph:
         if self.get_task(task_id) is None:
             raise ValueError(f"Tarea no encontrada: {task_id}")
         self.db.execute(
-            "INSERT INTO activity (task_id, node_id, kind, detail_json, created_at)"
-            " VALUES (?, ?, ?, ?, ?)",
+            "INSERT INTO activity (task_id, node_id, kind, detail_json, created_at) VALUES (?, ?, ?, ?, ?)",
             (task_id, node_id, kind, dumps_json(detail), utc_now()),
         )
 
@@ -333,11 +318,7 @@ class ExplorationGraph:
         assets = self.assets.list_assets(company_id=task.company_id)
         if not task.scope:
             return assets
-        return [
-            asset
-            for asset in assets
-            if any(matches_scope_entry(asset, entry) for entry in task.scope)
-        ]
+        return [asset for asset in assets if any(matches_scope_entry(asset, entry) for entry in task.scope)]
 
     def coverage(self, task_id: str) -> dict[str, Any]:
         task = self.get_task(task_id)

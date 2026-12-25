@@ -1,13 +1,14 @@
 """
 Unit tests for the AI Engine (FASE 5, issue #3) + mejora 6 (dedup, endpoints)
 """
+
 import sys
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
-from core.ai_engine import AIEngine, PriorityAssessment, PriorityLevel
+from core.ai_engine import AIEngine, PriorityLevel
 from core.evidence_engine import ConfidenceLevel, Finding, VerificationStatus
 
 
@@ -42,21 +43,38 @@ class TestAIEngine(unittest.TestCase):
         self.assertTrue(a.rationale)
 
     def test_false_positive_discarded(self):
-        f = make_finding(verification_status=VerificationStatus.FALSE_POSITIVE, confidence=ConfidenceLevel.FALSE)
+        f = make_finding(
+            verification_status=VerificationStatus.FALSE_POSITIVE,
+            confidence=ConfidenceLevel.FALSE,
+        )
         a = self.engine.prioritize_finding(f)
         self.assertEqual(a.priority, PriorityLevel.P4)
         self.assertEqual(a.risk_score, 0.0)
         self.assertIn("falso positivo", a.recommended_action.lower())
 
     def test_low_severity_lands_in_backlog(self):
-        f = make_finding(severity="info", confidence=ConfidenceLevel.LOW, verification_status=VerificationStatus.NOT_VERIFIED)
+        f = make_finding(
+            severity="info",
+            confidence=ConfidenceLevel.LOW,
+            verification_status=VerificationStatus.NOT_VERIFIED,
+        )
         a = self.engine.prioritize_finding(f)
         self.assertIn(a.priority, (PriorityLevel.P3, PriorityLevel.P4))
         self.assertLess(a.risk_score, 35)
 
     def test_ordering_descending(self):
-        critical = make_finding(severity="critical", confidence=ConfidenceLevel.CONFIRMED, verification_status=VerificationStatus.CONFIRMED, name="RCE")
-        medium = make_finding(severity="medium", confidence=ConfidenceLevel.LOW, verification_status=VerificationStatus.NOT_VERIFIED, name="Header")
+        critical = make_finding(
+            severity="critical",
+            confidence=ConfidenceLevel.CONFIRMED,
+            verification_status=VerificationStatus.CONFIRMED,
+            name="RCE",
+        )
+        medium = make_finding(
+            severity="medium",
+            confidence=ConfidenceLevel.LOW,
+            verification_status=VerificationStatus.NOT_VERIFIED,
+            name="Header",
+        )
         low = make_finding(severity="info", name="Info")
         assessments = self.engine.prioritize_findings([low, medium, critical])
         self.assertEqual(assessments[0].finding_id, critical.finding_id)
@@ -81,8 +99,17 @@ class TestAIEngine(unittest.TestCase):
 
     def test_summary_report(self):
         findings = [
-            make_finding(name="critical", severity="critical", confidence=ConfidenceLevel.CONFIRMED, verification_status=VerificationStatus.CONFIRMED),
-            make_finding(name="fp", verification_status=VerificationStatus.FALSE_POSITIVE, confidence=ConfidenceLevel.FALSE),
+            make_finding(
+                name="critical",
+                severity="critical",
+                confidence=ConfidenceLevel.CONFIRMED,
+                verification_status=VerificationStatus.CONFIRMED,
+            ),
+            make_finding(
+                name="fp",
+                verification_status=VerificationStatus.FALSE_POSITIVE,
+                confidence=ConfidenceLevel.FALSE,
+            ),
             make_finding(name="medium", severity="medium"),
         ]
         report = self.engine.summary_report(findings)
@@ -129,7 +156,11 @@ class TestMejora6Deduplicacion(unittest.TestCase):
 
     def test_dedup_never_merges_false_positive_with_live(self):
         live = make_finding(name="SQLi en login")
-        fp = make_finding(name="SQLi en login", verification_status=VerificationStatus.FALSE_POSITIVE, confidence=ConfidenceLevel.FALSE)
+        fp = make_finding(
+            name="SQLi en login",
+            verification_status=VerificationStatus.FALSE_POSITIVE,
+            confidence=ConfidenceLevel.FALSE,
+        )
         assessments = self.engine.prioritize_findings([live, fp])
         self.assertEqual(len(assessments), 2)
         self.assertEqual(assessments[-1].priority, PriorityLevel.P4)
@@ -141,8 +172,18 @@ class TestMejora6Deduplicacion(unittest.TestCase):
         self.assertEqual(len(assessments), 2)
 
     def test_summary_reports_duplicates_removed(self):
-        f1 = make_finding(name="RCE", severity="critical", confidence=ConfidenceLevel.CONFIRMED, verification_status=VerificationStatus.CONFIRMED)
-        f2 = make_finding(name="RCE", severity="critical", confidence=ConfidenceLevel.CONFIRMED, verification_status=VerificationStatus.CONFIRMED)
+        f1 = make_finding(
+            name="RCE",
+            severity="critical",
+            confidence=ConfidenceLevel.CONFIRMED,
+            verification_status=VerificationStatus.CONFIRMED,
+        )
+        f2 = make_finding(
+            name="RCE",
+            severity="critical",
+            confidence=ConfidenceLevel.CONFIRMED,
+            verification_status=VerificationStatus.CONFIRMED,
+        )
         report = self.engine.summary_report([f1, f2])
         self.assertEqual(report["total"], 2)
         self.assertEqual(report["unique"], 1)
