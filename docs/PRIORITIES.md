@@ -110,5 +110,5 @@ Detalle completo, componentes por fase y Definition of Done:
 | 2 | Motor multi-agente (planner / worker / retester con LLM opcional) | Implementada |
 | 3 | Captura de trafic y evidencia vinculada a findings | Implementada |
 | 4 | Approval gates human-in-the-loop (intercept, target gate, turbo) | Implementada |
-| 5 | Web UI local y API REST | Pendiente |
+| 5 | Web UI local y API REST | Implementada |
 | 6 | Avanzado: sandbox por tarea, multi-LLM, retest autonomo, MCP | Pendiente |

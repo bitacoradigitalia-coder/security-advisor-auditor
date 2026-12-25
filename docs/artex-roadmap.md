@@ -137,7 +137,8 @@ con `engine run`; cada decisión registra actor, fuente y motivo.
 
 ## Fase 5 — Web UI y API REST
 
-**Estado**: pendiente. Depende de las Fases 1-4.
+**Estado**: implementada (paquete `scripts/webui/` + CLI
+`python -m scripts.webui.cli serve/token`). Depende de las Fases 1-4.
 
 **Objetivo**: dashboard local para operar tareas sin CLI.
 
@@ -147,9 +148,16 @@ con `engine run`; cada decisión registra actor, fuente y motivo.
   (no se expone públicamente por defecto).
 
 **Definition of Done**:
-- [ ] Ejecutar una tarea desde la UI con progreso en vivo
-- [ ] Visualizar grafos y findings desde la UI
-- [ ] API REST con auth para las operaciones de tareas
+- [x] Ejecutar una tarea desde la UI con progreso en vivo (run en segundo
+  plano con polling cada 3 segundos)
+- [x] Visualizar grafos y findings desde la UI
+- [x] API REST con auth (Bearer token guardado en `<db>.token` con 0600)
+  para las operaciones de tareas
+
+Notas de implementación: el servidor solo se vincula a loopback y rechaza
+hosts no loopback; el dashboard es HTML/JS vanilla sin dependencias; el
+run/pause/cancel/approve operan por API con jobs en hilos en segundo plano
+(GraphDB con WAL y timeout para concurrencia).
 
 ## Fase 6 — Avanzado: sandbox, multi-LLM, retest autónomo, MCP
 
