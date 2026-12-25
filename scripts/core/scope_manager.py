@@ -20,7 +20,7 @@ import threading
 import time
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import Dict, List, Optional, Set, Tuple, Union
+from typing import Any, Dict, List, Optional, Set, Tuple, Union
 from urllib.parse import urlparse
 import requests
 
@@ -144,7 +144,7 @@ class ScopeConfig:
     # Kill switch
     kill_switch_enabled: bool = False
 
-    def to_dict(self) -> Dict:
+    def to_dict(self) -> Dict[str, Any]:
         """Convert to dictionary for serialization."""
         return {
             "allowed_domains": self.allowed_domains,
@@ -169,7 +169,7 @@ class ScopeConfig:
         }
 
     @classmethod
-    def from_dict(cls, data: Dict) -> "ScopeConfig":
+    def from_dict(cls, data: Dict[str, Any]) -> "ScopeConfig":
         """Create from dictionary."""
         return cls(
             allowed_domains=data.get("allowed_domains", []),
@@ -204,13 +204,13 @@ class RequestContext:
     url: str
     method: str = "GET"
     headers: Dict[str, str] = field(default_factory=dict)
-    data: Optional[Union[Dict, str, bytes]] = None
-    params: Optional[Dict] = None
+    data: Optional[Union[Dict[str, Any], str, bytes]] = None
+    params: Optional[Dict[str, Any]] = None
     timeout: Optional[float] = None
     allow_redirects: bool = True
     max_redirects: int = 5
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         if self.timeout is None:
             self.timeout = DEFAULT_RATE_LIMITS["timeout"]
 
@@ -268,11 +268,11 @@ class ScopeManager:
         self._rate_limit_tokens = self.config.max_concurrent_requests
         self._rate_limit_last_refill = datetime.now()
 
-    def __enter__(self):
+    def __enter__(self) -> "ScopeManager":
         """Context manager entry."""
         return self
 
-    def __exit__(self, exc_type, exc_val, exc_tb):
+    def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> None:
         """Context manager exit."""
         self._session.close()
 
@@ -656,7 +656,7 @@ class ScopeManager:
     # REQUEST METHODS
     # =========================================================================
 
-    def request(self, method: str, url: str, **kwargs) -> requests.Response:
+    def request(self, method: str, url: str, **kwargs: Any) -> requests.Response:
         """
         Make a network request through the scope manager.
 
@@ -726,31 +726,31 @@ class ScopeManager:
             with self._lock:
                 self._active_requests -= 1
 
-    def get(self, url: str, **kwargs) -> requests.Response:
+    def get(self, url: str, **kwargs: Any) -> requests.Response:
         """HTTP GET request."""
         return self.request("GET", url, **kwargs)
 
-    def post(self, url: str, **kwargs) -> requests.Response:
+    def post(self, url: str, **kwargs: Any) -> requests.Response:
         """HTTP POST request."""
         return self.request("POST", url, **kwargs)
 
-    def put(self, url: str, **kwargs) -> requests.Response:
+    def put(self, url: str, **kwargs: Any) -> requests.Response:
         """HTTP PUT request."""
         return self.request("PUT", url, **kwargs)
 
-    def delete(self, url: str, **kwargs) -> requests.Response:
+    def delete(self, url: str, **kwargs: Any) -> requests.Response:
         """HTTP DELETE request."""
         return self.request("DELETE", url, **kwargs)
 
-    def head(self, url: str, **kwargs) -> requests.Response:
+    def head(self, url: str, **kwargs: Any) -> requests.Response:
         """HTTP HEAD request."""
         return self.request("HEAD", url, **kwargs)
 
-    def options(self, url: str, **kwargs) -> requests.Response:
+    def options(self, url: str, **kwargs: Any) -> requests.Response:
         """HTTP OPTIONS request."""
         return self.request("OPTIONS", url, **kwargs)
 
-    def patch(self, url: str, **kwargs) -> requests.Response:
+    def patch(self, url: str, **kwargs: Any) -> requests.Response:
         """HTTP PATCH request."""
         return self.request("PATCH", url, **kwargs)
 
@@ -780,7 +780,7 @@ class ScopeManager:
         except ValueError:
             return False
 
-    def get_stats(self) -> Dict:
+    def get_stats(self) -> Dict[str, Any]:
         """Get statistics about scope manager usage."""
         with self._lock:
             return {

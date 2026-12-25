@@ -63,7 +63,7 @@ class VerificationRule:
 
     # Verificación
     verification_method: VerificationMethod = VerificationMethod.AUTOMATIC
-    verification_function: Optional[Callable] = None
+    verification_function: Optional[Callable[..., Any]] = None
 
     # Vulnerabilidades específicas
     applicable_types: Set[str] = field(default_factory=set)  # Ej: {'sqli', 'xss'}

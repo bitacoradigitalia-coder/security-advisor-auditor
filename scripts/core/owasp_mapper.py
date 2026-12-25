@@ -108,27 +108,31 @@ class OwaspMapper:
         if not self._mapping_data:
             return None
         cwe_upper = cwe.upper().replace("CWE-", "CWE-")
-        return self._mapping_data.get("cwe_mapping", {}).get(cwe_upper)
+        mapping = self._mapping_data.get("cwe_mapping", {}).get(cwe_upper)
+        return mapping if isinstance(mapping, dict) else None
 
     def get_owasp_category(self, cwe: str) -> List[str]:
         """Obtiene las categorias OWASP Top 10 para un CWE."""
         mapping = self.map_cwe(cwe)
         if mapping:
-            return mapping.get("owasp", [])
+            owasp = mapping.get("owasp", [])
+            return owasp if isinstance(owasp, list) else []
         return []
 
     def get_asvs_references(self, cwe: str) -> List[str]:
         """Obtiene las referencias ASVS 4.0 para un CWE."""
         mapping = self.map_cwe(cwe)
         if mapping:
-            return mapping.get("asvs", [])
+            asvs = mapping.get("asvs", [])
+            return asvs if isinstance(asvs, list) else []
         return []
 
     def get_owasp_name(self, category: str) -> str:
         """Obtiene el nombre de una categoria OWASP Top 10."""
         if not self._mapping_data:
             return category
-        return self._mapping_data.get("owasp_top10", {}).get(category.upper(), category)
+        mapped = self._mapping_data.get("owasp_top10", {}).get(category.upper(), category)
+        return mapped if isinstance(mapped, str) else category
 
     def get_asvs_chapter_name(self, chapter: str) -> str:
         """Obtiene el nombre de un capitulo ASVS."""
@@ -136,7 +140,8 @@ class OwaspMapper:
             return chapter
         # Extraer solo la parte del capitulo (ej: "V5.1" -> "V5")
         chapter_base = chapter.split(".")[0].upper()
-        return self._mapping_data.get("asvs_chapters", {}).get(chapter_base, chapter)
+        mapped = self._mapping_data.get("asvs_chapters", {}).get(chapter_base, chapter)
+        return mapped if isinstance(mapped, str) else chapter
 
     def enrich_finding(self, finding: Dict[str, Any]) -> Dict[str, Any]:
         """

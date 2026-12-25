@@ -135,6 +135,6 @@ def t(key: str, **kwargs: Any) -> str:
         return template
 
 
-def available_languages() -> list:
+def available_languages() -> list[str]:
     """Retorna la lista de idiomas disponibles."""
     return ["es", "en"]

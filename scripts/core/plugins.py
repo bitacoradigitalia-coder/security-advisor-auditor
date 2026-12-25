@@ -164,7 +164,8 @@ class PluginManager:
             if spec and spec.loader:
                 module = importlib.util.module_from_spec(spec)
                 spec.loader.exec_module(module)
-                return module.get_rules()
+                rules = module.get_rules()
+                return rules if isinstance(rules, list) else []
         except Exception as exc:
             logging.getLogger(__name__).debug("capturada %s", type(exc).__name__)
         return []

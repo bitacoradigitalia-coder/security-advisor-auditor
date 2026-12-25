@@ -135,7 +135,7 @@ class Engagement:
     updated_at: datetime = field(default_factory=datetime.now)
     is_active: bool = True
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         # Ensure timezone-aware datetimes
         if self.start_time.tzinfo is None:
             self.start_time = self.start_time.replace(tzinfo=timezone.utc)
@@ -390,7 +390,7 @@ class EngagementManager:
         """List all engagements."""
         return list(self._engagements.values())
 
-    def update_engagement(self, engagement_id: str, **kwargs) -> Optional[Engagement]:
+    def update_engagement(self, engagement_id: str, **kwargs: Any) -> Optional[Engagement]:
         """Update an engagement."""
         engagement = self._engagements.get(engagement_id)
         if not engagement:

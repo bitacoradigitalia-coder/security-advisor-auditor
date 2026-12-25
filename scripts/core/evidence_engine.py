@@ -180,7 +180,7 @@ class Evidence:
 
         return text
 
-    def _redact_dict(self, data: Optional[Dict]) -> Optional[Dict]:
+    def _redact_dict(self, data: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
         """Redactar secretos en diccionario."""
         if not data or not self.is_redacted:
             return data
@@ -474,7 +474,7 @@ class EvidenceEngine:
         severity: str = "medium",
         vulnerability_type: Optional[str] = None,
         target: str = "",
-        **kwargs,
+        **kwargs: Any,
     ) -> Finding:
         """
         Crear un nuevo hallazgo.
@@ -506,7 +506,7 @@ class EvidenceEngine:
 
         return finding
 
-    def add_evidence(self, finding_id: str, evidence_type: EvidenceType, **kwargs) -> Optional[Evidence]:
+    def add_evidence(self, finding_id: str, evidence_type: EvidenceType, **kwargs: Any) -> Optional[Evidence]:
         """
         Añadir evidencia a un hallazgo.
 
