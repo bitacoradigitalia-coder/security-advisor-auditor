@@ -10,6 +10,8 @@ remota requiere diseno de seguridad propio y no se habilita aqui.
 
 from __future__ import annotations
 
+import logging
+
 import json
 import secrets
 import threading
@@ -63,8 +65,8 @@ class WebUIServer:
             with GraphDB(self.db_path) as db:
                 engine = Engine(db, tool_runner=self.tool_runner)
                 engine.run(task_id)
-        except Exception:
-            pass
+        except Exception as exc:
+            logging.getLogger(__name__).debug("capturada %s", type(exc).__name__)
 
     def start_background(self, task_id: str) -> None:
         thread = threading.Thread(target=self._run_task, args=(task_id,), daemon=True)

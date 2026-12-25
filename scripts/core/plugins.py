@@ -35,6 +35,9 @@ CLI:
     python scripts/audit.py scan ./target --plugins-dir ./plugins
 """
 
+import logging
+
+
 import importlib.util
 from dataclasses import dataclass
 from pathlib import Path
@@ -162,8 +165,8 @@ class PluginManager:
                 module = importlib.util.module_from_spec(spec)
                 spec.loader.exec_module(module)
                 return module.get_rules()
-        except Exception:
-            pass
+        except Exception as exc:
+            logging.getLogger(__name__).debug("capturada %s", type(exc).__name__)
         return []
 
     def list_plugins(self) -> List[Dict[str, Any]]:

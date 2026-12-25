@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+import logging
+
 """Offline CLI. python scripts/audit.py --help"""
 
 import argparse
@@ -29,6 +31,9 @@ except ImportError:
 
 
 def main(argv=None):
+    from scripts.core.logging_utils import configure_logging
+
+    configure_logging()
     parser = argparse.ArgumentParser(
         description="Security Advisor Auditor v2.3.0: Análisis de seguridad (estático + activo)",
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -752,8 +757,8 @@ Examples:
         from scripts.core.i18n import set_language
 
         set_language(getattr(args, "lang", "es"))
-    except ImportError:
-        pass
+    except ImportError as exc:
+        logging.getLogger(__name__).debug("capturada %s", type(exc).__name__)
 
     # Initialize security components
     scope_manager = None
@@ -1065,8 +1070,8 @@ def _run_plugins(repository, output_dir, plugins_dir):
         try:
             content = fp.read_text(encoding="utf-8", errors="replace")
             plugin_findings.extend(engine.scan_code(content, file_path=str(fp)))
-        except OSError:
-            pass
+        except OSError as exc:
+            logging.getLogger(__name__).debug("capturada %s", type(exc).__name__)
 
     if plugin_findings:
         results = {
@@ -3003,8 +3008,8 @@ fi
     if language in ["bash", "curl"]:
         try:
             output_path.chmod(0o755)
-        except (OSError, AttributeError):
-            pass
+        except (OSError, AttributeError) as exc:
+            logging.getLogger(__name__).debug("capturada %s", type(exc).__name__)
 
 
 if __name__ == "__main__":

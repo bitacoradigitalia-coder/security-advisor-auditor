@@ -32,6 +32,9 @@ Usage:
     )
 """
 
+import logging
+
+
 import hashlib
 import json
 import os
@@ -642,10 +645,10 @@ class EngagementManager:
                     # Check port if specified
                     if pattern_port is None or port == pattern_port:
                         return True
-            except ValueError:
-                pass
-        except (ValueError, ImportError):
-            pass
+            except ValueError as exc:
+                logging.getLogger(__name__).debug("capturada %s", type(exc).__name__)
+        except (ValueError, ImportError) as exc:
+            logging.getLogger(__name__).debug("capturada %s", type(exc).__name__)
 
         # Check domain matching
         if self._domain_matches(host, pattern_host):
@@ -705,17 +708,17 @@ class EngagementManager:
             try:
                 pattern_addr = ipaddress.ip_address(pattern)
                 return ip_addr == pattern_addr
-            except ValueError:
-                pass
+            except ValueError as exc:
+                logging.getLogger(__name__).debug("capturada %s", type(exc).__name__)
 
             # Check if pattern is a network
             try:
                 network = ipaddress.ip_network(pattern, strict=False)
                 return ip_addr in network
-            except ValueError:
-                pass
-        except (ValueError, ImportError):
-            pass
+            except ValueError as exc:
+                logging.getLogger(__name__).debug("capturada %s", type(exc).__name__)
+        except (ValueError, ImportError) as exc:
+            logging.getLogger(__name__).debug("capturada %s", type(exc).__name__)
 
         return False
 
@@ -760,8 +763,8 @@ class EngagementManager:
             # Set file permissions (if possible)
             try:
                 os.chmod(self.storage_path, 0o600)
-            except (OSError, AttributeError):
-                pass
+            except (OSError, AttributeError) as exc:
+                logging.getLogger(__name__).debug("capturada %s", type(exc).__name__)
 
         except (IOError, OSError):
             # Log error but don't fail

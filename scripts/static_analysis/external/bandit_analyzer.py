@@ -5,6 +5,9 @@ Integrates with Bandit for Python static analysis.
 Bandit is a tool designed to find common security issues in Python code.
 """
 
+import logging
+
+
 import subprocess
 import json
 from pathlib import Path
@@ -185,8 +188,8 @@ class BanditAnalyzer(BaseAnalyzer):
             # Clean up
             try:
                 os.unlink(temp_path)
-            except Exception:
-                pass
+            except Exception as exc:
+                logging.getLogger(__name__).debug("capturada %s", type(exc).__name__)
 
     def analyze_directory(self, dir_path: Union[str, Path], languages: List[str] = None) -> ScanResult:
         """

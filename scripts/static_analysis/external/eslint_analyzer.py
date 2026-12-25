@@ -3,6 +3,9 @@ ESLint Security Analyzer for Security Advisor Auditor v3.0
 Integrates with ESLint and eslint-plugin-security for JavaScript/TypeScript analysis.
 """
 
+import logging
+
+
 import subprocess
 import json
 from pathlib import Path
@@ -232,8 +235,8 @@ class EslintAnalyzer(BaseAnalyzer):
             # Clean up
             try:
                 os.unlink(temp_path)
-            except Exception:
-                pass
+            except Exception as exc:
+                logging.getLogger(__name__).debug("capturada %s", type(exc).__name__)
 
     def analyze_directory(self, dir_path: Union[str, Path], languages: List[str] = None) -> ScanResult:
         """

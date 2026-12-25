@@ -3,6 +3,9 @@ Bug Bounty Manager for Security Advisor Auditor v3.0
 Manages Bug Bounty programs, findings, and report generation.
 """
 
+import logging
+
+
 import json
 import os
 import re
@@ -335,8 +338,8 @@ class BugBountyManager:
         # Set file permissions (readable only by owner)
         try:
             os.chmod(self.storage_path, 0o600)
-        except (OSError, AttributeError):
-            pass
+        except (OSError, AttributeError) as exc:
+            logging.getLogger(__name__).debug("capturada %s", type(exc).__name__)
 
     # ========================================================================
     # Program Management

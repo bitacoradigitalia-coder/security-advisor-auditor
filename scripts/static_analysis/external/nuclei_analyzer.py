@@ -6,6 +6,9 @@ Nuclei is a fast and customisable vulnerability scanner that can be used to
 scan for a wide range of vulnerabilities using templates.
 """
 
+import logging
+
+
 import subprocess
 import json
 import yaml
@@ -84,8 +87,8 @@ class NucleiAnalyzer(BaseAnalyzer):
             result = subprocess.run(["nuclei", "-templates-path"], capture_output=True, text=True)
             if result.returncode == 0:
                 return result.stdout.strip()
-        except Exception:
-            pass
+        except Exception as exc:
+            logging.getLogger(__name__).debug("capturada %s", type(exc).__name__)
 
         return None
 

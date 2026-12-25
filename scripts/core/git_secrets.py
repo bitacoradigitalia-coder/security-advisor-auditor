@@ -21,6 +21,9 @@ Uso:
     print(results.to_dict())
 """
 
+import logging
+
+
 import re
 import subprocess
 from dataclasses import dataclass, field
@@ -282,10 +285,10 @@ class GitSecretsScanner:
                             matched_text=matched,
                         )
                     )
-        except subprocess.TimeoutExpired:
-            pass
-        except Exception:
-            pass
+        except subprocess.TimeoutExpired as exc:
+            logging.getLogger(__name__).debug("capturada %s", type(exc).__name__)
+        except Exception as exc:
+            logging.getLogger(__name__).debug("capturada %s", type(exc).__name__)
 
     def _find_location(self, diff_content: str, match_pos: int) -> Tuple[str, int]:
         """Encuentra el archivo y linea de una coincidencia en el diff."""
@@ -342,8 +345,8 @@ class GitSecretsScanner:
                         timeout=5,
                     )
                     finding.is_still_present = check.returncode == 0
-        except Exception:
-            pass
+        except Exception as exc:
+            logging.getLogger(__name__).debug("capturada %s", type(exc).__name__)
 
     def get_patterns(self) -> List[Dict[str, str]]:
         """Retorna la lista de patrones de deteccion."""

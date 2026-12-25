@@ -12,6 +12,8 @@ habilitada. El token API se genera la primera vez y se guarda en
 
 from __future__ import annotations
 
+import logging
+
 import argparse
 import sys
 from typing import Optional
@@ -43,8 +45,8 @@ def main(argv: Optional[list[str]] = None) -> int:
     print(f"Token API: {server.token}")
     try:
         server.serve_forever()
-    except KeyboardInterrupt:
-        pass
+    except KeyboardInterrupt as exc:
+        logging.getLogger(__name__).debug("capturada %s", type(exc).__name__)
     return 0
 
 

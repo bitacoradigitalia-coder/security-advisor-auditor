@@ -17,6 +17,9 @@ Uso:
     print(result.to_dict())
 """
 
+import logging
+
+
 import json
 import re
 from dataclasses import dataclass, field
@@ -312,7 +315,7 @@ class OpenAPIAnalyzer:
                 content = fp.read_text(encoding="utf-8", errors="replace")
                 if "openapi" in content or "swagger" in content:
                     results.append(self.analyze_file(str(fp)))
-            except OSError:
-                pass
+            except OSError as exc:
+                logging.getLogger(__name__).debug("capturada %s", type(exc).__name__)
 
         return results

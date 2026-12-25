@@ -11,6 +11,9 @@ Centralized control of all network operations to prevent:
 This module MUST be used by ALL components that make network requests.
 """
 
+import logging
+
+
 import ipaddress
 import socket
 import threading
@@ -543,8 +546,8 @@ class ScopeManager:
                                 target=redirect_url,
                                 reason=f"redirect_blocked_network: {redirect_host}",
                             )
-                except ValueError:
-                    pass
+                except ValueError as exc:
+                    logging.getLogger(__name__).debug("capturada %s", type(exc).__name__)
 
         return validated_url
 

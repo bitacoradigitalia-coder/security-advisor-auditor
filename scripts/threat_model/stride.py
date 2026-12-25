@@ -23,6 +23,9 @@ Uso:
     print(result.to_dict())
 """
 
+import logging
+
+
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -517,8 +520,8 @@ class StrideAnalyzer:
                             try:
                                 content = fp.read_text(encoding="utf-8", errors="replace")
                                 all_content[str(fp)] = content
-                            except OSError:
-                                pass
+                            except OSError as exc:
+                                logging.getLogger(__name__).debug("capturada %s", type(exc).__name__)
                 else:
                     # Nombre exacto
                     fp = root / file_pattern
@@ -526,8 +529,8 @@ class StrideAnalyzer:
                         try:
                             content = fp.read_text(encoding="utf-8", errors="replace")
                             all_content[str(fp)] = content
-                        except OSError:
-                            pass
+                        except OSError as exc:
+                            logging.getLogger(__name__).debug("capturada %s", type(exc).__name__)
 
         # Tambien leer archivos de workflows de GitHub Actions
         gha_dir = root / ".github" / "workflows"
@@ -535,16 +538,16 @@ class StrideAnalyzer:
             for fp in gha_dir.rglob("*.y*ml"):
                 try:
                     all_content[str(fp)] = fp.read_text(encoding="utf-8", errors="replace")
-                except OSError:
-                    pass
+                except OSError as exc:
+                    logging.getLogger(__name__).debug("capturada %s", type(exc).__name__)
 
         # Detectar Dockerfile
         for fp in root.rglob("Dockerfile*"):
             if fp.is_file():
                 try:
                     all_content[str(fp)] = fp.read_text(encoding="utf-8", errors="replace")
-                except OSError:
-                    pass
+                except OSError as exc:
+                    logging.getLogger(__name__).debug("capturada %s", type(exc).__name__)
 
         # Evaluar cada componente
         for comp_type, pattern_info in COMPONENT_PATTERNS.items():

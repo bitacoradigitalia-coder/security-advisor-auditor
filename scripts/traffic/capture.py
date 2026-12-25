@@ -11,6 +11,8 @@ futura de esta fase.
 
 from __future__ import annotations
 
+import logging
+
 from contextlib import contextmanager
 from typing import Any, Iterator
 
@@ -28,8 +30,8 @@ def capture_requests(store: TrafficStore, task_id: str) -> Iterator[None]:
         response = original(self, method, url, **kwargs)
         try:
             store.record_response(task_id, method, url, kwargs, response)
-        except Exception:
-            pass
+        except Exception as exc:
+            logging.getLogger(__name__).debug("capturada %s", type(exc).__name__)
         return response
 
     requests.sessions.Session.request = recording_request
