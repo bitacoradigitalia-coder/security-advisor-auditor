@@ -918,7 +918,7 @@ class BugBountyManager:
     {
             '<div class="section"><h2>Program Information</h2>'
             + f'<dl class="metadata"><dt>Program</dt><dd>{program.name if program else finding.program}</dd>'
-            + f"<dt>Platform</dt><dd>{program.platform.upper() if program else "N/A"}</dd>"
+            + f"<dt>Platform</dt><dd>{program.platform.upper() if program else 'N/A'}</dd>"
             + (f"<dt>Handle</dt><dd>{program.platform_handle}</dd>" if program and program.platform_handle else "")
             + "</dl></div>"
             if program
