@@ -1,15 +1,20 @@
-"""Notificaciones webhooks para findings criticos (Fase 6 ARTEX; extiende A19).
+"""Notificaciones para findings criticos (Fase 6 ARTEX; extiende A19).
 
 ``WebhookNotifier`` envia findings que alcanzan el severity minimo configurado
 a webhooks generic/slack/teams/discord. La URL se valida (solo http/https y,
 por defecto, sin hosts privados/loopback); los errores de red se retornan
 controlados, nunca propagan al engine.
+
+``EmailNotifier`` (A19) envia los mismos findings por correo usando solo
+stdlib (smtplib + email.message), con TLS opcional y filtrado por severity.
 """
 
 from __future__ import annotations
 
 import ipaddress
+import smtplib
 from dataclasses import dataclass
+from email.message import EmailMessage
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -92,4 +97,76 @@ class WebhookNotifier:
                             "error": type(exc).__name__,
                         }
                     )
+        return results
+
+
+@dataclass
+class EmailConfig:
+    smtp_host: str
+    sender: str
+    recipients: list[str]
+    smtp_port: int = 587
+    min_severity: str = "high"
+    use_tls: bool = True
+    username: str = ""
+    password: str = ""
+    timeout: int = 10
+
+    def validate(self) -> None:
+        if not self.smtp_host:
+            raise ValueError("smtp_host requerido")
+        if "@" not in self.sender:
+            raise ValueError(f"remitente invalido: {self.sender}")
+        if not self.recipients:
+            raise ValueError("al menos un destinatario requerido")
+        for recipient in self.recipients:
+            if "@" not in recipient:
+                raise ValueError(f"destinatario invalido: {recipient}")
+
+
+class EmailNotifier:
+    def __init__(self, config: EmailConfig) -> None:
+        config.validate()
+        self.config = config
+
+    def build_message(self, task_id: str, finding: dict[str, Any]) -> EmailMessage:
+        severity = str(finding.get("severity", "info"))
+        name = str(finding.get("name", "finding"))
+        message = EmailMessage()
+        message["Subject"] = f"[SAA][{severity.upper()}] {name} en tarea {task_id}"
+        message["From"] = self.config.sender
+        message["To"] = ", ".join(self.config.recipients)
+        message.set_content(
+            f"Finding: {name}\nSeverity: {severity}\nTask: {task_id}\n\n"
+            f"Descripción: {finding.get('description', 's/n')}\n"
+            f"Evidencia: {finding.get('evidence', 's/n')}"
+        )
+        return message
+
+    def notify(self, task_id: str, findings: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        results: list[dict[str, Any]] = []
+        for finding in findings:
+            if not severity_at_least(str(finding.get("severity", "info")), self.config.min_severity):
+                continue
+            message = self.build_message(task_id, finding)
+            result: dict[str, Any] = {
+                "to": self.config.recipients,
+                "severity": finding.get("severity"),
+                "ok": False,
+            }
+            try:
+                if self.config.smtp_port == 465:
+                    smtp = smtplib.SMTP_SSL(self.config.smtp_host, self.config.smtp_port, timeout=self.config.timeout)
+                else:
+                    smtp = smtplib.SMTP(self.config.smtp_host, self.config.smtp_port, timeout=self.config.timeout)
+                with smtp:
+                    if self.config.use_tls and self.config.smtp_port != 465:
+                        smtp.starttls()
+                    if self.config.username:
+                        smtp.login(self.config.username, self.config.password)
+                    smtp.send_message(message)
+                result["ok"] = True
+            except (smtplib.SMTPException, OSError) as exc:
+                result["error"] = type(exc).__name__
+            results.append(result)
         return results
