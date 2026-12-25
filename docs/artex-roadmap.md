@@ -56,7 +56,9 @@ base de datos local con dos grafos enlazados, como en ARTEX.
 
 ## Fase 2 — Motor multi-agente (planner / worker / retester)
 
-**Estado**: pendiente. Depende de la Fase 1.
+**Estado**: implementada (paquete `scripts/engine/` + CLI
+`python -m scripts.engine.cli` con `run/status/pause/cancel/retest`).
+Depende de la Fase 1.
 
 **Objetivo**: bucle autónomo cerrado y event-driven que persista en los grafos.
 
@@ -73,10 +75,18 @@ base de datos local con dos grafos enlazados, como en ARTEX.
   intent con causa registrada en activity.
 
 **Definition of Done**:
-- [ ] Loop planner→worker→write-back demo en app vulnerable local
-- [ ] Tools existentes integrados como herramientas del worker
-- [ ] Budgets y cancelación por intent verificados con tests
-- [ ] Rastreo de actividad auditable de cada decisión
+- [x] Loop planner→worker→write-back demo en app vulnerable local
+- [x] Tools existentes integrados como herramientas del worker
+  (`analyze` estático y `scan_target` activo tras `ScopeManager`)
+- [x] Budgets (intents/turns/tiempo) y pause/cancel de tarea verificados con tests
+- [x] Rastreo de actividad auditable de cada decisión
+
+Notas de implementación: el LLM es opcional vía variables `ARTEX_LLM_*`
+(Ollama local u endpoint OpenAI-compatible; las claves van por entorno, no
+en el repo). Sin proveedor configurado el planner es heurístico. El
+pause/cancel es a nivel tarea (el control por intent queda para la Fase 6).
+El retester clasifica findings como `fixed`, `still_reproducible` o
+`cannot_confirm` preservando la evidencia original.
 
 ## Fase 3 — Captura de tráfico y evidencia
 

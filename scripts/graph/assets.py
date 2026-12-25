@@ -222,7 +222,10 @@ class AssetGraph:
         elif type == "service":
             normalized = normalize_service(normalized)
         elif type == "ip":
-            normalized = str(ipaddress.ip_address(normalized))
+            try:
+                normalized = str(ipaddress.ip_address(normalized))
+            except ValueError:
+                normalized = normalized.lower()
         return f"{type}:{normalized}"
 
     def _auto_parent(self, company_id: str, type: str, value: str) -> Optional[str]:
@@ -234,7 +237,7 @@ class AssetGraph:
         if type in ("service", "app"):
             host = service_host(value)
             parent = self.find_asset(company_id, "subdomain", host)
-            if parent is None:
+            if parent is None and _is_ip(host):
                 parent = self.find_asset(company_id, "ip", host)
             return parent.id if parent else None
         if type == "endpoint":
@@ -249,6 +252,14 @@ class AssetGraph:
                 parent = self.find_asset(company_id, "subdomain", host)
             return parent.id if parent else None
         return None
+
+
+def _is_ip(value: str) -> bool:
+    try:
+        ipaddress.ip_address(value)
+        return True
+    except ValueError:
+        return False
 
 
 def normalize_url(value: str) -> str:

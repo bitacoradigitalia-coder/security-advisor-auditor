@@ -21,7 +21,7 @@ NODE_TYPES = ("goal", "intent", "fact", "finding", "hint")
 
 EDGE_TYPES = ("spawns", "derived_from", "yields", "proves")
 
-TASK_STATUSES = ("pending", "running", "paused", "completed", "failed")
+TASK_STATUSES = ("pending", "running", "paused", "completed", "failed", "cancelled")
 
 COVERAGE_STATUSES = ("pending", "covered", "proven")
 
@@ -137,6 +137,17 @@ class ExplorationGraph:
     def get_node(self, node_id: str) -> Optional[Node]:
         row = self.db.query_one("SELECT * FROM exploration_nodes WHERE id = ?", (node_id,))
         return Node.from_row(row) if row else None
+
+    def update_node_content(self, node_id: str, content: dict[str, Any]) -> Node:
+        """Reemplaza el contenido de un nodo (p.ej. marcar goal probado)."""
+        node = self.get_node(node_id)
+        if node is None:
+            raise ValueError(f"Nodo no encontrado: {node_id}")
+        self.db.execute(
+            "UPDATE exploration_nodes SET content_json = ? WHERE id = ?",
+            (dumps_json(content), node_id),
+        )
+        return self.get_node(node_id)  # type: ignore[return-value]
 
     def list_nodes(self, task_id: str, type: Optional[str] = None) -> list[Node]:
         if type:

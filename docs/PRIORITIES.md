@@ -107,7 +107,7 @@ Detalle completo, componentes por fase y Definition of Done:
 | Fase | Nombre | Estado |
 |------|--------|--------|
 | 1 | Persistencia y grafos de conocimiento (SQLite, asset + exploration graph, CLI `graph`) | En implementacion |
-| 2 | Motor multi-agente (planner / worker / retester con LLM opcional) | Pendiente |
+| 2 | Motor multi-agente (planner / worker / retester con LLM opcional) | Implementada |
 | 3 | Captura de trafic MITM y evidencia vinculada a findings | Pendiente |
 | 4 | Approval gates human-in-the-loop (intercept, target gate, turbo) | Pendiente |
 | 5 | Web UI local y API REST | Pendiente |
