@@ -37,6 +37,10 @@ Implementado y verificado (tests en Python 3.10 y 3.12, ruff + mypy strict en
 
 ### Fase 7 — Proxy MITM con CA propia
 
+**Estado**: implementada (`scripts/traffic/mitm/`: CA local con `openssl`,
+proxy HTTP y HTTPS CONNECT loopback-only, exchanges en `TrafficStore`
+ligados a la tarea; CLI `python -m scripts.traffic.mitm.cli`).
+
 - **Objetivo**: interceptar tráfico HTTP/HTTPS de un navegador configurado para
   producir evidencia real de sesión, como el proxy de ARTEX.
 - **Componentes** (nuevo `scripts/traffic/mitm/`):
@@ -44,8 +48,10 @@ Implementado y verificado (tests en Python 3.10 y 3.12, ruff + mypy strict en
     solo si se aprueba una dependencia; alternativa: invocar `openssl`).
   - Proxy HTTP/HTTPS loopback-only con registro de Exchange en `TrafficStore`.
   - captured sessions ligadas a assets y tareas del exploration graph.
-- **DoD**: tests con cliente HTTP local a través del proxy; CA y tokens se
-  crean con permisos restrictivos; el proxy rechaza binding no loopback.
+- **DoD**:
+  - [x] Tests con cliente HTTP y HTTPS (CONNECT) local a través del proxy
+  - [x] CA y claves con permisos restrictivos (0600/0700)
+  - [x] El proxy rechaza binding no loopback
 
 ### Fase 8 — Cycle real de contenedores Docker
 
