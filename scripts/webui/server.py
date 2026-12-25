@@ -28,6 +28,7 @@ from scripts.traffic.evidence import verify_finding_evidence
 from scripts.traffic.store import TrafficStore
 
 from .dashboard import DASHBOARD_HTML
+from .metrics import compute_metrics
 
 LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "::1"}
 
@@ -161,6 +162,9 @@ class WebUIServer:
                     if path == "/api/decisions":
                         task_id = query.get("task", [None])[0]
                         self._send(200, ApprovalStore(db).history(task_id=task_id))
+                        return
+                    if path == "/api/metrics":
+                        self._send(200, compute_metrics(db))
                         return
                     self._send(404, {"error": "not found"})
 

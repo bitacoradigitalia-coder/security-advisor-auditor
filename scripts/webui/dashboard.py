@@ -25,6 +25,8 @@ button{margin:2px}
 <button onclick="loadTasks()">Actualizar</button>
 <h2>Tareas</h2>
 <table id="tasks"><tr><th>ID</th><th>Nombre</th><th>Estado</th><th>Acciones</th></tr></table>
+<h2>Métricas</h2>
+<table id="metrics"><tr><th>Métrica</th><th>Valor</th></tr></table>
 <h2>Detalle de tarea</h2>
 <div id="detail"></div>
 <h2>Assets</h2>
@@ -60,6 +62,21 @@ async function loadTasks(){
       '<button onclick="post(\'cancel\',\''+t.id+'\')">Cancel</button>';
   }
   loadAssets();
+  loadMetrics();
+}
+async function loadMetrics(){
+  const m = await api('/api/metrics');
+  const table = document.getElementById('metrics');
+  table.innerHTML = '<tr><th>Métrica</th><th>Valor</th></tr>';
+  const rows = [
+    ['Tareas', m.tasks_total + ' ' + JSON.stringify(m.tasks_by_status)],
+    ['Findings', m.findings_total + ' ' + JSON.stringify(m.findings_by_severity)],
+    ['Cobertura', JSON.stringify(m.coverage)],
+    ['Assets', m.assets_total],
+    ['Tráfico', m.traffic_total],
+    ['Decisiones', m.decisions_total]
+  ];
+  for(const r of rows){ const row=table.insertRow(); row.innerHTML='<td>'+r[0]+'</td><td>'+r[1]+'</td>'; }
 }
 async function post(action, taskId, body){
   await api('/api/tasks/'+taskId+'/'+action, {method:'POST', body: body||{}});

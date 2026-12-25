@@ -140,6 +140,47 @@ class TestBackgroundJobs(WebUITestBase):
         self.assertEqual(response.status_code, 401)
 
 
+class TestMetrics(WebUITestBase):
+    def test_metrics_require_auth(self):
+        self.assertEqual(self.api("/api/metrics", token=None).status_code, 401)
+
+    def test_dashboard_has_metrics_section(self):
+        response = requests.get(self.base + "/", timeout=10)
+        self.assertIn("Métricas", response.text)
+
+    def test_metrics_after_completed_run(self):
+        self.api(f"/api/tasks/{self.task_id}/run", method="POST", body={})
+        self.wait_status(self.task_id, "paused")
+        detail = self.wait_status(self.task_id, "paused")
+        intents = [n for n in detail["nodes"] if n["type"] == "intent"]
+        self.api(
+            f"/api/tasks/{self.task_id}/approve",
+            method="POST",
+            body={"intent_id": intents[0]["id"], "decision": "allow", "actor": "tester"},
+        )
+        self.api(f"/api/tasks/{self.task_id}/run", method="POST", body={})
+        self.wait_status(self.task_id, "completed")
+        metrics = self.api("/api/metrics").json()
+        self.assertEqual(metrics["tasks_total"], 1)
+        self.assertEqual(metrics["tasks_by_status"]["completed"], 1)
+        self.assertEqual(metrics["findings_total"], 1)
+        self.assertEqual(metrics["findings_by_severity"]["high"], 1)
+        self.assertEqual(metrics["coverage"]["covered"], 1)
+        self.assertEqual(metrics["assets_total"], 1)
+        self.assertGreaterEqual(metrics["decisions_total"], 1)
+
+    def test_compute_metrics_empty_db(self):
+        from scripts.webui.metrics import compute_metrics
+
+        with tempfile.TemporaryDirectory() as tmp:
+            with GraphDB(str(Path(tmp) / "empty.db")) as db:
+                metrics = compute_metrics(db)
+        self.assertEqual(metrics["tasks_total"], 0)
+        self.assertEqual(metrics["findings_total"], 0)
+        self.assertEqual(metrics["tasks_by_status"], {})
+        self.assertEqual(metrics["coverage"], {"pending": 0, "covered": 0, "proven": 0})
+
+
 class TestServerSafety(unittest.TestCase):
     def test_non_loopback_host_refused(self):
         with tempfile.TemporaryDirectory() as tmp:
