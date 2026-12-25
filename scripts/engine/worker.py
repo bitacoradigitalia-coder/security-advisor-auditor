@@ -16,6 +16,9 @@ from typing import Any, Callable, Optional
 
 from scripts.graph.exploration import ExplorationGraph
 from scripts.graph.models import Asset, Node, Task
+from scripts.traffic.capture import capture_requests
+from scripts.traffic.evidence import attach_evidence
+from scripts.traffic.store import TrafficStore
 
 from .tools import ToolResult, default_tool_runner
 
@@ -23,9 +26,15 @@ ToolRunner = Callable[[str, str, Optional[list[dict[str, str]]]], ToolResult]
 
 
 class Worker:
-    def __init__(self, graph: ExplorationGraph, tool_runner: Optional[ToolRunner] = None) -> None:
+    def __init__(
+        self,
+        graph: ExplorationGraph,
+        tool_runner: Optional[ToolRunner] = None,
+        traffic_store: Optional[TrafficStore] = None,
+    ) -> None:
         self.graph = graph
         self.tool_runner = tool_runner or default_tool_runner
+        self.traffic_store = traffic_store
 
     def pending_intents(self, task_id: str) -> list[Node]:
         """Intents sin aristas de salida y sin coverage registrada."""
@@ -51,7 +60,7 @@ class Worker:
         content = intent.content
         tool = str(content.get("tool", "static_analysis"))
         target = str(content.get("target") or (asset.value if asset else ""))
-        result = self.tool_runner(tool, target, task.scope)
+        result = self._execute_with_capture(tool, target, task)
         self._write_back(task, intent, asset, result)
         return {
             "intent_id": intent.id,
@@ -59,6 +68,12 @@ class Worker:
             "findings": len(result.findings),
             "error": result.error,
         }
+
+    def _execute_with_capture(self, tool: str, target: str, task: Task) -> ToolResult:
+        if self.traffic_store is None:
+            return self.tool_runner(tool, target, task.scope)
+        with capture_requests(self.traffic_store, task.id):
+            return self.tool_runner(tool, target, task.scope)
 
     def _intent_asset(self, intent: Node) -> Optional[Asset]:
         anchors = self.graph.list_anchors(node_id=intent.id)
@@ -112,6 +127,8 @@ class Worker:
             self.graph.add_edge(task_id, observation.id, finding.id, "proves")
             if asset:
                 self.graph.add_anchor(finding.id, asset.id)
+            if self.traffic_store is not None:
+                attach_evidence(self.graph, self.traffic_store, finding, task_id)
             self.graph.log_activity(
                 task_id,
                 "finding_recorded",

@@ -90,7 +90,9 @@ El retester clasifica findings como `fixed`, `still_reproducible` o
 
 ## Fase 3 — Captura de tráfico y evidencia
 
-**Estado**: pendiente. Depende de la Fase 2.
+**Estado**: implementada (paquete `scripts/traffic/` + CLI
+`python -m scripts.traffic.cli` con `exchanges/show/replay/evidence`,
+integrada en el worker y el engine). Depende de la Fase 2.
 
 **Objetivo**: findings con "recibos": request/response reales vinculables.
 
@@ -100,9 +102,16 @@ El retester clasifica findings como `fixed`, `still_reproducible` o
 - Extensión de navegador (opcional) para capturar sesiones autenticadas.
 
 **Definition of Done**:
-- [ ] Proxy de grabación funcionando en loopback con CA local
-- [ ] Finding con evidencia de tráfico y citas textuales
-- [ ] Replay de una exchange capturada
+- [x] Captura de tráfico de las tools en loopback (wrapper de `requests`,
+  HTTP y HTTPS) persistida en `traffic_exchanges`
+- [x] Finding con evidencia de tráfico y citas textuales verificables
+- [x] Replay de una exchange capturada
+
+Notas de implementación: la captura ocurre a nivel de la capa HTTP de las
+tools (no es un proxy MITM con CA propia; ese proxy y la extensión de
+navegador quedan como extensiones futuras de esta fase). La evidencia se
+verifica comprobando que cada cita aparezca literalmente en el exchange
+guardado.
 
 ## Fase 4 — Approval gates (human-in-the-loop)
 

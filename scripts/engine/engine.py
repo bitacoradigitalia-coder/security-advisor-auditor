@@ -14,6 +14,7 @@ from typing import Any, Optional
 
 from scripts.graph.db import GraphDB, utc_now
 from scripts.graph.exploration import ExplorationGraph
+from scripts.traffic.store import TrafficStore
 
 from .llm import LLMClient
 from .planner import Planner
@@ -38,8 +39,9 @@ class Engine:
     ) -> None:
         self.db = db
         self.graph = ExplorationGraph(db)
+        self.traffic = TrafficStore(db)
         self.planner = Planner(self.graph, llm)
-        self.worker = Worker(self.graph, tool_runner)
+        self.worker = Worker(self.graph, tool_runner, traffic_store=self.traffic)
         self.retester = Retester(self.graph, probe)
 
     def run(self, task_id: str, budgets: Optional[Budgets] = None) -> dict[str, Any]:
