@@ -14,6 +14,8 @@ from typing import Any, Optional
 
 from scripts.graph.db import GraphDB, utc_now
 from scripts.graph.exploration import ExplorationGraph
+from scripts.gates.gate import ApprovalGate, Approver
+from scripts.gates.store import ApprovalStore
 from scripts.traffic.store import TrafficStore
 
 from .llm import LLMClient
@@ -36,12 +38,24 @@ class Engine:
         llm: Optional[LLMClient] = None,
         tool_runner: Optional[ToolRunner] = None,
         probe=None,
+        turbo: bool = False,
+        approver: Optional[Approver] = None,
+        gate_enabled: bool = True,
     ) -> None:
         self.db = db
         self.graph = ExplorationGraph(db)
         self.traffic = TrafficStore(db)
+        self.approvals = ApprovalStore(db)
+        self.gate = ApprovalGate(self.approvals, self.graph) if gate_enabled else None
         self.planner = Planner(self.graph, llm)
-        self.worker = Worker(self.graph, tool_runner, traffic_store=self.traffic)
+        self.worker = Worker(
+            self.graph,
+            tool_runner,
+            traffic_store=self.traffic,
+            gate=self.gate,
+            turbo=turbo,
+            approver=approver,
+        )
         self.retester = Retester(self.graph, probe)
 
     def run(self, task_id: str, budgets: Optional[Budgets] = None) -> dict[str, Any]:
@@ -82,6 +96,10 @@ class Engine:
             dispatched_total += len(dispatched)
             worked = self.worker.work_next(task_id)
             if worked is not None:
+                if worked.get("status") == "awaiting_approval":
+                    self.pause(task_id, "approval_required")
+                    stop_reason = "awaiting_approval"
+                    break
                 worked_total += 1
             turns += 1
             if not dispatched and worked is None:

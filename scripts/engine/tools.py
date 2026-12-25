@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Optional
 
-from scripts.core.scope_manager import ScopeConfig, ScopeManager
+from scripts.gates.tools_scope import scope_manager_for_task
 
 
 @dataclass
@@ -66,29 +66,13 @@ def run_static_analysis(target: str, mode: str = "STANDARD") -> ToolResult:
     return ToolResult(ok=True, tool="static_analysis", target=target, findings=findings, facts=facts)
 
 
-def _scope_manager(scope_entries: Optional[list[dict[str, str]]]) -> ScopeManager:
-    config = ScopeConfig()
-    if scope_entries:
-        config.allowed_domains = sorted(
-            {
-                entry["value"]
-                for entry in scope_entries
-                if entry.get("type") in ("root_domain", "domain") and entry.get("value")
-            }
-        )
-        config.allowed_ips = [
-            entry["value"] for entry in scope_entries if entry.get("type") == "ip" and entry.get("value")
-        ]
-    return ScopeManager(config)
-
-
 def run_active_scan(target: str, scope_entries: Optional[list[dict[str, str]]] = None) -> ToolResult:
     from scripts.pentesting.scanner import scan_target
 
     if not target.startswith(("http://", "https://")):
         return ToolResult(ok=False, tool="active_scan", target=target, error=f"URL invalida: {target}")
     try:
-        data = scan_target(target, scope_manager=_scope_manager(scope_entries))
+        data = scan_target(target, scope_manager=scope_manager_for_task(scope_entries))
     except Exception as exc:
         return ToolResult(ok=False, tool="active_scan", target=target, error=f"{type(exc).__name__}: {exc}")
     raw_findings = data.get("findings") or data.get("vulnerabilities") or []

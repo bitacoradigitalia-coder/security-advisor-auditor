@@ -38,6 +38,8 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--max-intents", type=int, default=50)
     run.add_argument("--max-seconds", type=float, default=300)
     run.add_argument("--max-turns", type=int, default=50)
+    run.add_argument("--turbo", action="store_true", help="Aprobar automaticamente las asks (auditado)")
+    run.add_argument("--no-gate", action="store_true", help="Deshabilitar el gate de aprobacion")
 
     status = sub.add_parser("status", help="Estado y coverage de una tarea")
     status.add_argument("--task", required=True)
@@ -58,7 +60,12 @@ def main(argv: Optional[list[str]] = None) -> int:
         config = load_llm_config()
         llm = create_client(config)
         with GraphDB(args.db) as db:
-            engine = Engine(db, llm=llm)
+            engine = Engine(
+                db,
+                llm=llm,
+                turbo=getattr(args, "turbo", False),
+                gate_enabled=not getattr(args, "no_gate", False),
+            )
             if args.engine_command == "run":
                 budgets = Budgets(
                     max_intents=args.max_intents,

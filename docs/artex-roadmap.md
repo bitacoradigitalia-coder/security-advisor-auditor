@@ -115,7 +115,9 @@ guardado.
 
 ## Fase 4 — Approval gates (human-in-the-loop)
 
-**Estado**: pendiente. Depende de la Fase 2.
+**Estado**: implementada (paquete `scripts/gates/` + CLI
+`python -m scripts.gates.cli` con `rule/history/approve`, integrado en el
+worker y el engine). Depende de la Fase 2.
 
 - Reglas de interceptación por `string`, `regex` o prefijo de argv (solo Bash).
 - Target gate: rechaza targets no aprobados dentro del alcance declarado.
@@ -123,9 +125,15 @@ guardado.
 - Modo turbo opcional y auditado (decisiones automáticas marcadas `turbo`).
 
 **Definition of Done**:
-- [ ] Reglas de aprobación por prefijo de comando verificadas con tests
-- [ ] Target gate integrado con ScopeManager
-- [ ] Historial de aprobaciones consultable por CLI/API
+- [x] Reglas de aprobación por prefijo de comando verificadas con tests
+- [x] Target gate integrado con ScopeManager
+- [x] Historial de aprobaciones consultable por CLI
+
+Notas de implementación: por defecto el engine requiere aprobación (`ask`)
+por cada intent; se puede deshabilitar con `engine run --no-gate` y el modo
+turbo se activa con `--turbo` (decisiones auto-aprobadas marcadas `turbo`).
+La aprobación humana se resuelve con `gates approve` y el engine se reanuda
+con `engine run`; cada decisión registra actor, fuente y motivo.
 
 ## Fase 5 — Web UI y API REST
 

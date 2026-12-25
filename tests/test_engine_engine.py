@@ -42,7 +42,7 @@ class EngineBase(unittest.TestCase):
 class TestEngineLoop(EngineBase):
     def test_full_loop_completes_and_proves_goal(self):
         task = self.make_task()
-        engine = Engine(self.db, tool_runner=fake_runner)
+        engine = Engine(self.db, tool_runner=fake_runner, gate_enabled=False)
         summary = engine.run(task.id)
         self.assertEqual(summary["stop_reason"], "completed")
         self.assertEqual(summary["status"], "completed")
@@ -60,20 +60,20 @@ class TestEngineLoop(EngineBase):
 
     def test_budget_intents_stops_early(self):
         task = self.make_task()
-        engine = Engine(self.db, tool_runner=fake_runner)
+        engine = Engine(self.db, tool_runner=fake_runner, gate_enabled=False)
         summary = engine.run(task.id, Budgets(max_intents=1))
         self.assertEqual(summary["stop_reason"], "budget_intents")
         self.assertEqual(summary["status"], "running")
 
     def test_budget_turns_stops(self):
         task = self.make_task()
-        engine = Engine(self.db, tool_runner=fake_runner)
+        engine = Engine(self.db, tool_runner=fake_runner, gate_enabled=False)
         summary = engine.run(task.id, Budgets(max_turns=1))
         self.assertEqual(summary["stop_reason"], "budget_turns")
 
     def test_run_on_cancelled_task(self):
         task = self.make_task()
-        engine = Engine(self.db, tool_runner=fake_runner)
+        engine = Engine(self.db, tool_runner=fake_runner, gate_enabled=False)
         engine.cancel(task.id, "usuario pidio")
         summary = engine.run(task.id)
         self.assertEqual(summary["stop_reason"], "cancelled")
@@ -89,7 +89,7 @@ class TestEngineLoop(EngineBase):
                 holder["engine"].pause(task.id, "revision manual")
             return fake_runner(tool, target, scope)
 
-        engine = Engine(self.db, tool_runner=pausing_runner)
+        engine = Engine(self.db, tool_runner=pausing_runner, gate_enabled=False)
         holder["engine"] = engine
         summary = engine.run(task.id)
         self.assertEqual(summary["stop_reason"], "paused")
@@ -99,7 +99,7 @@ class TestEngineLoop(EngineBase):
 
     def test_pause_and_cancel_log_causes(self):
         task = self.make_task()
-        engine = Engine(self.db, tool_runner=fake_runner)
+        engine = Engine(self.db, tool_runner=fake_runner, gate_enabled=False)
         engine.pause(task.id, "espera de aprobacion")
         self.assertEqual(self.graph.get_task(task.id).status, "paused")
         engine.cancel(task.id, "alcance cambiado")

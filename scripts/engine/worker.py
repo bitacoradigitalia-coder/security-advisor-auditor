@@ -16,6 +16,7 @@ from typing import Any, Callable, Optional
 
 from scripts.graph.exploration import ExplorationGraph
 from scripts.graph.models import Asset, Node, Task
+from scripts.gates.gate import ApprovalGate, Approver
 from scripts.traffic.capture import capture_requests
 from scripts.traffic.evidence import attach_evidence
 from scripts.traffic.store import TrafficStore
@@ -31,10 +32,16 @@ class Worker:
         graph: ExplorationGraph,
         tool_runner: Optional[ToolRunner] = None,
         traffic_store: Optional[TrafficStore] = None,
+        gate: Optional[ApprovalGate] = None,
+        turbo: bool = False,
+        approver: Optional[Approver] = None,
     ) -> None:
         self.graph = graph
         self.tool_runner = tool_runner or default_tool_runner
         self.traffic_store = traffic_store
+        self.gate = gate
+        self.turbo = turbo
+        self.approver = approver
 
     def pending_intents(self, task_id: str) -> list[Node]:
         """Intents sin aristas de salida y sin coverage registrada."""
@@ -60,6 +67,19 @@ class Worker:
         content = intent.content
         tool = str(content.get("tool", "static_analysis"))
         target = str(content.get("target") or (asset.value if asset else ""))
+        if self.gate is not None:
+            decision = self.gate.check_tool(task, intent, tool, target, turbo=self.turbo, approver=self.approver)
+            if decision.action == "deny":
+                result = ToolResult(ok=False, tool=tool, target=target, error=f"denegado por gate: {decision.reason}")
+                self._write_back(task, intent, asset, result)
+                return {"intent_id": intent.id, "ok": False, "status": "denied", "error": result.error}
+            if decision.action == "ask":
+                return {
+                    "intent_id": intent.id,
+                    "ok": False,
+                    "status": "awaiting_approval",
+                    "error": decision.reason,
+                }
         result = self._execute_with_capture(tool, target, task)
         self._write_back(task, intent, asset, result)
         return {
