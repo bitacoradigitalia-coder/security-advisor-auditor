@@ -1,0 +1,153 @@
+# Hoja de ruta ARTEX: de auditor batch a plataforma autónoma
+
+Referencia arquitectónica: [BaaRai/ARTEX](https://github.com/BaaRai/ARTEX) (AGPL-3.0),
+sistema self-hosted de pentesting autónomo con IA. Este documento define cómo
+`security-advisor-auditor` evoluciona hasta alcanzar ese nivel **reimplementando la
+arquitectura en Python con licencia MIT propia**: no se copia código de ARTEX.
+
+## Principios
+
+- **Clean room**: solo se replican conceptos (grafos, roles de agentes, gates),
+  no el código. Cada fase se diseña contra las necesidades del proyecto.
+- **Offline primero**: SQLite en lugar de PostgreSQL; LLM opcional y configurable
+  (Ollama local u endpoint OpenAI-compatible). El análisis estático existente
+  sigue funcionando sin ninguna clave de API.
+- **Autorización y alcance**: todo escaneo activo respeta `ScopeManager` y
+  `EngagementManager`, como ya ocurre hoy. Ninguna fase elimina ese contrato.
+- **Entregas incrementales**: cada fase se entrega con tests, docs y PR propio.
+
+## Visión de estado final
+
+Una tarea se crea con un goal; un **planner** lo descompone en intents; **workers**
+ejecutan intents con las herramientas del proyecto (analizadores estáticos,
+scanner activo, fuzzer) y escriben hechos y hallazgos de vuelta a los grafos;
+un **retester** re-evalúa hallazgos; el loop se cierra con `prove_goal`.
+Todo finding queda ligado a activos y a evidencia de tráfico capturada.
+
+---
+
+## Fase 1 — Persistencia y grafos de conocimiento
+
+**Estado**: en implementación (esta entrega).
+
+**Objetivo**: que los resultados dejen de ser archivos aislados y vivan en una
+base de datos local con dos grafos enlazados, como en ARTEX.
+
+- **Asset graph (global)**: companies, scope por company, assets
+  (`root_domain / subdomain / ip / service / app / endpoint`) con jerarquía
+  padre-hijo, deduplicación por clave normalizada y `first_seen/last_seen`.
+- **Exploration graph (por tarea)**: nodos `goal / intent / fact / finding / hint`,
+  aristas `spawns / derived_from / yields / proves`, anchors que ligan nodos a
+  assets, activity log y coverage ledger por asset.
+- **Persistencia**: SQLite con schema idempotente y registro de migraciones
+  (nombre + SHA-256). Migración a PostgreSQL queda como evolución opcional.
+- **CLI**: `python -m scripts.graph.cli` para gestionar companies, scope, assets,
+  tasks, nodos, aristas, anchors, activity y coverage.
+
+**Componentes**: `scripts/graph/` (`db.py`, `models.py`, `assets.py`,
+`exploration.py`, `cli.py`) + tests en `tests/test_graph_*.py`.
+
+**Definition of Done**:
+- [x] Schema SQLite idempotente con migraciones registradas
+- [x] Asset graph: companies, scope, observe/upsert de assets con jerarquía
+- [x] Exploration graph: tasks, nodos, aristas, anchors, activity, coverage
+- [x] CLI standalone `python -m scripts.graph.cli`
+- [x] Tests de las tres capas (db, assets, exploration)
+
+## Fase 2 — Motor multi-agente (planner / worker / retester)
+
+**Estado**: pendiente. Depende de la Fase 1.
+
+**Objetivo**: bucle autónomo cerrado y event-driven que persista en los grafos.
+
+- **LLM client agnóstico**: claves en storage local cifrado, soporte Ollama
+  local y endpoints OpenAI-compatible; sin llaves hardcodeadas.
+- **Planner**: lee el exploration graph, juzga goals y despacha intents solo
+  cuando hay dirección sin cubrir; mantiene una todolist por tarea.
+- **Worker**: clama un intent, ejecuta tools reales (analizadores estáticos,
+  scanner activo detrás de `ScopeManager`, fuzzer) y hace write-back de facts,
+  assets y findings a ambos grafos.
+- **Retester**: re-ejecuta findings y los marca `Fixed / Still reproducible /
+  Cannot confirm`.
+- **Controles de budget**: tokens, turns y tiempo por tarea; pause/cancel por
+  intent con causa registrada en activity.
+
+**Definition of Done**:
+- [ ] Loop planner→worker→write-back demo en app vulnerable local
+- [ ] Tools existentes integrados como herramientas del worker
+- [ ] Budgets y cancelación por intent verificados con tests
+- [ ] Rastreo de actividad auditable de cada decisión
+
+## Fase 3 — Captura de tráfico y evidencia
+
+**Estado**: pendiente. Depende de la Fase 2.
+
+**Objetivo**: findings con "recibos": request/response reales vinculables.
+
+- Proxy de grabación HTTP(S) (MITM con CA propia) para las llamadas de las tools.
+- Evidencia request/response vinculada a findings con citas textuales verificables.
+- Replay de exchanges capturados desde el store de tráfico.
+- Extensión de navegador (opcional) para capturar sesiones autenticadas.
+
+**Definition of Done**:
+- [ ] Proxy de grabación funcionando en loopback con CA local
+- [ ] Finding con evidencia de tráfico y citas textuales
+- [ ] Replay de una exchange capturada
+
+## Fase 4 — Approval gates (human-in-the-loop)
+
+**Estado**: pendiente. Depende de la Fase 2.
+
+- Reglas de interceptación por `string`, `regex` o prefijo de argv (solo Bash).
+- Target gate: rechaza targets no aprobados dentro del alcance declarado.
+- Toda decisión de aprobación registra actor, fuente y motivo; historial consultable.
+- Modo turbo opcional y auditado (decisiones automáticas marcadas `turbo`).
+
+**Definition of Done**:
+- [ ] Reglas de aprobación por prefijo de comando verificadas con tests
+- [ ] Target gate integrado con ScopeManager
+- [ ] Historial de aprobaciones consultable por CLI/API
+
+## Fase 5 — Web UI y API REST
+
+**Estado**: pendiente. Depende de las Fases 1-4.
+
+**Objetivo**: dashboard local para operar tareas sin CLI.
+
+- Dashboard local: tasks, findings, grafos de exploración y assets, tráfico.
+- Trabajos en segundo plano con progreso y cancelación.
+- Autenticación local; la exposición remota requiere diseño de seguridad propio
+  (no se expone públicamente por defecto).
+
+**Definition of Done**:
+- [ ] Ejecutar una tarea desde la UI con progreso en vivo
+- [ ] Visualizar grafos y findings desde la UI
+- [ ] API REST con auth para las operaciones de tareas
+
+## Fase 6 — Avanzado: sandbox, multi-LLM, retest autónomo, MCP
+
+**Estado**: pendiente.
+
+- **Sandbox por tarea**: contenedores worker/egress por intent (requiere Docker);
+  degrada a ejecución local aislada si no hay Docker.
+- **Multi-proveedor LLM**: pool con rotación, health checks y failover.
+- **Retest loop autónomo**: el retester de la Fase 2 opera de forma continua.
+- **MCP**: servidor MCP para exposición de tools y cliente MCP para herramientas
+  externas.
+- **Notificaciones**: webhooks (Slack/Teams/Discord/email) para findings críticos
+  (extiende A19).
+
+**Definition of Done**: cada módulo se evalúa por separado con límites medibles
+y tests propios antes de declararse completo.
+
+---
+
+## Dependencias y orden
+
+```
+Fase 1 (grafos) → Fase 2 (agentes) → Fase 3 (tráfico) ┐
+                              Fase 4 (gates) ─────────┴→ Fase 5 (UI) → Fase 6
+```
+
+La Fase 4 puede adelantarse en paralelo a la Fase 3 si el orden de prioridad
+cambia. Ninguna fase empieza sin la anterior como base de persistencia.
