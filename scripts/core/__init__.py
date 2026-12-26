@@ -14,25 +14,43 @@ This module contains:
 from .scope_manager import ScopeManager, ScopeValidationError, ScopeConfig
 from .engagement_manager import EngagementManager, Engagement, AuthorizationError
 from .evidence_engine import (
-    EvidenceEngine, Evidence, EvidenceType, 
-    ConfidenceLevel, VerificationStatus, Finding
+    EvidenceEngine,
+    Evidence,
+    EvidenceType,
+    ConfidenceLevel,
+    VerificationStatus,
+    Finding,
 )
 from .verification_engine import (
-    VerificationEngine, VerificationMethod, VerificationRule
+    VerificationEngine,
+    VerificationMethod,
+    VerificationRule,
 )
 from .ai_engine import AIEngine, PriorityAssessment, PriorityLevel
 
 __all__ = [
     # Scope Manager
-    'ScopeManager', 'ScopeValidationError', 'ScopeConfig',
+    "ScopeManager",
+    "ScopeValidationError",
+    "ScopeConfig",
     # Engagement Manager
-    'EngagementManager', 'Engagement', 'AuthorizationError',
+    "EngagementManager",
+    "Engagement",
+    "AuthorizationError",
     # Evidence Engine
-    'EvidenceEngine', 'Evidence', 'EvidenceType',
-    'ConfidenceLevel', 'VerificationStatus', 'Finding',
+    "EvidenceEngine",
+    "Evidence",
+    "EvidenceType",
+    "ConfidenceLevel",
+    "VerificationStatus",
+    "Finding",
     # Verification Engine
-    'VerificationEngine', 'VerificationMethod', 'VerificationRule',
+    "VerificationEngine",
+    "VerificationMethod",
+    "VerificationRule",
     # AI Engine (FASE 5)
-    'AIEngine', 'PriorityAssessment', 'PriorityLevel'
+    "AIEngine",
+    "PriorityAssessment",
+    "PriorityLevel",
 ]
 __version__ = "2.2.0"

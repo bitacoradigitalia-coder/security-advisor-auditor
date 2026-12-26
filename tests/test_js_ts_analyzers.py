@@ -1,12 +1,13 @@
 """
 Unit tests for the native JavaScript and TypeScript analyzers (FASE 4, issue #2)
 """
+
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 from static_analysis import JavaScriptAnalyzer, TypeScriptAnalyzer, get_analyzer
 from static_analysis.js_analyzer import JS_RULES
@@ -83,9 +84,9 @@ class TestJavaScriptAnalyzer(unittest.TestCase):
         result = self.analyzer.analyze_code(VULNERABLE_JS)
         self.assertTrue(result.success)
         categories = [f.category for f in result.findings]
-        self.assertIn("rce", categories)          # eval
-        self.assertIn("xss", categories)          # innerHTML / document.write
-        self.assertIn("sqli", categories)         # concatenacion SQL
+        self.assertIn("rce", categories)  # eval
+        self.assertIn("xss", categories)  # innerHTML / document.write
+        self.assertIn("sqli", categories)  # concatenacion SQL
         self.assertIn("hardcoded_secret", categories)
         self.assertIn("command_injection", categories)
 
@@ -147,12 +148,13 @@ class TestTypeScriptAnalyzer(unittest.TestCase):
 
     def test_inherits_js_rules(self):
         from static_analysis.js_analyzer import JavaScriptAnalyzer
+
         self.assertGreater(len(self.analyzer.engine.rules), len(JavaScriptAnalyzer().engine.rules))
 
     def test_detects_ts_specific(self):
         result = self.analyzer.analyze_code(VULNERABLE_TS)
         categories = [f.category for f in result.findings]
-        self.assertIn("unsafe_cast", categories)      # as any / as unknown as
+        self.assertIn("unsafe_cast", categories)  # as any / as unknown as
         self.assertIn("suppressed_error", categories)  # @ts-ignore
 
     def test_detects_js_rules_in_ts(self):

@@ -10,6 +10,8 @@ Metrica: FP / (FP + TP) donde:
 
 El corpus vive en tests/fixtures/benchmark/{clean,vulnerable}/.
 """
+
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -57,6 +59,52 @@ class TestBenchmarkFalsosPositivos(unittest.TestCase):
         fp, tp, rate = benchmark_rate()
         self.assertTrue(fp + tp > 0)
         self.assertGreaterEqual(fp, 0)
+
+
+EXPECTED_PATH = BENCHMARK_ROOT / "expected.json"
+VERSION_PATH = BENCHMARK_ROOT / "VERSION"
+
+
+def expected_cases():
+    data = json.loads(EXPECTED_PATH.read_text(encoding="utf-8"))
+    return data["vulnerable"]
+
+
+def recall_metrics():
+    expected = expected_cases()
+    detected = 0
+    false_negatives = []
+    for relative, spec in expected.items():
+        path = BENCHMARK_ROOT / "vulnerable" / relative
+        analyzer = TypeScriptAnalyzer() if path.suffix == ".ts" else JavaScriptAnalyzer()
+        result = analyzer.analyze_file(path)
+        count = len(result.findings) if result.success else 0
+        if count >= spec.get("min_findings", 1):
+            detected += 1
+        else:
+            false_negatives.append(relative)
+    total = len(expected)
+    recall = detected / total if total else 1.0
+    return recall, false_negatives
+
+
+class TestBenchmarkRecall(unittest.TestCase):
+    """A15: corpus versionado con expectativas y metrica de recall/FN."""
+
+    def test_corpus_versioned(self):
+        self.assertTrue(VERSION_PATH.exists(), "falta VERSION del corpus")
+        expected = expected_cases()
+        on_disk = {
+            str(path.relative_to(BENCHMARK_ROOT / "vulnerable"))
+            for path in (BENCHMARK_ROOT / "vulnerable").rglob("*")
+            if path.is_file()
+        }
+        self.assertEqual(set(expected.keys()), on_disk, "expected.json no cubre el corpus")
+
+    def test_recall_minima_and_fn(self):
+        recall, false_negatives = recall_metrics()
+        self.assertGreaterEqual(recall, 0.9, f"recall bajo, FN: {false_negatives}")
+        self.assertEqual(false_negatives, [])
 
 
 if __name__ == "__main__":

@@ -39,6 +39,7 @@ SENSITIVE_ENDPOINT_MARKERS: Tuple[str, ...] = (
 
 class PriorityLevel(Enum):
     """Niveles de prioridad de remediacion."""
+
     P0 = "P0"  # Critico: explotar/remediar inmediatamente
     P1 = "P1"  # Alto: remediar esta iteracion
     P2 = "P2"  # Medio: planificar
@@ -49,8 +50,9 @@ class PriorityLevel(Enum):
 @dataclass
 class PriorityAssessment:
     """Evaluacion de prioridad de un hallazgo."""
+
     finding_id: str
-    risk_score: float = 0.0          # 0-100
+    risk_score: float = 0.0  # 0-100
     priority: PriorityLevel = PriorityLevel.P4
     rationale: List[str] = field(default_factory=list)
     context_signals: Dict[str, Any] = field(default_factory=dict)
@@ -86,7 +88,13 @@ class AIEngine:
 
     TOOL_NAME = "ai_engine"
 
-    SEVERITY_WEIGHT = {"critical": 45.0, "high": 35.0, "medium": 20.0, "low": 10.0, "info": 5.0}
+    SEVERITY_WEIGHT = {
+        "critical": 45.0,
+        "high": 35.0,
+        "medium": 20.0,
+        "low": 10.0,
+        "info": 5.0,
+    }
     CONFIDENCE_MULT = {
         ConfidenceLevel.CONFIRMED: 1.3,
         ConfidenceLevel.HIGH: 1.2,
@@ -101,7 +109,12 @@ class AIEngine:
         VerificationStatus.NOT_VERIFIED: 0.90,
         VerificationStatus.FALSE_POSITIVE: 0.0,
     }
-    PRIORITY_BANDS = [(75.0, PriorityLevel.P0), (55.0, PriorityLevel.P1), (35.0, PriorityLevel.P2), (20.0, PriorityLevel.P3)]
+    PRIORITY_BANDS = [
+        (75.0, PriorityLevel.P0),
+        (55.0, PriorityLevel.P1),
+        (35.0, PriorityLevel.P2),
+        (20.0, PriorityLevel.P3),
+    ]
     SENSITIVE_ENDPOINT_BONUS = 10.0
 
     def __init__(self, evidence_engine: Optional[Any] = None) -> None:
@@ -176,7 +189,11 @@ class AIEngine:
             for other in all_findings:
                 if other is finding or other.finding_id == finding.finding_id:
                     continue
-                if other.vulnerability_type and other.vulnerability_type == finding.vulnerability_type and other.target == finding.target:
+                if (
+                    other.vulnerability_type
+                    and other.vulnerability_type == finding.vulnerability_type
+                    and other.target == finding.target
+                ):
                     correlated.append(other.finding_id)
         signals["correlated_count"] = len(correlated)
         return signals
@@ -190,7 +207,10 @@ class AIEngine:
         signals = self.interpret_context(finding, all_findings)
         rationale: List[str] = []
 
-        if finding.verification_status == VerificationStatus.FALSE_POSITIVE or finding.confidence == ConfidenceLevel.FALSE:
+        if (
+            finding.verification_status == VerificationStatus.FALSE_POSITIVE
+            or finding.confidence == ConfidenceLevel.FALSE
+        ):
             return PriorityAssessment(
                 finding_id=finding.finding_id,
                 risk_score=0.0,
@@ -226,19 +246,33 @@ class AIEngine:
         # Bono por contexto del endpoint (mejora 6)
         if signals.get("sensitive_endpoint"):
             score += self.SENSITIVE_ENDPOINT_BONUS
-            rationale.append("Endpoint sensible '" + str(signals["sensitive_endpoint"]) + "' -> +" + str(self.SENSITIVE_ENDPOINT_BONUS))
+            rationale.append(
+                "Endpoint sensible '"
+                + str(signals["sensitive_endpoint"])
+                + "' -> +"
+                + str(self.SENSITIVE_ENDPOINT_BONUS)
+            )
 
         correlated_ids: List[str] = []
         if all_findings:
             for other in all_findings:
                 if other is finding or other.finding_id == finding.finding_id:
                     continue
-                if other.vulnerability_type and other.vulnerability_type == finding.vulnerability_type and other.target == finding.target:
+                if (
+                    other.vulnerability_type
+                    and other.vulnerability_type == finding.vulnerability_type
+                    and other.target == finding.target
+                ):
                     correlated_ids.append(other.finding_id)
         if correlated_ids:
             corr_bonus = min(len(correlated_ids) * 2.0, 6.0)
             score += corr_bonus
-            rationale.append("Correlacionado con " + str(len(correlated_ids)) + " hallazgo(s) del mismo tipo/objetivo -> +" + str(corr_bonus))
+            rationale.append(
+                "Correlacionado con "
+                + str(len(correlated_ids))
+                + " hallazgo(s) del mismo tipo/objetivo -> +"
+                + str(corr_bonus)
+            )
 
         score = max(0.0, min(score, 100.0))
 

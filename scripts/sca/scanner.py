@@ -6,13 +6,26 @@ advisories del OSVClient. Cada dependencia vulnerable genera un Finding
 del EvidenceEngine con evidencia del advisory (severidad, CWE, fix
 disponible). Offline por defecto.
 """
+
 from typing import Any, Dict, List, Optional
 
 # Import dual (preferir core.*; ver PLAN-v2.3 "Tecnicas validadas")
 try:
-    from core.evidence_engine import ConfidenceLevel, EvidenceEngine, EvidenceType, Finding, VerificationStatus
+    from core.evidence_engine import (
+        ConfidenceLevel,
+        EvidenceEngine,
+        EvidenceType,
+        Finding,
+        VerificationStatus,
+    )
 except ImportError:
-    from scripts.core.evidence_engine import ConfidenceLevel, EvidenceEngine, EvidenceType, Finding, VerificationStatus  # type: ignore[no-redef]
+    from scripts.core.evidence_engine import (
+        ConfidenceLevel,
+        EvidenceEngine,
+        EvidenceType,
+        Finding,
+        VerificationStatus,
+    )  # type: ignore[no-redef]
 
 try:
     from sca.osv_client import Advisory, OSVClient, lower_bound_version_of
@@ -67,9 +80,16 @@ class SCAScanner:
         finding = self.evidence_engine.create_finding(
             name="Dependencia vulnerable: " + sca.package + " " + sca.version,
             description=(
-                advisory.summary + " Actualiza " + sca.package + " a " +
-                advisory.fixed + " o superior. Advisory: " + advisory.advisory_id +
-                " (" + advisory.url + ")."
+                advisory.summary
+                + " Actualiza "
+                + sca.package
+                + " a "
+                + advisory.fixed
+                + " o superior. Advisory: "
+                + advisory.advisory_id
+                + " ("
+                + advisory.url
+                + ")."
             ),
             severity=advisory.severity,
             vulnerability_type="vulnerable_dependency",
@@ -92,8 +112,14 @@ class SCAScanner:
             status=VerificationStatus.CONFIRMED,
             confidence=ConfidenceLevel.CONFIRMED,
             verified_by="sca_scanner",
-            notes="Version instalada " + sca.version + " en rango vulnerable [" +
-                  advisory.introduced + ", " + advisory.fixed + ") del advisory " + advisory.advisory_id,
+            notes="Version instalada "
+            + sca.version
+            + " en rango vulnerable ["
+            + advisory.introduced
+            + ", "
+            + advisory.fixed
+            + ") del advisory "
+            + advisory.advisory_id,
         )
         self._findings.append(finding)
 

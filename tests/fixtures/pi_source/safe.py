@@ -3,5 +3,6 @@
 def hello():
     return "world"
 
+
 # Another safe comment
 VALUE = 42

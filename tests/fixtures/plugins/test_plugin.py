@@ -1,4 +1,5 @@
 """Plugin de ejemplo para tests del PluginManager."""
+
 from static_analysis.regex_rules import Rule
 
 

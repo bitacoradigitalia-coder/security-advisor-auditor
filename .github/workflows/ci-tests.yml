@@ -19,7 +19,7 @@ jobs:
       - name: Tests con coverage
         run: python -m pytest tests/ -q --cov=scripts --cov-report=term-missing --cov-report=xml
       - name: Lint (ruff)
-        run: ruff check scripts/ tests/ --select E,F,W
+        run: ruff check scripts/ tests/
       - name: Mypy
         run: mypy --config-file .mypy.ini
       - name: Subir coverage a Codecov

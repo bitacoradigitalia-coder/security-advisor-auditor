@@ -1,4 +1,5 @@
 """Conftest de tests: hace importables los modulos auxiliares de tests/."""
+
 import sys
 from pathlib import Path
 

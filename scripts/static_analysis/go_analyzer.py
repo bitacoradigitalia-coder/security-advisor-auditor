@@ -45,7 +45,7 @@ GO_RULES: List[Rule] = [
         confidence="high",
         pattern=r"(SELECT|INSERT|UPDATE|DELETE|DROP)\s+[^\"']*[\"']\s*\+\s*\w+",
         message="Query SQL con concatenacion de strings: posible SQL injection",
-        remediation="Usar placeholders (?) con parameters: db.Query(\"SELECT * FROM users WHERE id = ?\", userId)",
+        remediation='Usar placeholders (?) con parameters: db.Query("SELECT * FROM users WHERE id = ?", userId)',
         tags=["owasp:a03", "cwe:89"],
     ),
     Rule(
@@ -146,16 +146,33 @@ class GoAnalyzer(JavaScriptAnalyzer):
     def analyze_file(self, file_path: Union[str, Path], language: str = "") -> ScanResult:
         path = Path(file_path)
         if not path.exists():
-            return ScanResult(target=str(path), tool=self.TOOL_NAME, language=self.LANGUAGE, findings=[], errors=["Archivo no encontrado: " + str(path)], success=False)
+            return ScanResult(
+                target=str(path),
+                tool=self.TOOL_NAME,
+                language=self.LANGUAGE,
+                findings=[],
+                errors=["Archivo no encontrado: " + str(path)],
+                success=False,
+            )
         if path.suffix != ".go":
-            return ScanResult(target=str(path), tool=self.TOOL_NAME, language=self.LANGUAGE, findings=[], errors=[], success=True)
+            return ScanResult(
+                target=str(path),
+                tool=self.TOOL_NAME,
+                language=self.LANGUAGE,
+                findings=[],
+                errors=[],
+                success=True,
+            )
         findings = self.engine.scan_file(str(path))
         return ScanResult(
             target=str(path),
             tool=self.TOOL_NAME,
             language=self.LANGUAGE,
             findings=findings,
-            statistics={"by_severity": self._count_by_severity(findings), "by_category": self._count_by_category(findings)},
+            statistics={
+                "by_severity": self._count_by_severity(findings),
+                "by_category": self._count_by_category(findings),
+            },
             errors=[],
             success=True,
         )
@@ -163,7 +180,14 @@ class GoAnalyzer(JavaScriptAnalyzer):
     def analyze_directory(self, dir_path: Union[str, Path], languages: Optional[List[str]] = None) -> ScanResult:
         root = Path(dir_path)
         if not root.exists():
-            return ScanResult(target=str(root), tool=self.TOOL_NAME, language=self.LANGUAGE, findings=[], errors=["Directorio no encontrado: " + str(root)], success=False)
+            return ScanResult(
+                target=str(root),
+                tool=self.TOOL_NAME,
+                language=self.LANGUAGE,
+                findings=[],
+                errors=["Directorio no encontrado: " + str(root)],
+                success=False,
+            )
         all_findings: List[Finding] = []
         errors: List[str] = []
         scanned = 0
@@ -178,7 +202,10 @@ class GoAnalyzer(JavaScriptAnalyzer):
             tool=self.TOOL_NAME,
             language=self.LANGUAGE,
             findings=all_findings,
-            statistics={"files_scanned": scanned, "by_severity": self._count_by_severity(all_findings)},
+            statistics={
+                "files_scanned": scanned,
+                "by_severity": self._count_by_severity(all_findings),
+            },
             errors=errors,
             success=True,
         )

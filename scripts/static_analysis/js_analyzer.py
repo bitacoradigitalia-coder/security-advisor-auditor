@@ -6,7 +6,7 @@ compartido (regex_rules.RuleEngine).
 """
 
 from pathlib import Path
-from typing import Dict, List, Optional, Union
+from typing import List, Optional, Union
 
 from .base_analyzer import BaseAnalyzer, Finding, ScanResult
 from .regex_rules import Rule, RuleEngine
@@ -222,7 +222,11 @@ class JavaScriptAnalyzer(BaseAnalyzer):
 
     def __init__(self, rules: Optional[List[Rule]] = None) -> None:
         super().__init__()
-        self.engine = RuleEngine(self.TOOL_NAME, self.LANGUAGE, rules if rules is not None else self.default_rules())
+        self.engine = RuleEngine(
+            self.TOOL_NAME,
+            self.LANGUAGE,
+            rules if rules is not None else self.default_rules(),
+        )
 
     @classmethod
     def default_rules(cls) -> List[Rule]:
@@ -255,14 +259,24 @@ class JavaScriptAnalyzer(BaseAnalyzer):
     def analyze_file(self, file_path: Union[str, Path], language: str = "") -> ScanResult:
         path = Path(file_path)
         if not path.exists():
-            return ScanResult(target=str(path), tool=self.TOOL_NAME, language=self.LANGUAGE, findings=[], errors=["Archivo no encontrado: " + str(path)], success=False)
+            return ScanResult(
+                target=str(path),
+                tool=self.TOOL_NAME,
+                language=self.LANGUAGE,
+                findings=[],
+                errors=["Archivo no encontrado: " + str(path)],
+                success=False,
+            )
         findings = self.engine.scan_file(str(path))
         return ScanResult(
             target=str(path),
             tool=self.TOOL_NAME,
             language=self.LANGUAGE,
             findings=findings,
-            statistics={"by_severity": self._count_by_severity(findings), "by_category": self._count_by_category(findings)},
+            statistics={
+                "by_severity": self._count_by_severity(findings),
+                "by_category": self._count_by_category(findings),
+            },
             errors=[],
             success=True,
         )
@@ -270,7 +284,14 @@ class JavaScriptAnalyzer(BaseAnalyzer):
     def analyze_directory(self, dir_path: Union[str, Path], languages: Optional[List[str]] = None) -> ScanResult:
         root = Path(dir_path)
         if not root.exists():
-            return ScanResult(target=str(root), tool=self.TOOL_NAME, language=self.LANGUAGE, findings=[], errors=["Directorio no encontrado: " + str(root)], success=False)
+            return ScanResult(
+                target=str(root),
+                tool=self.TOOL_NAME,
+                language=self.LANGUAGE,
+                findings=[],
+                errors=["Directorio no encontrado: " + str(root)],
+                success=False,
+            )
         all_findings: List[Finding] = []
         errors: List[str] = []
         for path in sorted(root.rglob("*")):
@@ -284,7 +305,10 @@ class JavaScriptAnalyzer(BaseAnalyzer):
             tool=self.TOOL_NAME,
             language=self.LANGUAGE,
             findings=all_findings,
-            statistics={"files_scanned": len(all_findings), "by_severity": self._count_by_severity(all_findings)},
+            statistics={
+                "files_scanned": len(all_findings),
+                "by_severity": self._count_by_severity(all_findings),
+            },
             errors=errors,
             success=True,
         )

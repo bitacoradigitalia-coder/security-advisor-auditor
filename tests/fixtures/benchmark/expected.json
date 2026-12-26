@@ -1,0 +1,13 @@
+{
+  "version": "1.0",
+  "vulnerable": {
+    "js/hardcoded_secrets.js": {"min_findings": 1},
+    "js/rce_eval.js": {"min_findings": 1},
+    "js/sqli.js": {"min_findings": 1},
+    "js/unsafe_redirect.js": {"min_findings": 1},
+    "js/weak_random.js": {"min_findings": 1},
+    "js/xss_dom.js": {"min_findings": 1},
+    "ts/ts_ignore.ts": {"min_findings": 1},
+    "ts/unsafe_casts.ts": {"min_findings": 1}
+  }
+}
