@@ -55,14 +55,21 @@ ligados a la tarea; CLI `python -m scripts.traffic.mitm.cli`).
 
 ### Fase 8 — Cycle real de contenedores Docker
 
+**Estado**: implementada (`scripts/static_analysis/container_runtime.py`:
+driver sobre el CLI `docker`, build/run con labels `saa.task`/`saa.managed`,
+red `none` por defecto, publish de puertos solo loopback, scan de imagen
+inspect y cleanup con `managed_container`).
+
 - **Objetivo**: pasar del análisis estático (A16) a levantar contenedores de
   prueba, escanear imágenes y destruir recursos.
 - **Componentes** (nuevo `scripts/static_analysis/container_runtime.py`):
   - Driver sobre el CLI `docker` (subprocess, sin SDK nuevo).
   - Build/run con redes aisadas loopback, nombres y labels por tarea.
   - Escaneo de imágenes generadas y cleanup garantizado (try/finally).
-- **DoD**: tests con runner mockado; integración opcional marcada con skip si
-  no hay daemon Docker; ninguna exposición pública de puertos.
+- **DoD**:
+  - [x] Tests con runner mockado (build, run, scan, cleanup)
+  - [x] Integración opcional con skip si no hay daemon Docker
+  - [x] Ninguna exposición pública de puertos (validación loopback + red none)
 
 ### Fase 9 — Tooling avanzado
 
