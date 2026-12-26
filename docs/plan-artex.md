@@ -73,12 +73,18 @@ inspect y cleanup con `managed_container`).
 
 ### Fase 9 — Tooling avanzado
 
+**Estado**: implementada (`scripts/pentesting/advanced/`: adaptadores
+GhIDRA, OAST, Repeater, Android y IoT con `run(target, scope) ->
+ToolResult`, validación de ScopeManager y errores controlados; las
+herramientas reales son opcionales).
+
 - **Objetivo**: adaptadores para GhIDRA (análisis binario), OAST
   (out-of-band), Repeater (repetición/manual de requests), Android e IoT.
 - **Componentes** (nuevo `scripts/pentesting/advanced/`): cada adaptador
   expone `run(target, scope) -> ToolResult` y respeta `ScopeManager`.
-- **DoD**: cada adaptador con tests mockando la herramienta externa; la
-  herramienta real es opcional y documentada.
+- **DoD**:
+  - [x] Cada adaptador con tests mockando la herramienta externa
+  - [x] Herramientas reales opcionales y documentadas en el módulo
 
 ### Fase 10 — PostgreSQL y madurez de producción
 
