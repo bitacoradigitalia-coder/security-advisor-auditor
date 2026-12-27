@@ -1,0 +1,7 @@
+{
+  "model": "hermes-3",
+  "messages": [
+    {"role": "system", "content": "Eres un auditor de seguridad"},
+    {"role": "user", "content": "Lista los intents pendientes"}
+  ]
+}

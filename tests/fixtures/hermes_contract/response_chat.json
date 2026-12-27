@@ -1,0 +1,11 @@
+{
+  "id": "chatcmpl-1",
+  "choices": [
+    {
+      "index": 0,
+      "message": {"role": "assistant", "content": "[{\"intent\": \"recon\"}]"},
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {"prompt_tokens": 10, "completion_tokens": 5}
+}

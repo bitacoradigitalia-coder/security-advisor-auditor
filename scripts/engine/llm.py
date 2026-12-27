@@ -14,7 +14,7 @@ from typing import Any, Optional
 
 import requests
 
-PROVIDERS = ("none", "ollama", "openai")
+PROVIDERS = ("none", "ollama", "openai", "hermes")
 
 
 class LLMError(RuntimeError):
@@ -102,6 +102,30 @@ class OpenAICompatibleClient(LLMClient):
         return str(data["choices"][0]["message"]["content"])
 
 
+class HermesLLMClient(LLMClient):
+    """Proveedor Hermes validado contra el contrato versionado (Fase 11)."""
+
+    def __init__(self, config: LLMConfig, opener: Any = None) -> None:
+        from .hermes import HermesClient
+
+        if not config.base_url or not config.model:
+            raise LLMError("ARTEX_LLM_BASE_URL y ARTEX_LLM_MODEL son requeridos para Hermes")
+        self.config = config
+        self._client = HermesClient(
+            config.base_url,
+            config.model,
+            api_key=config.api_key,
+            timeout=config.timeout,
+            opener=opener,
+        )
+
+    def generate(self, prompt: str) -> str:
+        try:
+            return self._client.chat([{"role": "user", "content": prompt}])
+        except Exception as exc:
+            raise LLMError(f"Hermes no disponible: {type(exc).__name__}") from exc
+
+
 def create_client(config: LLMConfig) -> Optional[LLMClient]:
     """Crea el cliente segun el proveedor; None significa modo heuristico."""
     if config.provider == "none":
@@ -110,6 +134,8 @@ def create_client(config: LLMConfig) -> Optional[LLMClient]:
         return OllamaClient(config)
     if config.provider == "openai":
         return OpenAICompatibleClient(config)
+    if config.provider == "hermes":
+        return HermesLLMClient(config)
     raise LLMError(f"Proveedor LLM invalido: {config.provider}")
 
 

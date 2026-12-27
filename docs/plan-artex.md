@@ -106,12 +106,20 @@ opcion TLS loopback-only).
 
 ### Fase 11 — Contrato real de Hermes + MCP
 
+**Estado**: implementada (`scripts/engine/hermes.py`: contrato
+versionado 1.0 con golden payloads en `tests/fixtures/hermes_contract/`,
+cliente con reintentos; proveedor LLM `hermes` en `llm.py`;
+`scripts/mcp/client.py` endurecido con timeouts, reconexion y registro
+de tools en `scripts/mcp/registry.py`).
+
 - **Objetivo**: verificar el planner/worker contra el contrato real de la API
   de Hermes y endurecer el servidor MCP stdio ya implementado.
 - **Componentes**: suite de contratos (golden payloads), reconexión y
   timeouts del cliente MCP, registro de herramientas.
-- **DoD**: tests de contrato versionados; fallos de red controlled, nunca
-  propagan al engine.
+- **DoD**:
+  - [x] Tests de contrato versionados (golden payloads request/response/error)
+  - [x] Fallos de red controlled: reintentos Hermes y reconexion/timeout MCP,
+    nunca propagan al engine
 
 ### Fase 12 — Calidad global
 
