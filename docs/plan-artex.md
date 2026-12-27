@@ -88,12 +88,21 @@ herramientas reales son opcionales).
 
 ### Fase 10 — PostgreSQL y madurez de producción
 
+**Estado**: implementada (`scripts/graph/postgres.py`: facade DB-API sobre
+`psql` con el mismo schema logico `001_init`; `scripts/graph/backend.py`:
+factory `connect_database`, SQLite sigue siendo el default; panel web con
+opcion TLS loopback-only).
+
 - **Objetivo**: opcionalidad de backend PostgreSQL con las mismas migraciones
   lógicas que SQLite, pool de conexiones y hardening del panel.
 - **Componentes**: capa de base de datos con dos backend; migraciones
   versionadas; web UI con opciones de TLS/autenticación robusta si se exponen.
-- **DoD**: suite de tests contra SQLite y (si hay servidor) PostgreSQL; el
-  default sigue siendo SQLite local.
+- **DoD**:
+  - [x] Suite de tests contra SQLite (sin regresiones) y facade PostgreSQL
+    con runner mockado
+  - [x] Integracion real contra PostgreSQL con skip si no hay `psql` ni
+    `SAA_TEST_POSTGRES_DSN`
+  - [x] Default sigue siendo SQLite local; panel con opcion TLS loopback
 
 ### Fase 11 — Contrato real de Hermes + MCP
 

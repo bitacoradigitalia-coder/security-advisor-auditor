@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Any, Optional
 from urllib.parse import urlsplit
 
-from scripts.graph.db import GraphDB
+from scripts.graph.backend import connect_database
 from scripts.traffic.store import TrafficStore
 
 from .ca import MitmCA
@@ -69,7 +69,7 @@ class MitmProxy:
         response_headers: dict[str, str],
         response_body: Any,
     ) -> None:
-        with GraphDB(self.db_path) as db:
+        with connect_database(self.db_path) as db:
             TrafficStore(db).record(
                 self.task_id,
                 method,

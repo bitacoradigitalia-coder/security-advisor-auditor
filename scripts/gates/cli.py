@@ -16,7 +16,7 @@ import json
 import sys
 from typing import Optional
 
-from scripts.graph.db import GraphDB
+from scripts.graph.backend import connect_database
 from scripts.graph.exploration import ExplorationGraph
 
 from .gate import ApprovalGate
@@ -59,7 +59,7 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: Optional[list[str]] = None) -> int:
     args = build_parser().parse_args(argv)
     try:
-        with GraphDB(args.db) as db:
+        with connect_database(args.db) as db:
             store = ApprovalStore(db)
             if args.gates_command == "rule":
                 if args.rule_command == "add":

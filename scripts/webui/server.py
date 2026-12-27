@@ -14,6 +14,7 @@ import logging
 
 import json
 import secrets
+import ssl
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -22,7 +23,7 @@ from urllib.parse import parse_qs, urlsplit
 
 from scripts.engine.engine import Engine
 from scripts.gates.store import ApprovalStore
-from scripts.graph.db import GraphDB
+from scripts.graph.backend import connect_database
 from scripts.graph.exploration import ExplorationGraph
 from scripts.traffic.evidence import verify_finding_evidence
 from scripts.traffic.store import TrafficStore
@@ -51,19 +52,25 @@ class WebUIServer:
         tool_runner=None,
         host: str = "127.0.0.1",
         port: int = 8787,
+        tls_cert: Optional[str] = None,
+        tls_key: Optional[str] = None,
     ) -> None:
         if host not in LOOPBACK_HOSTS:
             raise ValueError("El servidor web solo se expone en loopback por defecto")
+        if bool(tls_cert) != bool(tls_key):
+            raise ValueError("tls_cert y tls_key deben proporcionarse juntos")
         self.db_path = db_path
         self.token = token or load_or_create_token(db_path)
         self.tool_runner = tool_runner
         self.host = host
         self.port = port
+        self.tls_cert = tls_cert
+        self.tls_key = tls_key
         self.httpd: Optional[ThreadingHTTPServer] = None
 
     def _run_task(self, task_id: str) -> None:
         try:
-            with GraphDB(self.db_path) as db:
+            with connect_database(self.db_path) as db:
                 engine = Engine(db, tool_runner=self.tool_runner)
                 engine.run(task_id)
         except Exception as exc:
@@ -120,7 +127,7 @@ class WebUIServer:
                     self._send(500, {"error": type(exc).__name__})
 
             def _route_get(self, path: str, query: dict[str, list[str]]) -> None:
-                with GraphDB(server.db_path) as db:
+                with connect_database(server.db_path) as db:
                     graph = ExplorationGraph(db)
                     parts = path.strip("/").split("/")
                     if path == "/api/tasks":
@@ -192,7 +199,7 @@ class WebUIServer:
                             server.start_background(task_id)
                             self._send(202, {"accepted": True, "task_id": task_id})
                             return
-                        with GraphDB(server.db_path) as db:
+                        with connect_database(server.db_path) as db:
                             engine = Engine(db, tool_runner=server.tool_runner)
                             if action == "pause":
                                 engine.pause(task_id, "pause_api")
@@ -220,12 +227,20 @@ class WebUIServer:
 
         return Handler
 
+    def _build_httpd(self) -> ThreadingHTTPServer:
+        httpd = ThreadingHTTPServer((self.host, self.port), self.make_handler())
+        if self.tls_cert and self.tls_key:
+            context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+            context.load_cert_chain(self.tls_cert, self.tls_key)
+            httpd.socket = context.wrap_socket(httpd.socket, server_side=True)
+        return httpd
+
     def serve_forever(self) -> None:
-        self.httpd = ThreadingHTTPServer((self.host, self.port), self.make_handler())
+        self.httpd = self._build_httpd()
         self.httpd.serve_forever()
 
     def start(self) -> None:
-        self.httpd = ThreadingHTTPServer((self.host, self.port), self.make_handler())
+        self.httpd = self._build_httpd()
         thread = threading.Thread(target=self.httpd.serve_forever, daemon=True)
         thread.start()
 

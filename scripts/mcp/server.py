@@ -14,7 +14,7 @@ import json
 from typing import Any, Optional, TextIO
 
 from scripts.engine.engine import Budgets, Engine
-from scripts.graph.db import GraphDB
+from scripts.graph.backend import connect_database
 from scripts.graph.exploration import ExplorationGraph
 
 TOOL_DEFINITIONS = [
@@ -115,7 +115,7 @@ class MCPServer:
 
     def _call_tool(self, name: str, arguments: dict[str, Any]) -> Any:
         if name == "run_task":
-            with GraphDB(self.db_path) as db:
+            with connect_database(self.db_path) as db:
                 engine = Engine(db, tool_runner=self.tool_runner)
                 budgets = Budgets(
                     max_intents=int(arguments.get("max_intents", 50)),
@@ -123,7 +123,7 @@ class MCPServer:
                 )
                 return engine.run(arguments["task_id"], budgets)
         if name == "approve_intent":
-            with GraphDB(self.db_path) as db:
+            with connect_database(self.db_path) as db:
                 engine = Engine(db, tool_runner=self.tool_runner)
                 if engine.gate is None:
                     raise ValueError("gate deshabilitado")
@@ -134,7 +134,7 @@ class MCPServer:
                     arguments["decision"],
                 )
                 return {"decision_id": decision_id}
-        with GraphDB(self.db_path) as db:
+        with connect_database(self.db_path) as db:
             graph = ExplorationGraph(db)
             if name == "list_tasks":
                 return [task.to_dict() for task in graph.list_tasks()]

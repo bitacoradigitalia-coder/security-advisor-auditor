@@ -19,7 +19,7 @@ import json
 import sys
 from typing import Optional
 
-from scripts.graph.db import GraphDB
+from scripts.graph.backend import connect_database
 
 from .engine import Budgets, Engine
 from .llm import LLMError, create_client, load_llm_config
@@ -59,7 +59,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     try:
         config = load_llm_config()
         llm = create_client(config)
-        with GraphDB(args.db) as db:
+        with connect_database(args.db) as db:
             engine = Engine(
                 db,
                 llm=llm,

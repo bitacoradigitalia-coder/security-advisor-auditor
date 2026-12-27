@@ -16,6 +16,7 @@ import sys
 from typing import Any, Optional
 
 from .db import GraphDB
+from .backend import connect_database
 from .assets import ASSET_TYPES, AssetGraph
 from .exploration import (
     EDGE_TYPES,
@@ -27,7 +28,7 @@ from .models import Node
 
 
 def _open(args: argparse.Namespace) -> tuple[GraphDB, AssetGraph, ExplorationGraph]:
-    db = GraphDB(args.db)
+    db = connect_database(args.db)
     return db, AssetGraph(db), ExplorationGraph(db)
 
 
