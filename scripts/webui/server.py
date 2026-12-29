@@ -18,7 +18,7 @@ import ssl
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any, Optional, cast
 from urllib.parse import parse_qs, urlsplit
 
 from scripts.engine.engine import Engine
@@ -49,7 +49,7 @@ class WebUIServer:
         self,
         db_path: str,
         token: Optional[str] = None,
-        tool_runner=None,
+        tool_runner: Any = None,
         host: str = "127.0.0.1",
         port: int = 8787,
         tls_cert: Optional[str] = None,
@@ -80,7 +80,7 @@ class WebUIServer:
         thread = threading.Thread(target=self._run_task, args=(task_id,), daemon=True)
         thread.start()
 
-    def make_handler(self):
+    def make_handler(self) -> type[BaseHTTPRequestHandler]:
         server = self
 
         class Handler(BaseHTTPRequestHandler):
@@ -105,7 +105,7 @@ class WebUIServer:
                 length = int(self.headers.get("Content-Length", 0))
                 if length <= 0:
                     return {}
-                return json.loads(self.rfile.read(length))
+                return cast(dict[str, Any], json.loads(self.rfile.read(length)))
 
             def do_GET(self) -> None:
                 parsed = urlsplit(self.path)
