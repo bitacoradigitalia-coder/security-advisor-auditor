@@ -176,7 +176,7 @@ class ExplorationGraph:
         if source.task_id != task_id or target.task_id != task_id:
             raise ValueError("Los nodos deben pertenecer a la misma tarea")
         self.db.execute(
-            "INSERT OR IGNORE INTO exploration_edges (task_id, source_id, target_id, type) VALUES (?, ?, ?, ?)",
+            "INSERT INTO exploration_edges (task_id, source_id, target_id, type) VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING",
             (task_id, source_id, target_id, type),
         )
         row = self.db.query_one(
@@ -230,7 +230,7 @@ class ExplorationGraph:
         if self.assets.get_asset(asset_id) is None:
             raise ValueError(f"Asset no encontrado: {asset_id}")
         self.db.execute(
-            "INSERT OR IGNORE INTO exploration_anchors (node_id, asset_id) VALUES (?, ?)",
+            "INSERT INTO exploration_anchors (node_id, asset_id) VALUES (?, ?) ON CONFLICT DO NOTHING",
             (node_id, asset_id),
         )
 
