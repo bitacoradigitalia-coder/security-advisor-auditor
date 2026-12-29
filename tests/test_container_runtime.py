@@ -39,15 +39,15 @@ def make_runtime(routes=None, default=None):
 
 class TestAvailability(unittest.TestCase):
     def test_available_true(self):
-        runtime, _ = make_runtime({("version",): cp(0, "27.0")})
+        runtime, _ = make_runtime({("info",): cp(0, "27.0")})
         self.assertTrue(runtime.available())
 
     def test_available_false_on_error(self):
-        runtime, _ = make_runtime({("version",): cp(1, stderr="cannot connect")})
+        runtime, _ = make_runtime({("info",): cp(1, stderr="cannot connect")})
         self.assertFalse(runtime.available())
 
     def test_available_false_on_empty_stdout(self):
-        runtime, _ = make_runtime({("version",): cp(0, "")})
+        runtime, _ = make_runtime({("info",): cp(0, "")})
         self.assertFalse(runtime.available())
 
 
