@@ -183,7 +183,7 @@ class ExplorationGraph:
             "SELECT * FROM exploration_edges WHERE task_id = ? AND source_id = ? AND target_id = ? AND type = ?",
             (task_id, source_id, target_id, type),
         )
-        return Edge.from_row(row)  # type: ignore[arg-type]
+        return Edge.from_row(row)
 
     def get_edges(self, task_id: str, source_id: Optional[str] = None) -> list[Edge]:
         if source_id:

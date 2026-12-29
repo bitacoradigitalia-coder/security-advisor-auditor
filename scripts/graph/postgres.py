@@ -20,9 +20,9 @@ import json
 import re
 import shutil
 import subprocess
-from typing import Any, Optional
+from typing import Any, Optional, cast
 
-from .db import MIGRATION_NAME, SCHEMA_SQL, utc_now
+from .db import MIGRATION_NAME, SCHEMA_SQL, GraphDB, utc_now
 
 
 class PostgresBackendError(RuntimeError):
@@ -41,7 +41,7 @@ def _literal(value: Any) -> str:
     return "'" + str(value).replace("'", "''") + "'"
 
 
-def _substitute(sql: str, params: tuple) -> str:
+def _substitute(sql: str, params: tuple[Any, ...]) -> str:
     if not params:
         return sql
     parts = sql.split("?")
@@ -62,11 +62,11 @@ def _translate_sqlite(script: str) -> str:
     )
 
 
-def _default_runner(argv: list[str]) -> subprocess.CompletedProcess:
+def _default_runner(argv: list[str]) -> subprocess.CompletedProcess[str]:
     return subprocess.run(argv, capture_output=True, text=True, timeout=60)
 
 
-class PgRow(dict):
+class PgRow(dict[str, Any]):
     """Fila tipo dict que tambien admite indexacion numerica (como sqlite3.Row)."""
 
     def __getitem__(self, key: Any) -> Any:
@@ -109,7 +109,7 @@ class PgConnection:
         data = json.loads(output.strip() or "[]")
         return [PgRow(item) for item in data]
 
-    def execute(self, sql: str, params: tuple = ()) -> PgCursor:
+    def execute(self, sql: str, params: tuple[Any, ...] = ()) -> PgCursor:
         statement = _substitute(sql, params)
         upper = statement.lstrip().upper()
         if upper.startswith(("INSERT", "UPDATE", "DELETE")):
@@ -136,12 +136,12 @@ class PgConnection:
         pass
 
 
-class PostgresGraphDB:
+class PostgresGraphDB(GraphDB):
     """Misma interfaz publica que ``GraphDB`` pero sobre PostgreSQL."""
 
     def __init__(self, dsn: str, runner: Any = None) -> None:
         self.path = dsn
-        self.conn = PgConnection(dsn, runner=runner)
+        self.conn: Any = PgConnection(dsn, runner=runner)
         self.initialize()
 
     def initialize(self) -> None:
@@ -153,14 +153,14 @@ class PostgresGraphDB:
         )
         self.conn.commit()
 
-    def query_one(self, sql: str, params: tuple = ()) -> Optional[PgRow]:
-        return self.conn.execute(sql, params).fetchone()
+    def query_one(self, sql: str, params: tuple[Any, ...] = ()) -> Optional[PgRow]:
+        return cast(Optional[PgRow], self.conn.execute(sql, params).fetchone())
 
-    def query_all(self, sql: str, params: tuple = ()) -> list[PgRow]:
-        return self.conn.execute(sql, params).fetchall()
+    def query_all(self, sql: str, params: tuple[Any, ...] = ()) -> list[PgRow]:
+        return cast(list[PgRow], self.conn.execute(sql, params).fetchall())
 
-    def execute(self, sql: str, params: tuple = ()) -> PgCursor:
-        cur = self.conn.execute(sql, params)
+    def execute(self, sql: str, params: tuple[Any, ...] = ()) -> PgCursor:
+        cur = cast(PgCursor, self.conn.execute(sql, params))
         self.conn.commit()
         return cur
 

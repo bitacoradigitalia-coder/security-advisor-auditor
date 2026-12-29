@@ -15,7 +15,7 @@ from .db import GraphDB
 from .postgres import PostgresGraphDB
 
 
-def connect_database(target: Union[str, Any], runner: Optional[Any] = None) -> Union[GraphDB, PostgresGraphDB]:
+def connect_database(target: Union[str, Any], runner: Optional[Any] = None) -> GraphDB:
     if str(target).startswith(("postgres://", "postgresql://")):
         return PostgresGraphDB(str(target), runner=runner)
     return GraphDB(target)

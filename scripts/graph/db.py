@@ -11,7 +11,7 @@ import hashlib
 import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Optional, Union
+from typing import Any, Union
 
 SCHEMA_VERSION = 1
 
@@ -133,7 +133,7 @@ class GraphDB:
         self.path = str(path)
         if self.path != ":memory:":
             Path(self.path).parent.mkdir(parents=True, exist_ok=True)
-        self.conn = sqlite3.connect(self.path, timeout=30)
+        self.conn: Any = sqlite3.connect(self.path, timeout=30)
         self.conn.row_factory = sqlite3.Row
         self.conn.execute("PRAGMA foreign_keys = ON")
         if self.path != ":memory:":
@@ -149,13 +149,13 @@ class GraphDB:
         )
         self.conn.commit()
 
-    def query_one(self, sql: str, params: tuple = ()) -> Optional[sqlite3.Row]:
+    def query_one(self, sql: str, params: tuple[Any, ...] = ()) -> Any:
         return self.conn.execute(sql, params).fetchone()
 
-    def query_all(self, sql: str, params: tuple = ()) -> list[sqlite3.Row]:
+    def query_all(self, sql: str, params: tuple[Any, ...] = ()) -> Any:
         return self.conn.execute(sql, params).fetchall()
 
-    def execute(self, sql: str, params: tuple = ()) -> sqlite3.Cursor:
+    def execute(self, sql: str, params: tuple[Any, ...] = ()) -> Any:
         cur = self.conn.execute(sql, params)
         self.conn.commit()
         return cur
