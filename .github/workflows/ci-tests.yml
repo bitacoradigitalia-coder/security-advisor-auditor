@@ -9,6 +9,19 @@ on:
 jobs:
   quality:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -16,8 +29,12 @@ jobs:
           python-version: "3.10"
       - name: Instalar dependencias
         run: pip install -r requirements.txt pytest pytest-cov mypy ruff
+      - name: Instalar cliente PostgreSQL
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
       - name: Tests con coverage
         run: python -m pytest tests/ -q --cov=scripts --cov-report=term-missing --cov-report=xml
+        env:
+          SAA_TEST_POSTGRES_DSN: postgresql://postgres:postgres@localhost:5432/test
       - name: Lint (ruff)
         run: ruff check scripts/ tests/
       - name: Mypy
