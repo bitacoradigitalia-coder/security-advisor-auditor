@@ -14,7 +14,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from typing import Optional
+from typing import Any, Optional
 
 from scripts.graph.backend import connect_database
 from scripts.graph.exploration import ExplorationGraph
@@ -58,6 +58,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: Optional[list[str]] = None) -> int:
     args = build_parser().parse_args(argv)
+    result: Any = None
     try:
         with connect_database(args.db) as db:
             store = ApprovalStore(db)
