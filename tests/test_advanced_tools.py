@@ -87,6 +87,13 @@ class TestGhidra(unittest.TestCase):
         self.assertEqual(findings[0]["name"], "Buffer overflow")
         self.assertEqual(findings[0]["severity"], "high")
 
+    def test_parse_vuln_lines_con_prefijo_ghidra(self):
+        output = "INFO  SaaVulnScript.java> VULN|high|Llamada a funcion insegura: strcpy|00101173\n"
+        findings = parse_ghidra_output(output)
+        self.assertEqual(len(findings), 1)
+        self.assertIn("strcpy", findings[0]["name"])
+        self.assertEqual(findings[0]["severity"], "high")
+
     def test_run_with_mocked_binary(self):
         runner = mock.Mock(return_value=cp(0, "INFO: ok\nVULN|medium|Stack overflow|detalle\n"))
         adapter = GhidraAdapter(runner=runner)

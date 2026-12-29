@@ -151,9 +151,12 @@ analisis legacy de static_analysis/pentesting) queda con overrides
   `available()` corregido a `docker info` con stdout) y **captura de
   navegador real** (Playwright+Chromium en CI: `capture_session` a
   traves del MITM con exchange registrado).
+- **GhIDRA real validado**: postScript `SaaVulnScript.java` emite
+  `VULN|` y el adaptador detecta llamadas a strcpy/system en un binario
+  compilado con gcc (E2E con GHIDRA_HOME + JAVA_HOME; skip en CI).
 - Pendiente: verificacion del contrato Hermes contra la API real
-  (requiere credenciales del usuario), postScripts GhIDRA reales y
-  migration del legacy a mypy strict.
+  (requiere credenciales del usuario) y migration del legacy a mypy
+  strict.
 
 ## Orden recomendado
 
