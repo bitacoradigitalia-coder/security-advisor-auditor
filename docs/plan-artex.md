@@ -140,6 +140,17 @@ analisis legacy de static_analysis/pentesting) queda con overrides
     versionados (A15)
   - [ ] Migration del legacy a strict (deuda documentada, separada)
 
+## Progreso de validacion real (auto-guardado CI)
+
+- CI Tests ahora levanta **PostgreSQL real** (servicio postgres:15) y el test
+  de integracion del facade `psql` **pasa en CI** (838 passed, 5 skipped).
+- SQL de grafos estandarizado a `ON CONFLICT DO NOTHING` (SQLite + PG).
+- **Servidor OAST propio** loopback-only (`OastServer`) con E2E contra
+  `OastAdapter`.
+- Pendiente: diagnosticar skip de integracion Docker en CI (`-rs`),
+  captura de sesiones de navegador (Playwright opcional) y verificacion
+  del contrato Hermes contra la API real (requiere credenciales).
+
 ## Orden recomendado
 
 1. Fase 12 (calidad global) — bajo riesgo, desbloquea las demás.

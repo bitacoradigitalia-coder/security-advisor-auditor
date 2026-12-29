@@ -31,8 +31,10 @@ jobs:
         run: pip install -r requirements.txt pytest pytest-cov mypy ruff
       - name: Instalar cliente PostgreSQL
         run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Verificar Docker
+        run: docker version
       - name: Tests con coverage
-        run: python -m pytest tests/ -q --cov=scripts --cov-report=term-missing --cov-report=xml
+        run: python -m pytest tests/ -q -rs --cov=scripts --cov-report=term-missing --cov-report=xml
         env:
           SAA_TEST_POSTGRES_DSN: postgresql://postgres:postgres@localhost:5432/test
       - name: Lint (ruff)
