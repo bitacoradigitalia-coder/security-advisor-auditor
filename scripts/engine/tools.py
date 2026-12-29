@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any, Optional, cast
 
 from scripts.gates.tools_scope import scope_manager_for_task
 
@@ -47,7 +47,7 @@ def run_static_analysis(target: str, mode: str = "STANDARD") -> ToolResult:
     if mode not in ("QUICK", "STANDARD", "DEEP"):
         mode = "STANDARD"
     try:
-        data = analyze(root, mode=mode)
+        data = cast(Any, analyze)(root, mode=mode)
     except Exception as exc:
         return ToolResult(
             ok=False,

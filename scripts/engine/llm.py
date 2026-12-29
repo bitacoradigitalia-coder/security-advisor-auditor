@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 import os
 from dataclasses import dataclass
-from typing import Any, Optional
+from typing import Any, Mapping, Optional
 
 import requests
 
@@ -30,21 +30,21 @@ class LLMConfig:
     timeout: int = 60
 
 
-def load_llm_config(env: Optional[dict[str, str]] = None) -> LLMConfig:
+def load_llm_config(env: Optional[Mapping[str, str]] = None) -> LLMConfig:
     """Lee la configuracion LLM desde variables de entorno ARTEX_LLM_*."""
-    env = os.environ if env is None else env
-    provider = env.get("ARTEX_LLM_PROVIDER", "none").strip().lower()
+    source = os.environ if env is None else env
+    provider = source.get("ARTEX_LLM_PROVIDER", "none").strip().lower()
     if provider not in PROVIDERS:
         raise LLMError(f"Proveedor LLM invalido: {provider}")
-    base_url = env.get("ARTEX_LLM_BASE_URL")
+    base_url = source.get("ARTEX_LLM_BASE_URL")
     if not base_url and provider == "ollama":
         base_url = "http://localhost:11434"
     return LLMConfig(
         provider=provider,
         base_url=base_url,
-        model=env.get("ARTEX_LLM_MODEL"),
-        api_key=env.get("ARTEX_LLM_API_KEY"),
-        timeout=int(env.get("ARTEX_LLM_TIMEOUT", "60")),
+        model=source.get("ARTEX_LLM_MODEL"),
+        api_key=source.get("ARTEX_LLM_API_KEY"),
+        timeout=int(source.get("ARTEX_LLM_TIMEOUT", "60")),
     )
 
 

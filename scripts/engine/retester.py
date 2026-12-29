@@ -61,7 +61,7 @@ class Retester:
             counts[status] += 1
         return {"task_id": task_id, "counts": counts, "skipped": skipped}
 
-    def _finding_asset(self, node_id: str):
+    def _finding_asset(self, node_id: str) -> Any:
         anchors = self.graph.list_anchors(node_id=node_id)
         if not anchors:
             return None

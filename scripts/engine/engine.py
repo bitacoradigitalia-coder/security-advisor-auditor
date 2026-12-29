@@ -37,7 +37,7 @@ class Engine:
         db: GraphDB,
         llm: Optional[LLMClient] = None,
         tool_runner: Optional[ToolRunner] = None,
-        probe=None,
+        probe: Any = None,
         turbo: bool = False,
         approver: Optional[Approver] = None,
         gate_enabled: bool = True,

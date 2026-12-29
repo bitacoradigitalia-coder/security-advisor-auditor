@@ -9,7 +9,7 @@ cierre quedan registrados en el activity log.
 from __future__ import annotations
 
 import time
-from typing import Optional
+from typing import Any, Optional
 
 from scripts.graph.exploration import ExplorationGraph
 
@@ -28,14 +28,14 @@ class RetestLoop:
                 count += 1
         return count
 
-    def run_once(self, task_id: str) -> dict:
+    def run_once(self, task_id: str) -> dict[str, Any]:
         result = self.retester.retest_task(task_id)
         self.graph.log_activity(task_id, "autoretest_round", detail=result["counts"])
         return result
 
-    def run_continuous(self, task_id: str, interval: float = 1.0, max_rounds: int = 10) -> dict:
+    def run_continuous(self, task_id: str, interval: float = 1.0, max_rounds: int = 10) -> dict[str, Any]:
         rounds = 0
-        last: dict = {}
+        last: dict[str, Any] = {}
         while rounds < max_rounds:
             last = self.run_once(task_id)
             rounds += 1

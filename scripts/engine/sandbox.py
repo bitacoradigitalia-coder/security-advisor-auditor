@@ -11,6 +11,8 @@ Aislamiento por tarea con tres capas:
 
 from __future__ import annotations
 
+from typing import Any
+
 import shutil
 from pathlib import Path
 
@@ -36,7 +38,7 @@ class TaskSandbox:
         workspace.mkdir(parents=True, exist_ok=True)
         return workspace
 
-    def docker_spec(self, task_id: str, image: str = "artex-worker:local") -> dict:
+    def docker_spec(self, task_id: str, image: str = "artex-worker:local") -> dict[str, Any]:
         if not self.docker_available():
             raise RuntimeError("Docker no disponible")
         return {
