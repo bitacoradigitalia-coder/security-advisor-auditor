@@ -121,7 +121,9 @@ class TrafficStore:
             ),
         )
         self.db.conn.commit()
-        return self.get(int(cur.lastrowid))  # type: ignore[arg-type,return-value]
+        exchange = self.get(int(cur.lastrowid))
+        assert exchange is not None
+        return exchange
 
     def record_response(
         self,

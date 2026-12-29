@@ -34,11 +34,11 @@ def capture_requests(store: TrafficStore, task_id: str) -> Iterator[None]:
             logging.getLogger(__name__).debug("capturada %s", type(exc).__name__)
         return response
 
-    requests.sessions.Session.request = recording_request
+    setattr(requests.sessions.Session, "request", recording_request)
     try:
         yield
     finally:
-        requests.sessions.Session.request = original
+        setattr(requests.sessions.Session, "request", original)
 
 
 HOP_BY_HOP = {"host", "content-length", "connection", "keep-alive", "transfer-encoding"}

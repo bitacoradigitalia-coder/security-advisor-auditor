@@ -14,7 +14,7 @@ import ssl
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any, Optional, cast
 from urllib.parse import urlsplit
 
 from scripts.graph.backend import connect_database
@@ -81,7 +81,9 @@ class MitmProxy:
                 response_body=response_body,
             )
 
-    def _forward(self, method: str, url: str, headers: dict[str, str], body: bytes):
+    def _forward(
+        self, method: str, url: str, headers: dict[str, str], body: bytes
+    ) -> tuple[int, dict[str, str], bytes]:
         parts = urlsplit(url)
         host = parts.hostname
         if not host:
@@ -105,7 +107,7 @@ class MitmProxy:
         finally:
             conn.close()
 
-    def make_handler(self):
+    def make_handler(self) -> type[BaseHTTPRequestHandler]:
         proxy = self
 
         class ProxyHandler(BaseHTTPRequestHandler):
@@ -174,8 +176,8 @@ class MitmProxy:
                 context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
                 context.load_cert_chain(str(cert_path), str(key_path))
                 self.connection = context.wrap_socket(self.connection, server_side=True)
-                self.rfile = self.connection.makefile("rb", self.rbufsize)
-                self.wfile = self.connection.makefile("wb", 0)
+                self.rfile = cast(Any, self.connection.makefile("rb", self.rbufsize))
+                self.wfile = cast(Any, self.connection.makefile("wb", 0))
                 self.close_connection = True
                 self._handle_tunneled(host, port)
 
