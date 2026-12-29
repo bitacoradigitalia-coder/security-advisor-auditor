@@ -82,7 +82,7 @@ class DockerRuntime:
 
     def available(self) -> bool:
         try:
-            result = self._run(["version", "--format", "{{.ServerVersion}}"], check=False)
+            result = self._run(["info", "--format", "{{.ServerVersion}}"], check=False)
             return result.returncode == 0 and bool(result.stdout.strip())
         except (OSError, subprocess.SubprocessError):
             return False
