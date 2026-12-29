@@ -147,9 +147,13 @@ analisis legacy de static_analysis/pentesting) queda con overrides
 - SQL de grafos estandarizado a `ON CONFLICT DO NOTHING` (SQLite + PG).
 - **Servidor OAST propio** loopback-only (`OastServer`) con E2E contra
   `OastAdapter`.
-- Pendiente: diagnosticar skip de integracion Docker en CI (`-rs`),
-  captura de sesiones de navegador (Playwright opcional) y verificacion
-  del contrato Hermes contra la API real (requiere credenciales).
+- CI valida ademas **Docker real** (build FROM scratch + scan + cleanup;
+  `available()` corregido a `docker info` con stdout) y **captura de
+  navegador real** (Playwright+Chromium en CI: `capture_session` a
+  traves del MITM con exchange registrado).
+- Pendiente: verificacion del contrato Hermes contra la API real
+  (requiere credenciales del usuario), postScripts GhIDRA reales y
+  migration del legacy a mypy strict.
 
 ## Orden recomendado
 
