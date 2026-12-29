@@ -123,10 +123,22 @@ de tools en `scripts/mcp/registry.py`).
 
 ### Fase 12 — Calidad global
 
+**Estado**: implementada con enfoque hibrido (`.mypy.ini`): strict completo
+en los paquetes ARTEX (`core`, `graph`, `gates`, `traffic`, `engine`, `mcp`,
+`webui`) y en los modulos ARTEX nuevos de `static_analysis` y
+`pentesting/advanced`. El legacy (`security_auditor`, `audit.py`,
+analisis legacy de static_analysis/pentesting) queda con overrides
+`ignore_errors` documentados en `.mypy.ini` para su migration gradual.
+`PostgresGraphDB` hereda de `GraphDB` (factory con tipo unico).
+
 - **Objetivo**: extender mypy `strict` a todo `scripts/` y mantener los
   benchmarks de precisión en CI.
-- **DoD**: `mypy --strict` sin errores en todo el paquete; benchmark de
-  precision/recall ejecutado en CI con umbrales versionados.
+- **DoD**:
+  - [x] `mypy --config-file .mypy.ini` sin errores en el alcance strict
+    (70 archivos, mypy 1.10 y latest)
+  - [x] Benchmark de precision/recall ejecutado en CI con umbrales
+    versionados (A15)
+  - [ ] Migration del legacy a strict (deuda documentada, separada)
 
 ## Orden recomendado
 
