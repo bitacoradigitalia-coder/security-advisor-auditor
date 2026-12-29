@@ -81,7 +81,7 @@ TOOL_DEFINITIONS = [
 
 
 class MCPServer:
-    def __init__(self, db_path: str, tool_runner=None) -> None:
+    def __init__(self, db_path: str, tool_runner: Any = None) -> None:
         self.db_path = db_path
         self.tool_runner = tool_runner
 

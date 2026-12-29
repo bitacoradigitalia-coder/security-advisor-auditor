@@ -40,7 +40,7 @@ class MCPClient:
         self.cwd = cwd
         self.timeout = timeout
         self.max_retries = max_retries
-        self.process: Optional[subprocess.Popen] = None
+        self.process: Optional[subprocess.Popen[str]] = None
         self._next_id = 0
         self.registry = ToolRegistry()
 
