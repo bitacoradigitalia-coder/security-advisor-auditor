@@ -22,13 +22,13 @@ import uuid
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Callable, Optional, Iterator
+from typing import Any, Callable, Optional, Iterator, cast
 
 from .docker_image_analyzer import SECRET_ENV_RE
 
 LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "::1"}
 
-Runner = Callable[[list[str]], subprocess.CompletedProcess]
+Runner = Callable[[list[str]], subprocess.CompletedProcess[str]]
 
 
 class DockerRuntimeError(RuntimeError):
@@ -41,7 +41,7 @@ class ImageFinding:
     severity: str
     message: str
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> dict[str, Any]:
         return {"rule_id": self.rule_id, "severity": self.severity, "message": self.message}
 
 
@@ -51,7 +51,7 @@ class ImageScanResult:
     findings: list[ImageFinding] = field(default_factory=list)
     errors: list[str] = field(default_factory=list)
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "image": self.image,
             "findings": [finding.to_dict() for finding in self.findings],
@@ -59,7 +59,7 @@ class ImageScanResult:
         }
 
 
-def _default_runner(argv: list[str]) -> subprocess.CompletedProcess:
+def _default_runner(argv: list[str]) -> subprocess.CompletedProcess[str]:
     return subprocess.run(argv, capture_output=True, text=True, timeout=300)
 
 
@@ -72,7 +72,7 @@ class DockerRuntime:
         self.docker_bin = docker_bin
         self._runner: Runner = runner or _default_runner
 
-    def _run(self, args: list[str], check: bool = True) -> subprocess.CompletedProcess:
+    def _run(self, args: list[str], check: bool = True) -> subprocess.CompletedProcess[str]:
         result = self._runner([self.docker_bin, *args])
         if check and result.returncode != 0:
             raise DockerRuntimeError(
@@ -161,7 +161,7 @@ class DockerRuntime:
         data = json.loads(result.stdout)
         if not isinstance(data, list) or not data:
             raise DockerRuntimeError(f"inspect de {image} devolvio datos vacios")
-        return data[0]
+        return cast(dict[str, Any], data[0])
 
     def scan_image(self, image: str) -> ImageScanResult:
         result = ImageScanResult(image=image)
