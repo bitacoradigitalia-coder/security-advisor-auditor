@@ -21,7 +21,7 @@ DEFAULT_CACHE_PATH = Path(__file__).resolve().parent / "advisories.json"
 try:
     from core.scope_manager import ScopeManager
 except ImportError:
-    from scripts.core.scope_manager import ScopeManager  # type: ignore[no-redef]
+    from scripts.core.scope_manager import ScopeManager
 
 
 @dataclass

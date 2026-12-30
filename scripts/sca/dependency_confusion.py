@@ -20,7 +20,7 @@ import re
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Optional
+from typing import Any, Optional
 
 POPULAR_PACKAGES = {
     "requests",
@@ -53,7 +53,7 @@ class DependencyFinding:
     severity: str
     detail: str
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "package": self.package,
             "rule_id": self.rule_id,
@@ -69,7 +69,7 @@ class DependencyScanResult:
     packages_scanned: int = 0
     errors: list[str] = field(default_factory=list)
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "target": self.target,
             "packages_scanned": self.packages_scanned,

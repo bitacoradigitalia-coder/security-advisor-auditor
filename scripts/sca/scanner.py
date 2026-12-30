@@ -7,7 +7,7 @@ del EvidenceEngine con evidencia del advisory (severidad, CWE, fix
 disponible). Offline por defecto.
 """
 
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, cast
 
 # Import dual (preferir core.*; ver PLAN-v2.3 "Tecnicas validadas")
 try:
@@ -25,12 +25,12 @@ except ImportError:
         EvidenceType,
         Finding,
         VerificationStatus,
-    )  # type: ignore[no-redef]
+    )
 
 try:
     from sca.osv_client import Advisory, OSVClient, lower_bound_version_of
 except ImportError:
-    from scripts.sca.osv_client import Advisory, OSVClient, lower_bound_version_of  # type: ignore[no-redef]
+    from scripts.sca.osv_client import Advisory, OSVClient, lower_bound_version_of
 
 
 class SCAFinding:
@@ -128,4 +128,4 @@ class SCAScanner:
 
 
 def _version_of(spec: str) -> str:
-    return lower_bound_version_of(spec)
+    return cast(str, lower_bound_version_of(spec))

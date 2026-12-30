@@ -11,6 +11,7 @@ re-transcribirlo supera el beneficio). Uso:
 """
 
 import argparse
+from typing import Optional
 import json
 import sys
 from pathlib import Path
@@ -26,7 +27,7 @@ from sca.sbom import SBOMGenerator, parse_requirements
 from sca.scanner import SCAScanner
 
 
-def main(argv=None) -> int:
+def main(argv: Optional[list[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="SCA: SBOM CycloneDX 1.5 + advisories (offline por defecto)")
     parser.add_argument("--requirements", type=Path, default=Path("requirements.txt"))
     parser.add_argument("--output", type=Path, required=True)

@@ -155,6 +155,7 @@ class EmailNotifier:
                 "ok": False,
             }
             try:
+                smtp: smtplib.SMTP
                 if self.config.smtp_port == 465:
                     smtp = smtplib.SMTP_SSL(self.config.smtp_host, self.config.smtp_port, timeout=self.config.timeout)
                 else:
