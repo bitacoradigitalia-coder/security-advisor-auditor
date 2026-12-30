@@ -11,6 +11,8 @@ Supported Languages:
 - Java, Go, Ruby, C/C++ and 20+ more via Semgrep
 """
 
+from typing import Optional, cast
+
 from .base_analyzer import BaseAnalyzer, Finding, ScanResult
 from .multi_language import MultiLanguageAnalyzer
 from .regex_rules import Rule, RuleEngine
@@ -47,7 +49,7 @@ __all__ = [
 ]
 
 
-def get_analyzer(language: str = None, tool: str = None):
+def get_analyzer(language: Optional[str] = None, tool: Optional[str] = None) -> Optional[BaseAnalyzer]:
     """
     Get the appropriate analyzer based on language or tool.
 
@@ -71,7 +73,7 @@ def get_analyzer(language: str = None, tool: str = None):
             "phpstan": PHPStanAnalyzer,
         }
         if tool in tools_map:
-            return tools_map[tool]()
+            return cast(BaseAnalyzer, tools_map[tool]())
 
     if language:
         # Analizadores nativos: sin dependencias externas
@@ -93,7 +95,7 @@ def get_analyzer(language: str = None, tool: str = None):
             "iac": IaCAnalyzer,
         }
         if language in native_map:
-            return native_map[language]()
+            return cast(BaseAnalyzer, native_map[language]())
 
     # Return multi-language analyzer for comprehensive analysis
     return MultiLanguageAnalyzer()

@@ -13,7 +13,7 @@ import logging
 import subprocess
 import json
 from pathlib import Path
-from typing import List, Union
+from typing import List, Union, Optional
 import tempfile
 import os
 
@@ -75,7 +75,7 @@ class SemgrepAnalyzer(BaseAnalyzer):
     # Custom rules directory
     CUSTOM_RULES_DIR = None
 
-    def __init__(self, custom_rules_dir: str = None, use_default_rules: bool = True):
+    def __init__(self, custom_rules_dir: Optional[str] = None, use_default_rules: bool = True) -> None:
         """
         Initialize SemgrepAnalyzer.
 
@@ -100,7 +100,7 @@ class SemgrepAnalyzer(BaseAnalyzer):
         """Check if semgrep is available."""
         return self._available
 
-    def analyze_file(self, file_path: Union[str, Path], language: str = None) -> ScanResult:
+    def analyze_file(self, file_path: Union[str, Path], language: Optional[str] = None) -> ScanResult:
         """
         Analyze a single file with Semgrep.
 
@@ -247,7 +247,7 @@ class SemgrepAnalyzer(BaseAnalyzer):
             except Exception as exc:
                 logging.getLogger(__name__).debug("capturada %s", type(exc).__name__)
 
-    def analyze_directory(self, dir_path: Union[str, Path], languages: List[str] = None) -> ScanResult:
+    def analyze_directory(self, dir_path: Union[str, Path], languages: Optional[List[str]] = None) -> ScanResult:
         """
         Analyze all files in a directory with Semgrep.
 
@@ -429,9 +429,9 @@ class SemgrepAnalyzer(BaseAnalyzer):
 
         return extension_map.get(language, ".txt")
 
-    def _parse_output(self, output: str, language: str = None) -> List[Finding]:
+    def _parse_output(self, output: str, language: Optional[str] = None) -> List[Finding]:
         """Parse Semgrep JSON output into Finding objects."""
-        findings = []
+        findings: list[Finding] = []
 
         try:
             data = json.loads(output)

@@ -15,7 +15,7 @@ Supported Languages:
 
 import os
 from pathlib import Path
-from typing import Dict, List, Optional, Union
+from typing import Any, Dict, List, Optional, Union, cast
 
 from .base_analyzer import BaseAnalyzer, Finding, ScanResult
 from .external import (
@@ -102,7 +102,7 @@ class MultiLanguageAnalyzer(BaseAnalyzer):
     # Tool instances cache
     _tool_instances: Dict[str, BaseAnalyzer] = {}
 
-    def __init__(self, use_all_tools: bool = False):
+    def __init__(self, use_all_tools: bool = False) -> None:
         """
         Initialize MultiLanguageAnalyzer.
 
@@ -112,7 +112,7 @@ class MultiLanguageAnalyzer(BaseAnalyzer):
         """
         super().__init__()
         self.use_all_tools = use_all_tools
-        self._analyzers = {}
+        self._analyzers: dict[str, BaseAnalyzer] = {}
 
     def _get_analyzer(self, tool_name: str) -> Optional[BaseAnalyzer]:
         """Get or create an analyzer instance."""
@@ -130,7 +130,7 @@ class MultiLanguageAnalyzer(BaseAnalyzer):
             else:
                 return None
 
-        return self._analyzers[tool_name]
+        return cast(BaseAnalyzer | None, self._analyzers[tool_name])
 
     def get_supported_languages(self) -> List[str]:
         """Get list of supported languages."""
@@ -144,7 +144,9 @@ class MultiLanguageAnalyzer(BaseAnalyzer):
             tools[tool_name] = analyzer.is_available() if analyzer else False
         return tools
 
-    def analyze_file(self, file_path: Union[str, Path], language: str = None, tools: List[str] = None) -> ScanResult:
+    def analyze_file(
+        self, file_path: Union[str, Path], language: Optional[str] = None, tools: Optional[List[str]] = None
+    ) -> ScanResult:
         """
         Analyze a file with appropriate tools for its language.
 
@@ -250,8 +252,8 @@ class MultiLanguageAnalyzer(BaseAnalyzer):
     def analyze_directory(
         self,
         dir_path: Union[str, Path],
-        languages: List[str] = None,
-        tools: List[str] = None,
+        languages: Optional[List[str]] = None,
+        tools: Optional[List[str]] = None,
     ) -> ScanResult:
         """
         Analyze all files in a directory.
@@ -338,7 +340,7 @@ class MultiLanguageAnalyzer(BaseAnalyzer):
             success=len(all_findings) > 0 or len(all_errors) == 0,
         )
 
-    def scan_url(self, url: str, tools: List[str] = None, **kwargs) -> ScanResult:
+    def scan_url(self, url: str, tools: Optional[List[str]] = None, **kwargs: Any) -> ScanResult:
         """
         Scan a URL with Nuclei (for web vulnerability scanning).
 
@@ -361,7 +363,7 @@ class MultiLanguageAnalyzer(BaseAnalyzer):
             if tool_name == "nuclei":
                 analyzer = self._get_analyzer("nuclei")
                 if analyzer and analyzer.is_available():
-                    result = analyzer.scan_url(url, **kwargs)
+                    result = cast(Any, analyzer).scan_url(url, **kwargs)
                     if result.success:
                         nuclei_results.extend(result.findings)
                     else:
@@ -382,7 +384,9 @@ class MultiLanguageAnalyzer(BaseAnalyzer):
             success=len(nuclei_results) > 0 or len(all_errors) == 0,
         )
 
-    def scan_targets(self, targets: List[str], tools: List[str] = None, **kwargs) -> Dict[str, ScanResult]:
+    def scan_targets(
+        self, targets: List[str], tools: Optional[List[str]] = None, **kwargs: Any
+    ) -> Dict[str, ScanResult]:
         """
         Scan multiple targets (files or URLs).
 
@@ -547,7 +551,7 @@ class MultiLanguageAnalyzer(BaseAnalyzer):
 
     def _count_by_tool(self, findings: List[Finding]) -> Dict[str, int]:
         """Count findings by tool."""
-        counts = {}
+        counts: dict[str, int] = {}
         for finding in findings:
             tool = finding.tool
             counts[tool] = counts.get(tool, 0) + 1
@@ -555,7 +559,7 @@ class MultiLanguageAnalyzer(BaseAnalyzer):
 
     def _count_by_language(self, findings: List[Finding]) -> Dict[str, int]:
         """Count findings by language."""
-        counts = {}
+        counts: dict[str, int] = {}
         for finding in findings:
             language = finding.language
             if language:

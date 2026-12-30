@@ -9,7 +9,7 @@ import logging
 import subprocess
 import json
 from pathlib import Path
-from typing import Dict, List, Any, Union
+from typing import Dict, List, Any, Union, Optional
 import tempfile
 import os
 
@@ -80,7 +80,7 @@ class EslintAnalyzer(BaseAnalyzer):
         },
     }
 
-    def __init__(self):
+    def __init__(self) -> None:
         """Initialize EslintAnalyzer."""
         super().__init__()
         self._available = self._check_eslint_installed()
@@ -107,7 +107,7 @@ class EslintAnalyzer(BaseAnalyzer):
         """Check if eslint-security is available."""
         return self._available
 
-    def analyze_file(self, file_path: Union[str, Path], language: str = None) -> ScanResult:
+    def analyze_file(self, file_path: Union[str, Path], language: Optional[str] = None) -> ScanResult:
         """
         Analyze a JavaScript/TypeScript file with ESLint Security.
 
@@ -238,7 +238,7 @@ class EslintAnalyzer(BaseAnalyzer):
             except Exception as exc:
                 logging.getLogger(__name__).debug("capturada %s", type(exc).__name__)
 
-    def analyze_directory(self, dir_path: Union[str, Path], languages: List[str] = None) -> ScanResult:
+    def analyze_directory(self, dir_path: Union[str, Path], languages: Optional[List[str]] = None) -> ScanResult:
         """
         Analyze all JavaScript/TypeScript files in a directory.
 
@@ -343,7 +343,7 @@ class EslintAnalyzer(BaseAnalyzer):
 
     def _parse_output(self, output: str, language: str = "javascript") -> List[Finding]:
         """Parse ESLint JSON output into Finding objects."""
-        findings = []
+        findings: list[Finding] = []
 
         try:
             # ESLint outputs one JSON object per file, with an array of messages

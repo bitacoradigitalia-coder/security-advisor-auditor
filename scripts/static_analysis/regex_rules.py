@@ -9,7 +9,7 @@ delegan el escaneo en RuleEngine. Aniadir un lenguaje nuevo = escribir reglas.
 
 import re
 from dataclasses import dataclass, field
-from typing import Any, List, Optional
+from typing import Any, List, Optional, cast
 
 from .base_analyzer import Finding
 
@@ -42,7 +42,7 @@ class Rule:
     def regex(self) -> "re.Pattern[Any]":
         if self._compiled is None:
             self.compile()
-        return self._compiled  # type: ignore[return-value]
+        return cast(re.Pattern[Any], self._compiled)
 
 
 class RuleEngine:

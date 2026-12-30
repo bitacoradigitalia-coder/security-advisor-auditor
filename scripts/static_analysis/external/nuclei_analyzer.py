@@ -13,7 +13,7 @@ import subprocess
 import json
 import yaml
 from pathlib import Path
-from typing import Dict, List, Optional, Union
+from typing import Any, Dict, List, Optional, Union, cast
 
 from ..base_analyzer import BaseAnalyzer, Finding, ScanResult
 
@@ -53,7 +53,7 @@ class NucleiAnalyzer(BaseAnalyzer):
         "cve",
     ]
 
-    def __init__(self, templates_dir: str = None, update_templates: bool = False):
+    def __init__(self, templates_dir: Optional[str] = None, update_templates: bool = False) -> None:
         """
         Initialize NucleiAnalyzer.
 
@@ -112,7 +112,7 @@ class NucleiAnalyzer(BaseAnalyzer):
         except Exception:
             return False
 
-    def analyze_file(self, file_path: Union[str, Path], language: str = None) -> ScanResult:
+    def analyze_file(self, file_path: Union[str, Path], language: Optional[str] = None) -> ScanResult:
         """
         Analyze a single file with Nuclei (not typically used for files).
 
@@ -159,10 +159,10 @@ class NucleiAnalyzer(BaseAnalyzer):
     def scan_url(
         self,
         url: str,
-        templates: List[str] = None,
-        categories: List[str] = None,
-        severity: List[str] = None,
-        **kwargs,
+        templates: Optional[List[str]] = None,
+        categories: Optional[List[str]] = None,
+        severity: Optional[List[str]] = None,
+        **kwargs: Any,
     ) -> ScanResult:
         """
         Scan a URL with Nuclei.
@@ -203,7 +203,7 @@ class NucleiAnalyzer(BaseAnalyzer):
                 cmd.extend(["-t", f"{category}/"])
         else:
             # Use all templates by default
-            cmd.extend(["-t", self.templates_dir])
+            cmd.extend(["-t", cast(str, self.templates_dir)])
 
         # Severity filter
         if severity:
@@ -288,9 +288,9 @@ class NucleiAnalyzer(BaseAnalyzer):
     def scan_targets(
         self,
         targets: List[str],
-        templates: List[str] = None,
-        categories: List[str] = None,
-        **kwargs,
+        templates: Optional[List[str]] = None,
+        categories: Optional[List[str]] = None,
+        **kwargs: Any,
     ) -> Dict[str, ScanResult]:
         """
         Scan multiple targets with Nuclei.
@@ -309,7 +309,7 @@ class NucleiAnalyzer(BaseAnalyzer):
             results[target] = self.scan_url(target, templates=templates, categories=categories, **kwargs)
         return results
 
-    def list_templates(self, category: str = None) -> List[Dict]:
+    def list_templates(self, category: Optional[str] = None) -> List[Dict[str, Any]]:
         """
         List available Nuclei templates.
 

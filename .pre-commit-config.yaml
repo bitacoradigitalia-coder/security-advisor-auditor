@@ -14,7 +14,7 @@ repos:
       - id: mypy
         pass_filenames: false
         args: [--config-file, .mypy.ini]
-        additional_dependencies: [types-requests, pyyaml]
+        additional_dependencies: [types-requests, pyyaml, types-PyYAML]
 
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v4.6.0

@@ -24,7 +24,7 @@ import json
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, cast
 
 try:
     import yaml
@@ -156,24 +156,24 @@ class OpenAPIAnalyzer:
         """Parsea el contenido de la spec."""
         if suffix == ".json":
             try:
-                return json.loads(content)
+                return cast(dict[str, Any] | None, json.loads(content))
             except json.JSONDecodeError:
                 return None
         elif suffix in (".yaml", ".yml"):
             if not YAML_AVAILABLE:
                 return None
             try:
-                return yaml.safe_load(content)
+                return cast(dict[str, Any] | None, yaml.safe_load(content))
             except yaml.YAMLError:
                 return None
         else:
             # Intentar JSON primero, luego YAML
             try:
-                return json.loads(content)
+                return cast(dict[str, Any] | None, json.loads(content))
             except json.JSONDecodeError:
                 if YAML_AVAILABLE:
                     try:
-                        return yaml.safe_load(content)
+                        return cast(dict[str, Any] | None, yaml.safe_load(content))
                     except yaml.YAMLError:
                         return None
                 return None

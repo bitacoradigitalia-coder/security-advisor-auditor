@@ -9,7 +9,7 @@ import logging
 import subprocess
 import json
 from pathlib import Path
-from typing import Dict, List, Any, Union
+from typing import Dict, List, Any, Union, Optional
 import tempfile
 import os
 
@@ -53,7 +53,7 @@ class PHPStanAnalyzer(BaseAnalyzer):
         "mb_parse_str",
     ]
 
-    def __init__(self, level: int = None):
+    def __init__(self, level: Optional[int] = None) -> None:
         """
         Initialize PHPStanAnalyzer.
 
@@ -76,7 +76,7 @@ class PHPStanAnalyzer(BaseAnalyzer):
         """Check if phpstan is available."""
         return self._available
 
-    def analyze_file(self, file_path: Union[str, Path], language: str = None) -> ScanResult:
+    def analyze_file(self, file_path: Union[str, Path], language: Optional[str] = None) -> ScanResult:
         """
         Analyze a PHP file with PHPStan.
 
@@ -199,7 +199,7 @@ class PHPStanAnalyzer(BaseAnalyzer):
             except Exception as exc:
                 logging.getLogger(__name__).debug("capturada %s", type(exc).__name__)
 
-    def analyze_directory(self, dir_path: Union[str, Path], languages: List[str] = None) -> ScanResult:
+    def analyze_directory(self, dir_path: Union[str, Path], languages: Optional[List[str]] = None) -> ScanResult:
         """
         Analyze all PHP files in a directory with PHPStan.
 

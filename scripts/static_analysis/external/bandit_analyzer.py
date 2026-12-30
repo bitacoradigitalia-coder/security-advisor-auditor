@@ -11,7 +11,7 @@ import logging
 import subprocess
 import json
 from pathlib import Path
-from typing import List, Union
+from typing import List, Union, Optional
 import tempfile
 import os
 
@@ -41,7 +41,7 @@ class BanditAnalyzer(BaseAnalyzer):
         "LOW": "low",
     }
 
-    def __init__(self):
+    def __init__(self) -> None:
         """Initialize BanditAnalyzer."""
         super().__init__()
         self._available = self._check_bandit_installed()
@@ -58,7 +58,7 @@ class BanditAnalyzer(BaseAnalyzer):
         """Check if bandit is available."""
         return self._available
 
-    def analyze_file(self, file_path: Union[str, Path], language: str = None) -> ScanResult:
+    def analyze_file(self, file_path: Union[str, Path], language: Optional[str] = None) -> ScanResult:
         """
         Analyze a single Python file with Bandit.
 
@@ -191,7 +191,7 @@ class BanditAnalyzer(BaseAnalyzer):
             except Exception as exc:
                 logging.getLogger(__name__).debug("capturada %s", type(exc).__name__)
 
-    def analyze_directory(self, dir_path: Union[str, Path], languages: List[str] = None) -> ScanResult:
+    def analyze_directory(self, dir_path: Union[str, Path], languages: Optional[List[str]] = None) -> ScanResult:
         """
         Analyze all Python files in a directory with Bandit.
 
@@ -289,7 +289,7 @@ class BanditAnalyzer(BaseAnalyzer):
 
     def _parse_output(self, output: str) -> List[Finding]:
         """Parse Bandit JSON output into Finding objects."""
-        findings = []
+        findings: list[Finding] = []
 
         try:
             data = json.loads(output)

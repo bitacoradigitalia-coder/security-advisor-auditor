@@ -75,7 +75,6 @@ class TypeScriptAnalyzer(JavaScriptAnalyzer):
     LANGUAGE = "typescript"
 
     def __init__(self, rules: Optional[List[Rule]] = None) -> None:
-        # type: ignore[no-redef]
         JavaScriptAnalyzer.__init__(self, rules=rules if rules is not None else self.default_rules())
         # Sobreescribir el motor con lenguaje typescript
         self.engine = RuleEngine(self.TOOL_NAME, self.LANGUAGE, self.default_rules())

@@ -16,7 +16,7 @@ antes de escanear para evitar falsos positivos.
 """
 
 from pathlib import Path
-from typing import Dict, List, Optional, Union
+from typing import Any, Dict, List, Optional, Union
 
 from .base_analyzer import Finding, ScanResult
 from .js_analyzer import JavaScriptAnalyzer
@@ -245,7 +245,7 @@ class IaCAnalyzer(JavaScriptAnalyzer):
             tags=[rule_id],
         )
 
-    def analyze_file(self, file_path: Union[str, Path]) -> List[Finding]:
+    def analyze_file(self, file_path: Union[str, Path], language: Optional[str] = None) -> Any:
         path = Path(file_path)
         name = path.name.lower()
         try:

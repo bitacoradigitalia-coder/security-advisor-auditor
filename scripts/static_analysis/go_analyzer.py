@@ -143,7 +143,7 @@ class GoAnalyzer(JavaScriptAnalyzer):
     def default_rules(cls) -> List[Rule]:
         return list(GO_RULES)
 
-    def analyze_file(self, file_path: Union[str, Path], language: str = "") -> ScanResult:
+    def analyze_file(self, file_path: Union[str, Path], language: Optional[str] = "") -> ScanResult:
         path = Path(file_path)
         if not path.exists():
             return ScanResult(

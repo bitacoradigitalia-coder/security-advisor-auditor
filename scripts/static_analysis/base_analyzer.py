@@ -168,7 +168,7 @@ class BaseAnalyzer(ABC):
         "low": "low",
     }
 
-    def __init__(self):
+    def __init__(self) -> None:
         """Initialize the analyzer."""
         self._validate_installation()
 
@@ -177,7 +177,7 @@ class BaseAnalyzer(ABC):
         # To be implemented by subclasses
         pass
 
-    def analyze_file(self, file_path: Union[str, Path], language: str = None) -> ScanResult:
+    def analyze_file(self, file_path: Union[str, Path], language: Optional[str] = None) -> ScanResult:
         """
         Analyze a single file.
 
@@ -220,7 +220,7 @@ class BaseAnalyzer(ABC):
             success=False,
         )
 
-    def analyze_directory(self, dir_path: Union[str, Path], languages: List[str] = None) -> ScanResult:
+    def analyze_directory(self, dir_path: Union[str, Path], languages: Optional[List[str]] = None) -> ScanResult:
         """
         Analyze all files in a directory.
 
@@ -253,7 +253,7 @@ class BaseAnalyzer(ABC):
         """Get list of supported languages."""
         return self.SUPPORTED_LANGUAGES
 
-    def normalize_finding(self, finding: Dict[str, Any], language: str = None) -> Finding:
+    def normalize_finding(self, finding: Dict[str, Any], language: Optional[str] = None) -> Finding:
         """
         Normalize a finding to the standard Finding format.
 
@@ -290,7 +290,7 @@ class BaseAnalyzer(ABC):
 
     def _count_by_severity(self, findings: List[Finding]) -> Dict[str, int]:
         """Count findings by severity."""
-        counts = {}
+        counts: dict[str, int] = {}
         for finding in findings:
             severity = finding.severity.lower()
             counts[severity] = counts.get(severity, 0) + 1
@@ -298,7 +298,7 @@ class BaseAnalyzer(ABC):
 
     def _count_by_category(self, findings: List[Finding]) -> Dict[str, int]:
         """Count findings by category."""
-        counts = {}
+        counts: dict[str, int] = {}
         for finding in findings:
             category = finding.category.lower() if finding.category else "other"
             counts[category] = counts.get(category, 0) + 1

@@ -3,6 +3,8 @@ External Static Analysis Tools Integration for Security Advisor Auditor v3.0
 Integrates with external security analysis tools (Semgrep, Nuclei, Bandit, etc.).
 """
 
+from typing import Any, Optional
+
 from .semgrep_analyzer import SemgrepAnalyzer
 from .nuclei_analyzer import NucleiAnalyzer
 from .bandit_analyzer import BanditAnalyzer
@@ -18,7 +20,7 @@ __all__ = [
 ]
 
 
-def get_external_analyzer(tool_name: str):
+def get_external_analyzer(tool_name: str) -> Optional[Any]:
     """
     Get an external analyzer by name.
 
