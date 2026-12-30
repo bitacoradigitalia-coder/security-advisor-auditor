@@ -4,6 +4,7 @@ import logging
 """Offline CLI. python scripts/audit.py --help"""
 
 import argparse
+from typing import Any, cast, Optional
 import json
 import os
 from pathlib import Path
@@ -30,7 +31,7 @@ except ImportError:
     SCOPE_AVAILABLE = False
 
 
-def main(argv=None):
+def main(argv: Optional[list[str]] = None) -> Any:
     from scripts.core.logging_utils import configure_logging
 
     configure_logging()
@@ -915,7 +916,7 @@ Examples:
     return 0
 
 
-def _handle_static_scan(args):
+def _handle_static_scan(args: argparse.Namespace) -> None:
     """Handle static code analysis (original functionality)."""
     from pathlib import Path
 
@@ -956,7 +957,7 @@ def _handle_static_scan(args):
         _run_pi_scan(repository, args.output)
 
 
-def _run_additional_analyzers(repository, output_dir):
+def _run_additional_analyzers(repository: Any, output_dir: Any) -> None:
     """Run JS/TS/PHP/IaC analyzers and save results separately."""
     results = {}
 
@@ -1042,7 +1043,7 @@ def _run_additional_analyzers(repository, output_dir):
         print(f"[+] Resultados de analizadores guardados en {analyzers_path}")
 
 
-def _run_plugins(repository, output_dir, plugins_dir):
+def _run_plugins(repository: Any, output_dir: Any, plugins_dir: Any) -> None:
     """Run custom rule plugins and save results."""
     from scripts.core.plugins import PluginManager
     from scripts.static_analysis.regex_rules import RuleEngine
@@ -1087,7 +1088,7 @@ def _run_plugins(repository, output_dir, plugins_dir):
         print("  [Plugins] Sin findings de plugins")
 
 
-def _run_pi_scan(repository, output_dir):
+def _run_pi_scan(repository: Any, output_dir: Any) -> None:
     """Scan for prompt injection in source code."""
     from scripts.ai_defense.prompt_injection_scanner import PromptInjectionScanner
 
@@ -1103,7 +1104,12 @@ def _run_pi_scan(repository, output_dir):
         print("  [PI-Scan] Sin prompt injection detectada")
 
 
-def _handle_active_scan(args, scope_manager=None, engagement_manager=None, engagement_id=None):
+def _handle_active_scan(
+    args: argparse.Namespace,
+    scope_manager: Optional[Any] = None,
+    engagement_manager: Optional[Any] = None,
+    engagement_id: Optional[Any] = None,
+) -> None:
     """Handle active scanning for URLs."""
     from pentesting.scanner import ActiveScanner, ScanConfig
     from pentesting.fuzzer import Fuzzer, FuzzConfig
@@ -1251,7 +1257,12 @@ def _handle_active_scan(args, scope_manager=None, engagement_manager=None, engag
     print(f"    - {summary_path}")
 
 
-def _handle_fuzzing(args, scope_manager=None, engagement_manager=None, engagement_id=None):
+def _handle_fuzzing(
+    args: argparse.Namespace,
+    scope_manager: Optional[Any] = None,
+    engagement_manager: Optional[Any] = None,
+    engagement_id: Optional[Any] = None,
+) -> None:
     """Handle fuzzing command."""
     from pentesting.fuzzer import Fuzzer, FuzzConfig
     import json
@@ -1314,7 +1325,12 @@ def _handle_fuzzing(args, scope_manager=None, engagement_manager=None, engagemen
     print(f"[+] Resultados guardados en {json_path}")
 
 
-def _handle_exploitation(args, scope_manager=None, engagement_manager=None, engagement_id=None):
+def _handle_exploitation(
+    args: argparse.Namespace,
+    scope_manager: Optional[Any] = None,
+    engagement_manager: Optional[Any] = None,
+    engagement_id: Optional[Any] = None,
+) -> None:
     """Handle exploitation command."""
     from pentesting.exploit import ExploitManager, ExploitConfig
     from pentesting.auth import PermissionManager
@@ -1384,7 +1400,7 @@ def _handle_exploitation(args, scope_manager=None, engagement_manager=None, enga
         print(f"{status} {args.vuln} en {args.target}: {result.evidence or result.error}")
 
 
-def _handle_bugbounty(args):
+def _handle_bugbounty(args: argparse.Namespace) -> None:
     """Handle bug bounty commands."""
     from bugbounty.manager import BugBountyManager
     from bugbounty.platforms import HackerOneIntegration, BugcrowdIntegration
@@ -1476,7 +1492,7 @@ def _handle_bugbounty(args):
             print(f"    Estado: {result.get('state', 'unknown')}")
 
 
-def _handle_auth(args):
+def _handle_auth(args: argparse.Namespace) -> None:
     """Handle auth commands."""
     from pentesting.auth import get_auth_manager
     import json
@@ -1547,7 +1563,7 @@ def _handle_auth(args):
             print(f"[-] Error obteniendo token: {e}")
 
 
-def _handle_report(args):
+def _handle_report(args: argparse.Namespace) -> None:
     """Handle report generation command."""
     from reporting.advanced import ProfessionalReporter
     import json
@@ -1592,7 +1608,7 @@ def _handle_report(args):
     print(f"[+] Reporte generado en {output_path}")
 
 
-def _handle_poc(args):
+def _handle_poc(args: argparse.Namespace) -> None:
     """Handle PoC generation command."""
     import json
 
@@ -1602,9 +1618,9 @@ def _handle_poc(args):
 
     # Find the specific finding
     finding = None
-    for f in data.get("findings", []):
-        if f.get("id") == args.finding_id:
-            finding = f
+    for item in data.get("findings", []):
+        if item.get("id") == args.finding_id:
+            finding = item
             break
 
     if not finding:
@@ -1625,7 +1641,12 @@ def _handle_poc(args):
     print(f"[+] PoC generado en {output_path}")
 
 
-def _handle_idor(args, scope_manager=None, engagement_manager=None, engagement_id=None):
+def _handle_idor(
+    args: argparse.Namespace,
+    scope_manager: Optional[Any] = None,
+    engagement_manager: Optional[Any] = None,
+    engagement_id: Optional[Any] = None,
+) -> None:
     """Handle IDOR differential testing command (M15)."""
     from pentesting.differential import DifferentialTester, DifferentialConfig
     from pentesting.auth import get_auth_manager
@@ -1716,7 +1737,7 @@ def _handle_idor(args, scope_manager=None, engagement_manager=None, engagement_i
             print(f"  - [{finding.severity.upper()}] {finding.name} en {finding.endpoint}")
 
 
-def _handle_cvss(args):
+def _handle_cvss(args: argparse.Namespace) -> None:
     """Handle CVSS calculation command (M16)."""
     from scripts.core.cvss import (
         CVSSCalculator,
@@ -1778,7 +1799,7 @@ def _handle_cvss(args):
         print("=" * 40)
 
 
-def _handle_iac(args):
+def _handle_iac(args: argparse.Namespace) -> None:
     """Handle IaC scanning command (M13)."""
     from scripts.static_analysis.iac_analyzer import IaCAnalyzer
     import json
@@ -1820,7 +1841,7 @@ def _handle_iac(args):
             print(f"  - [{finding.severity.upper()}] {finding.title} en {finding.file}")
 
 
-def _handle_oob(args):
+def _handle_oob(args: argparse.Namespace) -> None:
     """Handle OOB server command (M11)."""
     from scripts.core.oob import OOBServer
     import json
@@ -1865,7 +1886,7 @@ def _handle_oob(args):
     print(f"\n[+] Total callbacks recibidos: {len(callbacks)}")
 
 
-def _handle_sca(args):
+def _handle_sca(args: argparse.Namespace) -> None:
     """Handle SCA scanning command (M12)."""
     from scripts.sca.sbom import SBOMGenerator, parse_requirements
     from scripts.sca.osv_client import OSVClient
@@ -1914,7 +1935,7 @@ def _handle_sca(args):
         print(f"    [{adv.severity.upper()}] {item.package}@{item.version} {adv.advisory_id} -> fix: {adv.fixed}")
 
 
-def _handle_verify_evidence(args):
+def _handle_verify_evidence(args: argparse.Namespace) -> Any:
     """Handle verify-evidence command (M19)."""
     from scripts.core.evidence_chain import EvidenceChain
     import json
@@ -1951,7 +1972,7 @@ def _handle_verify_evidence(args):
     return 0 if result.valid else 1
 
 
-def _handle_threat_model(args):
+def _handle_threat_model(args: argparse.Namespace) -> None:
     """Handle threat-model command (M20)."""
     from scripts.threat_model.stride import StrideAnalyzer
     import json
@@ -1999,7 +2020,7 @@ def _handle_threat_model(args):
         print(f"\n[+] Reporte guardado en {report_path}")
 
 
-def _handle_owasp_coverage(args):
+def _handle_owasp_coverage(args: argparse.Namespace) -> Any:
     """Handle owasp-coverage command (M17)."""
     from scripts.core.owasp_mapper import OwaspMapper
     import json
@@ -2028,7 +2049,7 @@ def _handle_owasp_coverage(args):
     mapper = OwaspMapper()
 
     # Enriquecer findings
-    enriched = mapper.enrich_findings_list(findings)
+    enriched = mapper.enrich_findings_list(cast(list[dict[str, Any]], findings))
 
     # Generar resumen de coverage
     summary = mapper.get_coverage_summary(enriched)
@@ -2082,7 +2103,7 @@ def _handle_owasp_coverage(args):
     return 0
 
 
-def _handle_js_harvest(args):
+def _handle_js_harvest(args: argparse.Namespace) -> Any:
     """Handle js-harvest command (M18)."""
     from scripts.pentesting.js_harvest import JSHarvester
     from pathlib import Path
@@ -2145,7 +2166,7 @@ def _handle_js_harvest(args):
     return 0
 
 
-def _handle_dom_verify(args):
+def _handle_dom_verify(args: argparse.Namespace) -> Any:
     """Handle dom-verify command (M14)."""
     from scripts.pentesting.dom_verify import DOMVerifier, PLAYWRIGHT_AVAILABLE
     import json
@@ -2188,7 +2209,7 @@ def _handle_dom_verify(args):
     return 0 if result.status == "CONFIRMED" else 1
 
 
-def _handle_purple_loop(args):
+def _handle_purple_loop(args: argparse.Namespace) -> Any:
     """Handle purple-loop command - Red->Blue->Red cycle."""
     from scripts.integrations.purple_team import PurpleTeamLoop
     import json
@@ -2215,9 +2236,9 @@ def _handle_purple_loop(args):
     loop = PurpleTeamLoop()
 
     if args.iterative:
-        result = loop.run_iterative_cycle(findings)
+        result = loop.run_iterative_cycle(cast(list[dict[str, Any]], findings))
     else:
-        result = loop.run_cycle(findings)
+        result = loop.run_cycle(cast(list[dict[str, Any]], findings))
 
     if args.json:
         print(json.dumps(result.to_dict(), indent=2, ensure_ascii=False))
@@ -2262,7 +2283,7 @@ def _handle_purple_loop(args):
     return 0
 
 
-def _handle_scan_diff(args):
+def _handle_scan_diff(args: argparse.Namespace) -> Any:
     """Handle scan-diff command - compare two scan reports."""
     from scripts.core.scan_diff import ScanDiffer
     import json
@@ -2315,7 +2336,7 @@ def _handle_scan_diff(args):
     return 0
 
 
-def _handle_plugins(args):
+def _handle_plugins(args: argparse.Namespace) -> Any:
     """Handle plugins command - manage custom rule plugins."""
     from scripts.core.plugins import PluginManager, create_example_plugin
     import json
@@ -2346,7 +2367,7 @@ def _handle_plugins(args):
     return 2
 
 
-def _handle_compliance(args):
+def _handle_compliance(args: argparse.Namespace) -> Any:
     """Handle compliance command - generate compliance reports."""
     from scripts.reporting.compliance import ComplianceReporter
     import json
@@ -2373,7 +2394,7 @@ def _handle_compliance(args):
     reporter = ComplianceReporter()
 
     if args.standard == "all":
-        reports = reporter.generate_all_standards(findings)
+        reports = reporter.generate_all_standards(cast(list[dict[str, Any]], findings))
         if args.json:
             output = {std: r.to_dict() for std, r in reports.items()}
             print(json.dumps(output, indent=2, ensure_ascii=False))
@@ -2394,7 +2415,7 @@ def _handle_compliance(args):
                     json.dump(report.to_dict(), f, indent=2, ensure_ascii=False)
             print(f"\n[+] Reportes guardados en {args.output}")
     else:
-        report = reporter.generate_report(findings, args.standard)
+        report = reporter.generate_report(cast(list[dict[str, Any]], findings), args.standard)
         if args.json:
             print(json.dumps(report.to_dict(), indent=2, ensure_ascii=False))
         else:
@@ -2418,7 +2439,7 @@ def _handle_compliance(args):
     return 0
 
 
-def _handle_threat_intel(args):
+def _handle_threat_intel(args: argparse.Namespace) -> Any:
     """Handle threat-intel command - prioritize findings with CISA KEV."""
     from scripts.core.threat_intel import ThreatIntel
     import json
@@ -2443,7 +2464,7 @@ def _handle_threat_intel(args):
         findings = []
 
     ti = ThreatIntel(kev_file=args.kev_file, online=args.online)
-    prioritized = ti.prioritize_findings(findings)
+    prioritized = ti.prioritize_findings(cast(list[dict[str, Any]], findings))
 
     if args.json:
         output = {
@@ -2492,7 +2513,7 @@ def _handle_threat_intel(args):
     return 0
 
 
-def _handle_pi_scan(args):
+def _handle_pi_scan(args: argparse.Namespace) -> Any:
     """Handle pi-scan command - detect prompt injection in source code."""
     from scripts.ai_defense.prompt_injection_scanner import PromptInjectionScanner
     from pathlib import Path
@@ -2545,14 +2566,14 @@ def _handle_pi_scan(args):
     if args.output:
         args.output.mkdir(parents=True, exist_ok=True)
         path = args.output / "pi-scan.json"
-        with open(path, "w", encoding="utf-8") as f:
-            json.dump(result.to_dict(), f, indent=2, ensure_ascii=False)
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(result.to_dict(), fh, indent=2, ensure_ascii=False)
         print(f"\n[+] Reporte guardado en {path}")
 
     return 0 if len(result.findings) == 0 else 1
 
 
-def _handle_git_secrets(args):
+def _handle_git_secrets(args: argparse.Namespace) -> Any:
     """Handle git-secrets command - scan git history for secrets."""
     from scripts.core.git_secrets import GitSecretsScanner
     import json
@@ -2604,14 +2625,14 @@ def _handle_git_secrets(args):
     if args.output:
         args.output.mkdir(parents=True, exist_ok=True)
         path = args.output / "git-secrets.json"
-        with open(path, "w", encoding="utf-8") as f:
-            json.dump(result.to_dict(), f, indent=2, ensure_ascii=False)
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(result.to_dict(), fh, indent=2, ensure_ascii=False)
         print(f"\n[+] Reporte guardado en {path}")
 
     return 0 if len(result.findings) == 0 else 1
 
 
-def _handle_openapi_scan(args):
+def _handle_openapi_scan(args: argparse.Namespace) -> Any:
     """Handle openapi-scan command - analyze OpenAPI/Swagger specs."""
     from scripts.static_analysis.openapi_analyzer import OpenAPIAnalyzer
     from pathlib import Path
@@ -2681,15 +2702,15 @@ def _handle_openapi_scan(args):
             data = output
         else:
             data = result.to_dict()
-        with open(path, "w", encoding="utf-8") as f:
-            json.dump(data, f, indent=2, ensure_ascii=False)
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(data, fh, indent=2, ensure_ascii=False)
         print(f"\n[+] Reporte guardado en {path}")
 
     total_f = len(all_findings) if target.is_dir() else len(result.findings)
     return 0 if total_f == 0 else 1
 
 
-def _handle_ai_defense(args):
+def _handle_ai_defense(args: argparse.Namespace) -> None:
     """Handle AI defense command - Detect adversarial AI attack patterns."""
     from scripts.ai_defense.ai_detection import (
         AIDetectionEngine,
@@ -2800,7 +2821,7 @@ def _handle_ai_defense(args):
         monitor = create_ai_monitor(block_severity=block_severity)
 
         # Register alert callback
-        def alert_callback(alert):
+        def alert_callback(alert: Any) -> None:
             print(f"\n[!] ALERTA: {alert.detection.pattern.name}")
             print(f"  Severidad: {alert.severity.value}")
             print(f"  Acción: {alert.action}")
@@ -2850,7 +2871,9 @@ def _handle_ai_defense(args):
     print("  --output DIR             Directorio de salida")
 
 
-def _generate_poc(finding, output_path, language="python", target_override=None):
+def _generate_poc(
+    finding: Any, output_path: Any, language: str = "python", target_override: Optional[Any] = None
+) -> None:
     """Generate a Proof of Concept for a finding."""
     target = target_override or finding.get("target", "http://example.com")
     vuln_type = finding.get("type", finding.get("vulnerability_type", "unknown"))
