@@ -4,7 +4,7 @@ Prioritizes Bug Bounty findings based on multiple factors.
 """
 
 from dataclasses import dataclass
-from typing import Dict, List, Optional, Any
+from typing import Dict, List, Optional, Any, cast
 
 
 @dataclass
@@ -244,7 +244,7 @@ class FindingPrioritizer:
         # Try to get from impact field
         impact = finding.get("impact", "").lower()
         if impact:
-            return impact
+            return cast(str, impact)
 
         # Default based on severity
         severity = finding.get("severity", "medium").lower()

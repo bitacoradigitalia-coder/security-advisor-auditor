@@ -5,7 +5,7 @@ Integrates with various Bug Bounty platforms (HackerOne, Bugcrowd, etc.).
 
 import os
 from dataclasses import dataclass
-from typing import Dict, List, Optional, Any
+from typing import Dict, List, Optional, Any, cast
 import requests
 
 
@@ -109,8 +109,8 @@ class BasePlatformIntegration:
         self,
         method: str,
         endpoint: str,
-        data: Optional[Dict] = None,
-        params: Optional[Dict] = None,
+        data: Optional[Dict[str, Any]] = None,
+        params: Optional[Dict[str, Any]] = None,
     ) -> Optional[requests.Response]:
         """
         Make an authenticated request to the platform API.
@@ -261,7 +261,7 @@ class HackerOneIntegration(BasePlatformIntegration):
         response = self._make_request("GET", f"/programs/{program_handle}")
 
         if response and response.status_code == 200:
-            return response.json()
+            return cast(dict[str, Any] | None, response.json())
 
         return None
 
@@ -276,7 +276,7 @@ class HackerOneIntegration(BasePlatformIntegration):
 
         if response and response.status_code == 200:
             data = response.json()
-            return data.get("programs", [])
+            return cast(list[dict[str, Any]], data.get("programs", []))
 
         return []
 
@@ -301,7 +301,7 @@ class HackerOneIntegration(BasePlatformIntegration):
 
         if response:
             if response.status_code == 201:
-                return response.json()
+                return cast(dict[str, Any], response.json())
             elif response.status_code == 400:
                 error_data = response.json()
                 raise ValueError(f"Invalid report: {error_data.get('message', 'Unknown error')}")
@@ -433,7 +433,7 @@ class HackerOneIntegration(BasePlatformIntegration):
         response = self._make_request("GET", f"/reports/{report_id}")
 
         if response and response.status_code == 200:
-            return response.json()
+            return cast(dict[str, Any] | None, response.json())
 
         return None
 
@@ -469,7 +469,7 @@ class HackerOneIntegration(BasePlatformIntegration):
 
         if response and response.status_code == 200:
             data = response.json()
-            return data.get("reports", [])
+            return cast(list[dict[str, Any]], data.get("reports", []))
 
         return []
 
@@ -483,7 +483,7 @@ class HackerOneIntegration(BasePlatformIntegration):
         response = self._make_request("GET", "/me")
 
         if response and response.status_code == 200:
-            return response.json()
+            return cast(dict[str, Any] | None, response.json())
 
         return None
 
@@ -560,7 +560,7 @@ class BugcrowdIntegration(BasePlatformIntegration):
         response = self._make_request("GET", f"/programs/{program_id}")
 
         if response and response.status_code == 200:
-            return response.json()
+            return cast(dict[str, Any] | None, response.json())
 
         return None
 
@@ -575,7 +575,7 @@ class BugcrowdIntegration(BasePlatformIntegration):
 
         if response and response.status_code == 200:
             data = response.json()
-            return data.get("programs", [])
+            return cast(list[dict[str, Any]], data.get("programs", []))
 
         return []
 
@@ -597,7 +597,7 @@ class BugcrowdIntegration(BasePlatformIntegration):
 
         if response:
             if response.status_code == 201:
-                return response.json()
+                return cast(dict[str, Any], response.json())
             elif response.status_code == 400:
                 error_data = response.json()
                 raise ValueError(f"Invalid report: {error_data.get('error', 'Unknown error')}")
@@ -703,7 +703,7 @@ class BugcrowdIntegration(BasePlatformIntegration):
         response = self._make_request("GET", f"/submissions/{submission_id}")
 
         if response and response.status_code == 200:
-            return response.json()
+            return cast(dict[str, Any] | None, response.json())
 
         return None
 
@@ -724,7 +724,7 @@ class BugcrowdIntegration(BasePlatformIntegration):
 
         if response and response.status_code == 200:
             data = response.json()
-            return data.get("submissions", [])
+            return cast(list[dict[str, Any]], data.get("submissions", []))
 
         return []
 
@@ -738,7 +738,7 @@ class BugcrowdIntegration(BasePlatformIntegration):
         response = self._make_request("GET", "/me")
 
         if response and response.status_code == 200:
-            return response.json()
+            return cast(dict[str, Any] | None, response.json())
 
         return None
 

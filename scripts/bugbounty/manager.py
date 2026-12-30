@@ -353,7 +353,7 @@ class BugBountyManager:
         platform: str = "generic",
         platform_handle: str = "",
         api_token: str = "",
-        **kwargs,
+        **kwargs: Any,
     ) -> BugBountyProgram:
         """
         Add a new Bug Bounty program.
@@ -388,7 +388,7 @@ class BugBountyManager:
 
         return program
 
-    def update_program(self, name: str, **kwargs) -> bool:
+    def update_program(self, name: str, **kwargs: Any) -> bool:
         """
         Update an existing Bug Bounty program.
 
@@ -452,7 +452,7 @@ class BugBountyManager:
     # Finding Management
     # ========================================================================
 
-    def add_finding(self, program: str, finding: Dict[str, Any], **kwargs) -> Optional[BugBountyFinding]:
+    def add_finding(self, program: str, finding: Dict[str, Any], **kwargs: Any) -> Optional[BugBountyFinding]:
         """
         Add a new finding to a Bug Bounty program.
 
@@ -548,7 +548,7 @@ class BugBountyManager:
 
         return data
 
-    def update_finding(self, finding_id: str, **kwargs) -> bool:
+    def update_finding(self, finding_id: str, **kwargs: Any) -> bool:
         """
         Update an existing finding.
 
@@ -1013,7 +1013,7 @@ class BugBountyManager:
         Returns:
             Dictionary with statistics
         """
-        stats = {
+        stats: Dict[str, Any] = {
             "total_programs": len(self._programs),
             "total_findings": len(self._findings),
             "programs": {},
