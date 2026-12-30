@@ -246,7 +246,7 @@ STRIDE_HEURISTICS: Dict[str, List[Dict[str, str]]] = {
 }
 
 # Mapeo de checks a su disponibilidad en el escaner
-CHECK_AVAILABILITY: Dict[str, Dict[str, str]] = {
+CHECK_AVAILABILITY: Dict[str, Dict[str, Any]] = {
     "sql_injection": {
         "available": True,
         "module": "static_analysis",
@@ -557,24 +557,24 @@ class StrideAnalyzer:
             evidence_files: List[str] = []
             patterns = pattern_info["patterns"]
 
-            for fp, content in all_content.items():
+            for fp_str, content in all_content.items():
                 # Verificar si el archivo coincide con los files del componente
                 file_match = False
                 for file_pattern in pattern_info["files"]:
                     if "*" in file_pattern:
                         import fnmatch
 
-                        if fnmatch.fnmatch(Path(fp).name, file_pattern):
+                        if fnmatch.fnmatch(Path(fp_str).name, file_pattern):
                             file_match = True
                             break
-                    elif Path(fp).name == file_pattern or file_pattern in fp:
+                    elif Path(fp_str).name == file_pattern or file_pattern in fp_str:
                         file_match = True
                         break
 
                 # Para cicd y container, los files son patrones especiales
-                if comp_type == "cicd" and ".github/workflows" in fp:
+                if comp_type == "cicd" and ".github/workflows" in fp_str:
                     file_match = True
-                if comp_type == "container" and ("Dockerfile" in fp or fp.endswith((".yml", ".yaml", ".tf"))):
+                if comp_type == "container" and ("Dockerfile" in fp_str or fp_str.endswith((".yml", ".yaml", ".tf"))):
                     file_match = True
 
                 if not file_match and not patterns:
@@ -584,10 +584,10 @@ class StrideAnalyzer:
                 if patterns:
                     for pat in patterns:
                         if re.search(pat, content, re.IGNORECASE):
-                            evidence_files.append(fp)
+                            evidence_files.append(fp_str)
                             break
                 elif file_match:
-                    evidence_files.append(fp)
+                    evidence_files.append(fp_str)
 
             if evidence_files:
                 confidence = "high" if len(evidence_files) >= 2 else "medium"
