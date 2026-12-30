@@ -12,7 +12,7 @@ Features:
 
 import requests
 from dataclasses import dataclass
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Any, Optional, cast
 import logging
 
 # Setup logging
@@ -52,7 +52,7 @@ class WAFRule:
     priority: Optional[int] = None
 
     def to_dict(self) -> Dict[str, Any]:
-        result = {"action": self.action, "description": self.description}
+        result: Dict[str, Any] = {"action": self.action, "description": self.description}
         if self.rule_id:
             result["id"] = self.rule_id
         if self.filter_id:
@@ -76,7 +76,7 @@ class WAFFilter:
     paused: bool = False
 
     def to_dict(self) -> Dict[str, Any]:
-        result = {"expression": self.expression, "description": self.description}
+        result: Dict[str, Any] = {"expression": self.expression, "description": self.description}
         if self.filter_id:
             result["id"] = self.filter_id
         if self.paused:
@@ -96,7 +96,7 @@ class FirewallRule:
     priority: Optional[int] = None
 
     def to_dict(self) -> Dict[str, Any]:
-        result = {"action": self.action, "description": self.description}
+        result: Dict[str, Any] = {"action": self.action, "description": self.description}
         if self.rule_id:
             result["id"] = self.rule_id
         if self.filter_id:
@@ -189,7 +189,7 @@ class CloudflareWAFIntegration:
             if not result.get("success", False):
                 logger.error(f"Cloudflare API error: {result.get('errors')}")
 
-            return result
+            return cast(dict[str, Any], result)
 
         except requests.exceptions.RequestException as e:
             logger.error(f"Cloudflare API request failed: {e}")
@@ -218,12 +218,12 @@ class CloudflareWAFIntegration:
             '(http.request.body.raw contains "system prompt" or http.request.body.raw contains "extract data")'
         )
 
-        data = {"expression": expression, "description": description, "paused": False}
+        data: Dict[str, Any] = {"expression": expression, "description": description, "paused": False}
 
         result = self._make_request("POST", f"accounts/{self.config.account_id}/rules/filters", data=data)
 
         if result.get("success"):
-            return result["result"]["id"]
+            return cast(str | None, result["result"]["id"])
         return None
 
     def create_ai_threat_rule(
@@ -250,7 +250,7 @@ class CloudflareWAFIntegration:
             if not filter_id:
                 return None
 
-        data = {
+        data: Dict[str, Any] = {
             "action": action,
             "filter": {"id": filter_id},
             "description": description,
@@ -262,7 +262,7 @@ class CloudflareWAFIntegration:
         result = self._make_request("POST", f"accounts/{self.config.account_id}/rules", data=data)
 
         if result.get("success"):
-            return result["result"]["id"]
+            return cast(str | None, result["result"]["id"])
         return None
 
     def block_ip(self, ip_address: str, description: str = "AI threat detected") -> bool:
@@ -280,7 +280,7 @@ class CloudflareWAFIntegration:
             logger.error("Zone ID is required to block IPs")
             return False
 
-        data = {
+        data: Dict[str, Any] = {
             "mode": "block",
             "configuration": {"target": "ip", "value": ip_address},
             "notes": description,
@@ -293,7 +293,7 @@ class CloudflareWAFIntegration:
             zone_required=True,
         )
 
-        return result.get("success", False)
+        return cast(bool, result.get("success", False))
 
     def challenge_ip(self, ip_address: str, description: str = "Suspicious activity") -> bool:
         """
@@ -309,7 +309,7 @@ class CloudflareWAFIntegration:
         if not self.config.zone_id:
             return False
 
-        data = {
+        data: Dict[str, Any] = {
             "mode": "challenge",
             "configuration": {"target": "ip", "value": ip_address},
             "notes": description,
@@ -322,7 +322,7 @@ class CloudflareWAFIntegration:
             zone_required=True,
         )
 
-        return result.get("success", False)
+        return cast(bool, result.get("success", False))
 
     def unblock_ip(self, ip_address: str) -> bool:
         """
@@ -353,7 +353,7 @@ class CloudflareWAFIntegration:
                     f"zones/{self.config.zone_id}/firewall/rules/{rule['id']}",
                     zone_required=True,
                 )
-                return delete_result.get("success", False)
+                return cast(bool, delete_result.get("success", False))
 
         return False
 
@@ -379,7 +379,7 @@ class CloudflareWAFIntegration:
         if not self.config.zone_id:
             return None
 
-        data = {
+        data: Dict[str, Any] = {
             "action": action,
             "rate": rate,
             "period": period,
@@ -395,7 +395,7 @@ class CloudflareWAFIntegration:
         )
 
         if result.get("success"):
-            return result["result"]["id"]
+            return cast(str | None, result["result"]["id"])
         return None
 
     def create_custom_rule(
@@ -418,7 +418,7 @@ class CloudflareWAFIntegration:
         if not self.config.zone_id:
             return None
 
-        data = {
+        data: Dict[str, Any] = {
             "action": action,
             "expression": expression,
             "description": description,
@@ -433,7 +433,7 @@ class CloudflareWAFIntegration:
         )
 
         if result.get("success"):
-            return result["result"]["id"]
+            return cast(str | None, result["result"]["id"])
         return None
 
     def list_waf_rules(self) -> List[Dict[str, Any]]:
@@ -441,7 +441,7 @@ class CloudflareWAFIntegration:
         result = self._make_request("GET", f"accounts/{self.config.account_id}/rules")
 
         if result.get("success"):
-            return result.get("result", [])
+            return cast(list[dict[str, Any]], result.get("result", []))
         return []
 
     def list_firewall_rules(self) -> List[Dict[str, Any]]:
@@ -452,7 +452,7 @@ class CloudflareWAFIntegration:
         result = self._make_request("GET", f"zones/{self.config.zone_id}/firewall/rules", zone_required=True)
 
         if result.get("success"):
-            return result.get("result", [])
+            return cast(list[dict[str, Any]], result.get("result", []))
         return []
 
     def get_rule(self, rule_id: str, rule_type: str = "waf") -> Optional[Dict[str, Any]]:
@@ -502,7 +502,7 @@ class CloudflareWAFIntegration:
         Returns:
             True if successful
         """
-        data = {}
+        data: Dict[str, Any] = {}
         if action:
             data["action"] = action
         if description:
@@ -525,7 +525,7 @@ class CloudflareWAFIntegration:
                 zone_required=True,
             )
 
-        return result.get("success", False)
+        return cast(bool, result.get("success", False))
 
     def delete_rule(self, rule_id: str, rule_type: str = "waf") -> bool:
         """
@@ -549,7 +549,7 @@ class CloudflareWAFIntegration:
                 zone_required=True,
             )
 
-        return result.get("success", False)
+        return cast(bool, result.get("success", False))
 
     def get_threat_analytics(self, start_time: Optional[str] = None, end_time: Optional[str] = None) -> Dict[str, Any]:
         """
@@ -565,7 +565,7 @@ class CloudflareWAFIntegration:
         if not self.config.zone_id:
             return {}
 
-        params = {}
+        params: Dict[str, Any] = {}
         if start_time:
             params["since"] = start_time
         if end_time:
@@ -579,7 +579,7 @@ class CloudflareWAFIntegration:
         )
 
         if result.get("success"):
-            return result.get("result", {})
+            return cast(dict[str, Any], result.get("result", {}))
         return {}
 
     def get_firewall_events(
@@ -602,7 +602,7 @@ class CloudflareWAFIntegration:
         if not self.config.zone_id:
             return []
 
-        params = {"limit": limit}
+        params: Dict[str, Any] = {"limit": limit}
         if start_time:
             params["since"] = start_time
         if end_time:
@@ -616,7 +616,7 @@ class CloudflareWAFIntegration:
         )
 
         if result.get("success"):
-            return result.get("result", [])
+            return cast(list[dict[str, Any]], result.get("result", []))
         return []
 
     def create_ai_defense_setup(self) -> Dict[str, Any]:
@@ -631,7 +631,7 @@ class CloudflareWAFIntegration:
         Returns:
             Dictionary with created rule IDs
         """
-        results = {
+        results: Dict[str, Any] = {
             "ai_threat_filter": None,
             "ai_threat_rule": None,
             "rate_limit_rule": None,

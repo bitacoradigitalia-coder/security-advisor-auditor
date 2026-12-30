@@ -11,7 +11,7 @@ Features:
 
 import requests
 from dataclasses import dataclass, field
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Any, Optional, cast
 import logging
 
 # Setup logging
@@ -150,7 +150,7 @@ class HermesAgentIntegration:
             )
 
             response.raise_for_status()
-            return response.json()
+            return cast(dict[str, Any], response.json())
 
         except requests.exceptions.RequestException as e:
             logger.error(f"Hermes API request failed: {e}")
@@ -290,7 +290,7 @@ class HermesAgentIntegration:
         """List all active tasks"""
         result = self._make_request("GET", "api/tasks")
         if result.get("status") == "success":
-            return result.get("data", [])
+            return cast(list[dict[str, Any]], result.get("data", []))
         return []
 
     def cancel_task(self, task_id: str) -> HermesResponse:
@@ -362,7 +362,7 @@ class HermesAgentIntegration:
             {"type": "schedule", "interval": "1m", "description": "Periodic scan"},
         ]
 
-        actions = [
+        actions: list[dict[str, Any]] = [
             {
                 "type": "ai_threat_detection",
                 "description": "Analyze request for AI threats",
