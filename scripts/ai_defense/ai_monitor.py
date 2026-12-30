@@ -122,7 +122,7 @@ class AIRequestMonitor:
         if log_file:
             self._setup_file_logging(log_file)
 
-    def _setup_file_logging(self, log_file: str):
+    def _setup_file_logging(self, log_file: str) -> None:
         """Setup file logging"""
         file_handler = logging.FileHandler(log_file)
         file_handler.setLevel(logging.INFO)
@@ -222,7 +222,7 @@ class AIRequestMonitor:
         }
         return order.get(severity, 5)
 
-    def _log_request(self, log_entry: AIRequestLog):
+    def _log_request(self, log_entry: AIRequestLog) -> None:
         """Log the request"""
         if log_entry.is_blocked:
             logger.warning(
@@ -254,7 +254,7 @@ class AIRequestMonitor:
 
         return alert
 
-    def _trigger_alert_callbacks(self, alert: AIThreatAlert):
+    def _trigger_alert_callbacks(self, alert: AIThreatAlert) -> None:
         """Trigger all registered alert callbacks"""
         for callback in self._alert_callbacks:
             try:
@@ -262,7 +262,7 @@ class AIRequestMonitor:
             except Exception as e:
                 logger.error(f"Error in alert callback: {e}")
 
-    def on_alert(self, callback: Callable[[AIThreatAlert], None]):
+    def on_alert(self, callback: Callable[[AIThreatAlert], None]) -> None:
         """Register a callback for alerts"""
         self._alert_callbacks.append(callback)
 
@@ -288,7 +288,7 @@ class AIRequestMonitor:
         """Get recent alerts"""
         return self.alerts[-limit:]
 
-    def export_to_json(self, output_path: str):
+    def export_to_json(self, output_path: str) -> None:
         """Export logs to JSON file"""
         data = {
             "requests": [r.to_dict() for r in self.requests_logged],
@@ -299,7 +299,7 @@ class AIRequestMonitor:
         with open(output_path, "w") as f:
             json.dump(data, f, indent=2, default=str)
 
-    def clear_logs(self):
+    def clear_logs(self) -> None:
         """Clear all logs and alerts"""
         self.requests_logged.clear()
         self.alerts.clear()

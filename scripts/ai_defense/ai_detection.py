@@ -99,10 +99,10 @@ class AIDetectionEngine:
             print(f"Threat: {result.pattern.name}, Severity: {result.pattern.severity.value}")
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         """Initialize with default threat patterns"""
         self.patterns: List[AIThreatPattern] = self._load_default_patterns()
-        self._compiled_patterns = None
+        self._compiled_patterns: Optional[List[tuple[AIThreatPattern, re.Pattern[str]]]] = None
         self._compile_patterns()
 
     def _load_default_patterns(self) -> List[AIThreatPattern]:
@@ -274,13 +274,13 @@ class AIDetectionEngine:
             ),
         ]
 
-    def _compile_patterns(self):
+    def _compile_patterns(self) -> None:
         """Compile regex patterns for efficiency"""
         self._compiled_patterns = [
             (pattern, re.compile(pattern.regex_pattern, re.IGNORECASE | re.DOTALL)) for pattern in self.patterns
         ]
 
-    def add_pattern(self, pattern: AIThreatPattern):
+    def add_pattern(self, pattern: AIThreatPattern) -> None:
         """Add a custom detection pattern"""
         self.patterns.append(pattern)
         self._compiled_patterns = None
@@ -302,7 +302,7 @@ class AIDetectionEngine:
 
         results = []
 
-        for pattern, compiled_regex in self._compiled_patterns:
+        for pattern, compiled_regex in self._compiled_patterns or []:
             for match in compiled_regex.finditer(text):
                 matched_text = match.group(0)
 
@@ -360,18 +360,19 @@ class AIDetectionEngine:
         """Detect threats in multiple texts"""
         return {text: self.detect(text) for text in texts}
 
-    def get_threat_stats(self, results: List[AIDetectionResult]) -> Dict[str, int]:
+    def get_threat_stats(self, results: List[AIDetectionResult]) -> Dict[str, Any]:
         """Get statistics from detection results"""
-        stats = {"total_detections": len(results), "by_type": {}, "by_severity": {}}
+        by_type: Dict[str, int] = {}
+        by_severity: Dict[str, int] = {}
 
         for result in results:
             threat_type = result.pattern.threat_type.value
             severity = result.pattern.severity.value
 
-            stats["by_type"][threat_type] = stats["by_type"].get(threat_type, 0) + 1
-            stats["by_severity"][severity] = stats["by_severity"].get(severity, 0) + 1
+            by_type[threat_type] = by_type.get(threat_type, 0) + 1
+            by_severity[severity] = by_severity.get(severity, 0) + 1
 
-        return stats
+        return {"total_detections": len(results), "by_type": by_type, "by_severity": by_severity}
 
     def get_patterns_by_type(self, threat_type: AIThreatType) -> List[AIThreatPattern]:
         """Get all patterns of a specific type"""
