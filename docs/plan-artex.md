@@ -123,13 +123,12 @@ de tools en `scripts/mcp/registry.py`).
 
 ### Fase 12 — Calidad global
 
-**Estado**: implementada con enfoque hibrido (`.mypy.ini`): strict completo
-en los paquetes ARTEX (`core`, `graph`, `gates`, `traffic`, `engine`, `mcp`,
-`webui`) y en los modulos ARTEX nuevos de `static_analysis` y
-`pentesting/advanced`. El legacy (`security_auditor`, `audit.py`,
-analisis legacy de static_analysis/pentesting) queda con overrides
-`ignore_errors` documentados en `.mypy.ini` para su migration gradual.
-`PostgresGraphDB` hereda de `GraphDB` (factory con tipo unico).
+**Estado**: COMPLETADA — mypy `strict` global en todo `scripts/`
+(144 archivos, 0 errores con mypy 1.10 y latest). `.mypy.ini` usa
+`files = scripts` sin overrides legacy: la migration por paquetes
+(notifications, sca, reporting, ai_defense, integrations, bugbounty,
+threat_model, static_analysis, audit.py, pentesting, security_auditor)
+quedó completada. `types-PyYAML` añadido al hook pre-commit y CI.
 
 - **Objetivo**: extender mypy `strict` a todo `scripts/` y mantener los
   benchmarks de precisión en CI.
@@ -138,7 +137,7 @@ analisis legacy de static_analysis/pentesting) queda con overrides
     (70 archivos, mypy 1.10 y latest)
   - [x] Benchmark de precision/recall ejecutado en CI con umbrales
     versionados (A15)
-  - [ ] Migration del legacy a strict (deuda documentada, separada)
+  - [x] Migration del legacy a strict completada (strict global)
 
 ## Progreso de validacion real (auto-guardado CI)
 

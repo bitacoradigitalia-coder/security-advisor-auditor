@@ -1,8 +1,10 @@
 """Dependency discovery only: never install, run scanners, or send private code."""
 
+from typing import Any, Dict, List
+
 import shutil
 
-TOOL_PURPOSES = {
+TOOL_PURPOSES: Dict[str, Any] = {
     "git": "Identificación de commit (rev-parse local, si disponible)",
     "rg": "Búsqueda dirigida para revisión del agente",
     "semgrep": "Análisis estático con reglas locales revisadas",
@@ -12,7 +14,7 @@ TOOL_PURPOSES = {
 }
 
 
-def capabilities():
+def capabilities() -> List[Dict[str, Any]]:
     result = [
         {
             "name": "python-ast",
@@ -31,7 +33,7 @@ def capabilities():
     return result
 
 
-def plans():
+def plans() -> Dict[str, Any]:
     """Plans need version/flag validation before use; never passed to a shell here."""
     return {
         "tools": capabilities(),

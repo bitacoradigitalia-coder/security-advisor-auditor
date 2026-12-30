@@ -1,5 +1,7 @@
 """Bounded reads and portable path validation. No target code is executed."""
 
+from typing import Any, List
+
 import os
 from pathlib import Path
 import re
@@ -27,13 +29,13 @@ RESERVED = {"CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"} | {
 }
 
 
-def is_link(path):
+def is_link(path: Any) -> Any:
     """Reject symlinks and Windows junctions/reparse points, including broken links."""
     s = Path(path).lstat()
     return stat.S_ISLNK(s.st_mode) or bool(getattr(s, "st_file_attributes", 0) & 0x400)
 
 
-def no_links(path):
+def no_links(path: Any) -> Any:
     path = Path(os.path.abspath(Path(path).expanduser()))
     for item in (path, *path.parents):
         if os.path.lexists(item) and is_link(item):
@@ -41,7 +43,7 @@ def no_links(path):
     return path
 
 
-def relative_name(name):
+def relative_name(name: Any) -> Any:
     """Validate names on every OS, not only the current OS."""
     if not isinstance(name, str) or not name or len(name) > 240:
         raise ValueError("Nombre de archivo inválido")
@@ -53,7 +55,7 @@ def relative_name(name):
     return Path(*parts)
 
 
-def read_bounded(path, limit):
+def read_bounded(path: Any, limit: Any) -> Any:
     path = no_links(path)
     s = path.stat()
     if not stat.S_ISREG(s.st_mode) or s.st_size > limit:
@@ -65,7 +67,14 @@ def read_bounded(path, limit):
     return data
 
 
-def repository_files(root, limitations, max_files=10000, max_entries=50000, max_depth=64, deadline=None):
+def repository_files(
+    root: Any,
+    limitations: Any,
+    max_files: Any = 10000,
+    max_entries: Any = 50000,
+    max_depth: Any = 64,
+    deadline: Any = None,
+) -> Any:
     root = no_links(root)
     if not root.is_dir():
         raise ValueError("El objetivo debe ser un directorio")
@@ -107,12 +116,12 @@ def repository_files(root, limitations, max_files=10000, max_entries=50000, max_
             limitations.append("Directorio no legible: " + folder.relative_to(root).as_posix())
 
 
-def remove_owned_tree(root):
+def remove_owned_tree(root: Any) -> Any:
     """Remove only a previously checked, private staging/owned directory."""
     root = no_links(root)
     if not root.is_dir():
         raise ValueError("Directorio de limpieza inválido")
-    paths = []
+    paths: List[Any] = []
     for folder, dirs, files in os.walk(root, followlinks=False):
         for name in dirs + files:
             p = Path(folder) / name
@@ -129,13 +138,13 @@ def remove_owned_tree(root):
 
 
 def extract_zip(
-    archive,
-    destination,
-    max_total_bytes=50_000_000,
-    max_files=1000,
-    max_file_bytes=2_000_000,
-    max_ratio=100,
-):
+    archive: Any,
+    destination: Any,
+    max_total_bytes: Any = 50000000,
+    max_files: Any = 1000,
+    max_file_bytes: Any = 2000000,
+    max_ratio: Any = 100,
+) -> Any:
     destination = no_links(destination)
     archive = no_links(archive)
     if os.path.lexists(destination):
@@ -148,7 +157,7 @@ def extract_zip(
             raise ValueError("Demasiadas entradas ZIP")
         total = 0
         seen = set()
-        members = []
+        members: List[Any] = []
         for info in infos:
             # ZipInfo normalizes backslashes on Windows and truncates at NUL.
             # Validate the original central-directory name before that normalization.

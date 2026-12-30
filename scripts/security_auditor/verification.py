@@ -1,7 +1,9 @@
 """Evidence-gated state changes. Validation checks structure, not reviewer truth."""
 
+from typing import Any, Dict
+
 STATES = {"CANDIDATE", "PROBABLE", "CONFIRMED", "FALSE_POSITIVE", "NOT_VERIFIED"}
-ALLOWED = {
+ALLOWED: Dict[str, Any] = {
     "CANDIDATE": {"PROBABLE", "FALSE_POSITIVE", "NOT_VERIFIED"},
     "PROBABLE": {"CONFIRMED", "FALSE_POSITIVE", "NOT_VERIFIED"},
     "NOT_VERIFIED": {"PROBABLE", "FALSE_POSITIVE"},
@@ -10,7 +12,7 @@ ALLOWED = {
 }
 
 
-def validate_state(finding):
+def validate_state(finding: Any) -> Any:
     state = finding.get("status")
     if state not in STATES:
         raise ValueError("Estado de hallazgo inválido")
@@ -45,7 +47,7 @@ def validate_state(finding):
         raise ValueError("Explotación requiere prueba ejecutada, autorización y aislamiento")
 
 
-def transition(finding, state, reason):
+def transition(finding: Any, state: Any, reason: Any) -> Any:
     old = finding.get("status", "CANDIDATE")
     if old not in STATES or state not in ALLOWED[old] or not isinstance(reason, str) or not reason.strip():
         raise ValueError("Transición no permitida o motivo ausente")
@@ -71,7 +73,7 @@ def transition(finding, state, reason):
     return finding
 
 
-def enrich_candidate(finding, category=None, analyzer="legacy-static"):
+def enrich_candidate(finding: Any, category: Any = None, analyzer: Any = "legacy-static") -> Any:
     finding.update(
         status="CANDIDATE",
         category=category or finding["cwe"],

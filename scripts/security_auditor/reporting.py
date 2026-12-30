@@ -1,5 +1,7 @@
 """Validated, redacted Markdown/JSON and a bounded remediation prompt."""
 
+from typing import Any, Dict
+
 import json
 from pathlib import Path
 import re
@@ -20,7 +22,7 @@ SEVERITIES = {"critical", "high", "medium", "low", "informational"}
 COVERAGE = {"not_evaluated", "automated_partial", "reviewed", "not_applicable"}
 
 
-def validate_report(data):
+def validate_report(data: Any) -> Any:
     if not isinstance(data, dict) or data.get("schema_version") != "2.0":
         raise ValueError("Formato de informe no válido")
     for key in ("generated_at", "scope", "methodology"):
@@ -141,7 +143,7 @@ def validate_report(data):
     return data
 
 
-def literal(value):
+def literal(value: Any) -> Any:
     """Display untrusted text as literal Markdown without links/HTML/table injection."""
     text = str(value).replace("\r", " ").replace("\n", " ")
     text = "".join(c for c in text if ord(c) >= 32 and ord(c) != 127)
@@ -149,7 +151,7 @@ def literal(value):
     return re.sub(r"([\\`*_\[\]{}#!])", r"\\\1", text)
 
 
-def markdown(data):
+def markdown(data: Any) -> Any:
     validate_report(data)
     d = scrub(data)
     p = d["project"]
@@ -259,12 +261,12 @@ def markdown(data):
     return "\n".join(lines) + "\n"
 
 
-def remediation_prompt(data):
+def remediation_prompt(data: Any) -> Any:
     validate_report(data)
     d = scrub(data)
     confirmed = [f for f in d["findings"] if f["type"] == "confirmed_vulnerability"]
     investigate = [f for f in d["findings"] if f["type"] == "probable_weakness"]
-    context = {
+    context: Dict[str, Any] = {
         "project": d["project"],
         "confirmed": confirmed,
         "investigate": investigate,
@@ -287,7 +289,7 @@ def remediation_prompt(data):
     )
 
 
-def write_outputs(data, destination, target=None):
+def write_outputs(data: Any, destination: Any, target: Any = None) -> Any:
     validate_report(data)
     destination = no_links(destination)
     if target is not None:
@@ -314,7 +316,7 @@ def write_outputs(data, destination, target=None):
     return destination
 
 
-def legacy_report(data):
+def legacy_report(data: Any) -> Any:
     """Explicit export for strict v2.0 schemas; never mutates the enriched input."""
     import copy
 

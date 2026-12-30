@@ -1,5 +1,7 @@
 """Trusted private parser entrypoint, started with -I -B and memory caps."""
 
+from typing import Any, List
+
 import json
 import os
 from pathlib import Path
@@ -7,7 +9,7 @@ import sys
 import time
 
 
-def main():
+def main() -> int:
     memory = int(sys.argv[1])
     if os.name != "nt":
         import resource
@@ -22,7 +24,7 @@ def main():
     if len(payload) > 20_000_000:
         return 2
     data = json.loads(payload)
-    limitations = []
+    limitations: List[Any] = []
     findings = analyze_python(
         data["text"],
         data["name"],

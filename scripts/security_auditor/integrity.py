@@ -1,5 +1,7 @@
 """Full-text integrity anchored to the original Git blob, portable across LF/CRLF."""
 
+from typing import Any
+
 import hashlib
 
 from .safeio import read_bounded
@@ -9,7 +11,7 @@ from .safeio import read_bounded
 CANONICAL_SHA256 = "904d385ea10a960b5b0b383b99471fc3250c0f753ef63a3d5a36f86ebeed928a"
 
 
-def verify_methodology(path):
+def verify_methodology(path: Any) -> Any:
     data = read_bounded(path, 100_000)
     # Only transport representation is normalized. No whitespace trimming,
     # Unicode normalization, heading extraction, or content rewriting.

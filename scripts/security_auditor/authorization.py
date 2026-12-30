@@ -1,9 +1,11 @@
 """Bounded Flask routes and query-shape observations, not policy proofs."""
 
+from typing import Any
+
 import ast
 
 
-def dotted(node):
+def dotted(node: Any) -> Any:
     if isinstance(node, ast.Name):
         return node.id
     if isinstance(node, ast.Attribute):
@@ -13,7 +15,7 @@ def dotted(node):
     return ""
 
 
-def route_model(function, aliases, receivers):
+def route_model(function: Any, aliases: Any, receivers: Any) -> Any:
     decorators = [dotted(d) for d in function.decorator_list]
     routes = [
         d
@@ -32,7 +34,7 @@ def route_model(function, aliases, receivers):
     }
 
 
-def query_call(node):
+def query_call(node: Any) -> Any:
     name = dotted(node.func)
     return ".query." in name and name.rsplit(".", 1)[-1] in (
         "get",
@@ -43,7 +45,7 @@ def query_call(node):
     )
 
 
-def query_scope(node, aliases):
+def query_scope(node: Any, aliases: Any) -> Any:
     """A filter_by keyword shape is evidence about this query, not the entire API."""
     for part in ast.walk(node):
         if isinstance(part, ast.Call) and dotted(part.func).endswith(".filter_by"):
@@ -57,7 +59,7 @@ def query_scope(node, aliases):
     return None
 
 
-def denied(body, aliases):
+def denied(body: Any, aliases: Any) -> Any:
     """Only unconditional termination; unrelated nested branches do not count."""
     for node in body:
         if isinstance(node, ast.Raise):
@@ -74,7 +76,7 @@ def denied(body, aliases):
     return False
 
 
-def owner_guard(test, aliases):
+def owner_guard(test: Any, aliases: Any) -> Any:
     if not isinstance(test, ast.Compare) or len(test.ops) != 1 or not isinstance(test.ops[0], ast.NotEq):
         return None
     a, b = test.left, test.comparators[0]

@@ -1,18 +1,20 @@
 """Validator for this package's deliberately restricted YAML profile (not general YAML)."""
 
+from typing import Any, Dict
+
 import re
 
 from .safeio import no_links, read_bounded, relative_name
 from .integrity import verify_methodology
 
 
-def skill_metadata(root):
+def skill_metadata(root: Any) -> Any:
     root = no_links(root)
     text = read_bounded(root / "SKILL.md", 100_000).decode("utf-8-sig")
     match = re.match(r"\A---\r?\n(.*?)\r?\n---\r?\n", text, re.S)
     if not match:
         raise ValueError("Frontmatter requerido")
-    values = {}
+    values: Dict[str, Any] = {}
     metadata = False
     for line in match[1].splitlines():
         if line == "metadata:":
@@ -38,7 +40,7 @@ def skill_metadata(root):
     return values
 
 
-def validate_skill(root, require_directory_name=False):
+def validate_skill(root: Any, require_directory_name: Any = False) -> Any:
     root = no_links(root)
     values = skill_metadata(root)
     name = values.get("name", "")

@@ -1,5 +1,7 @@
 """Conservative AST/data-flow analysis. Target code is never imported or run."""
 
+from typing import cast, Any, Dict, List
+
 import ast
 import time
 
@@ -14,7 +16,7 @@ from .authorization import (
 from .dataflow import Value, merge, join_environments
 from .verification import enrich_candidate, transition
 
-RULES = {
+RULES: Dict[str, Any] = {
     "jwt-signature": (
         "Firma JWT desactivada explícitamente",
         "CWE-347",
@@ -85,7 +87,7 @@ SHELL_CALLS = {
 }
 
 
-def safe_expression(text):
+def safe_expression(text: Any) -> Any:
     if not isinstance(text, str) or len(text) > 1000:
         return False
     try:
@@ -116,7 +118,9 @@ def safe_expression(text):
 
 
 class Analyzer:
-    def __init__(self, tree, name, limitations, mode, max_call_depth, deadline):
+    def __init__(
+        self: Any, tree: Any, name: Any, limitations: Any, mode: Any, max_call_depth: Any, deadline: Any
+    ) -> None:
         self.tree = tree
         self.name = name
         self.limitations = limitations
@@ -124,19 +128,19 @@ class Analyzer:
         self.max_call_depth = max_call_depth
         self.deadline = deadline
         self.aliases = {}
-        self.receivers = set()
-        self.findings = []
+        self.receivers: set[Any] = set()
+        self.findings: list[Any] = []
         self.function = None
-        self.model = {}
-        self.env = {}
-        self.call_stack = []
-        self.called = set()
+        self.model: dict[str, Any] = {}
+        self.env: dict[str, Any] = {}
+        self.call_stack: list[Any] = []
+        self.called: set[Any] = set()
         self.functions = {n.name: n for n in tree.body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
         self.external_policy = False
-        self.emitted = {}
-        self.globals = {}
+        self.emitted: dict[str, Any] = {}
+        self.globals: dict[str, Any] = {}
         self.opaque_flow = False
-        self.visited_calls = set()
+        self.visited_calls: set[Any] = set()
         for n in tree.body:
             if isinstance(n, ast.Import):
                 for a in n.names:
@@ -159,7 +163,7 @@ class Analyzer:
             for n in tree.body
         )
 
-    def resolve(self, node):
+    def resolve(self: Any, node: Any) -> Any:
         if isinstance(node, ast.Name):
             if node.id in self.env:
                 return ""  # rebinding/shadowing is not an import alias
@@ -170,11 +174,11 @@ class Analyzer:
             return self.resolve(node.value) + "." + node.attr
         return ""
 
-    def check_time(self):
+    def check_time(self: Any) -> Any:
         if time.perf_counter() > self.deadline:
             raise TimeoutError()
 
-    def source(self, node):
+    def source(self: Any, node: Any) -> Any:
         name = self.resolve(node)
         if name.startswith(
             (
@@ -193,7 +197,7 @@ class Analyzer:
             return Value((name,), (name,), False)
         return None
 
-    def value(self, node):
+    def value(self: Any, node: Any) -> Any:
         self.check_time()
         if node is None:
             return Value(unknown=True)
@@ -256,7 +260,15 @@ class Analyzer:
             "unsupported-expression"
         )
 
-    def finding(self, node, category, value, mitigation=None, unresolved=None, context=None):
+    def finding(
+        self: Any,
+        node: Any,
+        category: Any,
+        value: Any,
+        mitigation: Any = None,
+        unresolved: Any = None,
+        context: Any = None,
+    ) -> Any:
         from .engine import candidate
 
         title, cwe, phase, recommendation = RULES[category]
@@ -321,7 +333,7 @@ class Analyzer:
         prior = self.emitted.get(key)
         if prior:
             # A unsafe reachable call must not disappear behind a safe invocation of the same helper.
-            rank = {
+            rank: Dict[str, Any] = {
                 "PROBABLE": 4,
                 "NOT_VERIFIED": 3,
                 "CANDIDATE": 2,
@@ -335,7 +347,7 @@ class Analyzer:
         self.emitted[key] = finding
         return finding
 
-    def call(self, node):
+    def call(self: Any, node: Any) -> Any:
         self.visited_calls.add(node.lineno)
         func = self.resolve(node.func)
         # Values are computed once: nested calls can emit evidence, never run code.
@@ -558,7 +570,7 @@ class Analyzer:
             return Value(v.sources, v.trace, True)
         return Value(unknown=True, trace=((func or "indirect-call") + "(...)",))
 
-    def refine(self, test, env, truth=True):
+    def refine(self: Any, test: Any, env: Any, truth: Any = True) -> Any:
         """Refine only a matching, dominating true branch; never infer by function name."""
         if isinstance(test, ast.UnaryOp) and isinstance(test.op, ast.Not):
             return self.refine(test.operand, env, not truth)
@@ -572,7 +584,7 @@ class Analyzer:
                         isinstance(x, ast.Constant) and isinstance(x.value, (str, int, float)) for x in collection.elts
                     )
                 ):
-                    values = [x.value for x in collection.elts]
+                    values = [cast(ast.Constant, x).value for x in collection.elts]
                     v = env.get(test.left.id, Value(unknown=True))
                     if all(safe_expression(x) for x in values):
                         v = v.control("code-allowlist")
@@ -595,9 +607,9 @@ class Analyzer:
             if p.resolved and base.resolved and not base.sources and not base.unknown and p.base == test.args[0].id:
                 env[test.func.value.id] = p.control("path-confinement")
 
-    def block(self, body):
-        returns = []
-        resource_assignments = {}
+    def block(self: Any, body: Any) -> Any:
+        returns: List[Any] = []
+        resource_assignments: Dict[str, Any] = {}
         for index, n in enumerate(body):
             self.check_time()
             if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
@@ -712,7 +724,7 @@ class Analyzer:
                 self.opaque_flow = previous_opaque
         return merge(*returns) if returns else Value(unknown=True)
 
-    def run_function(self, function, env, model):
+    def run_function(self: Any, function: Any, env: Any, model: Any) -> Any:
         previous = (self.function, self.env, self.model, dict(self.aliases))
         # Global reads are modeled from module assignments, but local names hide globals
         # even before their first assignment (Python lexical scope).
@@ -728,7 +740,7 @@ class Analyzer:
             self.call_stack.pop()
             self.function, self.env, self.model, self.aliases = previous
 
-    def run(self):
+    def run(self: Any) -> Any:
         self.block(self.tree.body)
         self.globals = dict(self.env)
         for function in self.functions.values():
@@ -746,15 +758,15 @@ class Analyzer:
 
 
 def analyze_python(
-    text,
-    name,
-    limitations,
-    mode="STANDARD",
-    max_nodes=50000,
-    max_memory_bytes=128_000_000,
-    max_call_depth=4,
-    deadline=None,
-):
+    text: Any,
+    name: Any,
+    limitations: Any,
+    mode: Any = "STANDARD",
+    max_nodes: Any = 50000,
+    max_memory_bytes: Any = 128000000,
+    max_call_depth: Any = 4,
+    deadline: Any = None,
+) -> Any:
     if mode not in ("QUICK", "STANDARD", "DEEP"):
         raise ValueError("Modo inválido")
     if min(max_nodes, max_memory_bytes, max_call_depth) <= 0:

@@ -1,5 +1,7 @@
 """Locate one source root by content; never import or run code from a source ZIP."""
 
+from typing import Any, List
+
 from contextlib import contextmanager
 import os
 from pathlib import Path
@@ -12,11 +14,11 @@ NAME = "security-advisor-auditor"
 SKIP = {".git", ".hg", ".svn", "__pycache__", "node_modules", ".venv", "venv"}
 
 
-def find_project_root(directory, max_entries=10000, max_depth=16):
+def find_project_root(directory: Any, max_entries: Any = 10000, max_depth: Any = 16) -> Any:
     directory = no_links(directory)
     if not directory.is_dir():
         raise ValueError("Fuente debe ser directorio")
-    candidates = []
+    candidates: List[Any] = []
     pending = [(directory, 0)]
     count = 0
     while pending:
@@ -48,7 +50,7 @@ def find_project_root(directory, max_entries=10000, max_depth=16):
 
 
 @contextmanager
-def project_source(location):
+def project_source(location: Any) -> Any:
     location = no_links(location)
     if location.is_dir():
         yield find_project_root(location)

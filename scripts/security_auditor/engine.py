@@ -1,5 +1,7 @@
 """Limited static triage; results are candidates, never exploit confirmation."""
 
+from typing import Any, Dict, List
+
 import ast
 import hashlib
 import math
@@ -14,7 +16,7 @@ import time
 from .safeio import no_links, read_bounded, repository_files
 from .scanners import capabilities
 
-LANGUAGES = {
+LANGUAGES: Dict[str, Any] = {
     ".py": "Python",
     ".js": "JavaScript",
     ".jsx": "JavaScript",
@@ -104,7 +106,7 @@ ASSIGNMENT = re.compile(
 )
 
 
-def secret_spans(text):
+def secret_spans(text: Any) -> Any:
     spans = [(m.start(), m.end()) for p in SECRET_PATTERNS for m in p.finditer(text)]
     for m in ASSIGNMENT.finditer(text):
         value = m.group(1)
@@ -120,7 +122,7 @@ def secret_spans(text):
             )
         ):
             spans.append((m.start(1), m.end(1)))
-    merged = []
+    merged: List[Any] = []
     for start, end in sorted(spans):
         if merged and start <= merged[-1][1]:
             merged[-1][1] = max(end, merged[-1][1])
@@ -129,10 +131,10 @@ def secret_spans(text):
     return merged
 
 
-def redact(text):
+def redact(text: Any) -> Any:
     spans = sorted(secret_spans(str(text)))
     # Merge overlaps (e.g. a provider token inside a secret assignment).
-    merged = []
+    merged: List[Any] = []
     for start, end in spans:
         if merged and start <= merged[-1][1]:
             merged[-1][1] = max(end, merged[-1][1])
@@ -144,7 +146,7 @@ def redact(text):
     return text
 
 
-def scrub(value):
+def scrub(value: Any) -> Any:
     if isinstance(value, str):
         return redact(value)
     if isinstance(value, list):
@@ -154,7 +156,7 @@ def scrub(value):
     return value
 
 
-def commit_id(root):
+def commit_id(root: Any) -> Any:
     executable = shutil.which("git")
     if not executable:
         return None
@@ -180,7 +182,16 @@ def commit_id(root):
         return None
 
 
-def candidate(path, line, title, cwe, phase, explanation, remediation, confidence="medium"):
+def candidate(
+    path: Any,
+    line: Any,
+    title: Any,
+    cwe: Any,
+    phase: Any,
+    explanation: Any,
+    remediation: Any,
+    confidence: Any = "medium",
+) -> Any:
     return {
         "id": "",
         "title": title,
@@ -210,14 +221,14 @@ def candidate(path, line, title, cwe, phase, explanation, remediation, confidenc
     }
 
 
-def python_candidates(text, name, limitations):
+def python_candidates(text: Any, name: Any, limitations: Any) -> Any:
     try:
         tree = ast.parse(text, filename="<untrusted>")
     except (SyntaxError, RecursionError, MemoryError):
         limitations.append("AST no disponible: " + name)
         return []
-    findings = []
-    aliases = {}
+    findings: List[Any] = []
+    aliases: Dict[str, Any] = {}
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
             for alias in node.names:
@@ -226,7 +237,7 @@ def python_candidates(text, name, limitations):
             for alias in node.names:
                 aliases[alias.asname or alias.name] = (node.module or "") + "." + alias.name
 
-    def call_name(node):
+    def call_name(node: Any) -> Any:
         if isinstance(node, ast.Name):
             return aliases.get(node.id, node.id)
         if isinstance(node, ast.Attribute):
@@ -294,18 +305,18 @@ def python_candidates(text, name, limitations):
 
 
 def analyze(
-    root,
-    max_file_bytes=1_000_000,
-    max_files=10000,
-    max_total_bytes=20_000_000,
-    mode="QUICK",
-    max_depth=64,
-    max_seconds=30,
-    max_memory_bytes=128_000_000,
-    max_findings=10000,
-    max_ast_nodes=50000,
-    max_call_depth=4,
-):
+    root: Any,
+    max_file_bytes: Any = 1000000,
+    max_files: Any = 10000,
+    max_total_bytes: Any = 20000000,
+    mode: Any = "QUICK",
+    max_depth: Any = 64,
+    max_seconds: Any = 30,
+    max_memory_bytes: Any = 128000000,
+    max_findings: Any = 10000,
+    max_ast_nodes: Any = 50000,
+    max_call_depth: Any = 4,
+) -> Any:
     from .isolation import isolated_python
     from .verification import enrich_candidate
 
@@ -336,14 +347,14 @@ def analyze(
         "Prompt injection: contenido leído como datos; comportamiento de modelos no probado",
         "Sin defensa contra modificación concurrente hostil del sistema de archivos; usar snapshot aislado",
     ]
-    languages = Counter()
-    files = []
-    manifests = []
-    signals = []
-    findings = []
+    languages: Counter[str] = Counter()
+    files: List[Any] = []
+    manifests: List[Any] = []
+    signals: List[Any] = []
+    findings: List[Any] = []
     total = read_count = 0
     types = set()
-    frameworks = set()
+    frameworks: set[str] = set()
     ast_executed = False
     ast_attempted = False
     for path in repository_files(root, limitations, max_files=max_files, max_depth=max_depth, deadline=deadline):
@@ -398,7 +409,7 @@ def analyze(
                 )
             )
         if path.suffix == ".py":
-            execution = {}
+            execution: Dict[str, Any] = {}
             ast_attempted = True
             findings.extend(
                 isolated_python(
@@ -432,7 +443,7 @@ def analyze(
         if path.name == "package.json":
             try:
                 manifest = json.loads(text)
-                deps = {
+                deps: Dict[str, Any] = {
                     **manifest.get("dependencies", {}),
                     **manifest.get("devDependencies", {}),
                 }
@@ -486,7 +497,7 @@ def analyze(
         )
         finding["id"] = "SAA-" + str(int.from_bytes(hashlib.sha256(repr(identity).encode()).digest()[:12], "big"))
         finding["commit"] = commit
-    coverage = []
+    coverage: List[Any] = []
     for phase, title in enumerate(PHASE_TITLES, 1):
         partial = phase in (1, 7, 8, 14, 16, 17, 19) or mode != "QUICK" and phase in (4, 5, 11, 13)
         coverage.append(

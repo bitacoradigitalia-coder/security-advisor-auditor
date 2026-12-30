@@ -1,5 +1,7 @@
 """Bound the trusted parser process. Never execute/import a target repository."""
 
+from typing import Any
+
 import json
 import os
 from pathlib import Path
@@ -7,7 +9,7 @@ import subprocess
 import sys
 
 
-def windows_job(process, memory):
+def windows_job(process: Any, memory: Any) -> Any:
     import ctypes
     from ctypes import wintypes as w
 
@@ -49,7 +51,7 @@ def windows_job(process, memory):
             ("PeakJob", size),
         ]
 
-    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)  # type: ignore[attr-defined]
     kernel.CreateJobObjectW.argtypes = [ctypes.c_void_p, w.LPCWSTR]
     kernel.CreateJobObjectW.restype = w.HANDLE
     kernel.SetInformationJobObject.argtypes = [
@@ -78,17 +80,17 @@ def windows_job(process, memory):
 
 
 def isolated_python(
-    text,
-    name,
-    limitations,
-    mode="STANDARD",
-    max_nodes=50000,
-    max_memory_bytes=128_000_000,
-    max_call_depth=4,
-    seconds=30,
-    max_findings=10000,
-    execution=None,
-):
+    text: Any,
+    name: Any,
+    limitations: Any,
+    mode: Any = "STANDARD",
+    max_nodes: Any = 50000,
+    max_memory_bytes: Any = 128000000,
+    max_call_depth: Any = 4,
+    seconds: Any = 30,
+    max_findings: Any = 10000,
+    execution: Any = None,
+) -> Any:
     if execution is not None:
         execution["completed"] = False
     if max_memory_bytes < 32_000_000 or seconds <= 0:

@@ -1,19 +1,21 @@
 """Small immutable abstract values. No evaluation of target expressions."""
 
+from typing import Any, Dict
+
 from dataclasses import dataclass
 
 
 @dataclass(frozen=True)
 class Value:
-    sources: tuple = ()
-    trace: tuple = ()
+    sources: tuple[Any, ...] = ()
+    trace: tuple[Any, ...] = ()
     unknown: bool = False
-    literals: tuple = ()
-    controls: frozenset = frozenset()
+    literals: tuple[Any, ...] = ()
+    controls: frozenset[str] = frozenset()
     resolved: bool = False
     base: str = ""
 
-    def step(self, text):
+    def step(self: Any, text: Any) -> Any:
         return Value(
             self.sources,
             (self.trace + (text,))[-24:],
@@ -24,7 +26,7 @@ class Value:
             self.base,
         )
 
-    def control(self, kind):
+    def control(self: Any, kind: Any) -> Any:
         return Value(
             self.sources,
             self.trace + ("control:" + kind,),
@@ -36,7 +38,7 @@ class Value:
         )
 
 
-def merge(*values):
+def merge(*values: Any) -> Any:
     if not values:
         return Value(unknown=True)
     controls = set(values[0].controls)
@@ -47,8 +49,8 @@ def merge(*values):
     return Value(sources, trace, any(v.unknown for v in values), (), frozenset(controls))
 
 
-def join_environments(left, right):
-    result = {}
+def join_environments(left: Any, right: Any) -> Any:
+    result: Dict[str, Any] = {}
     for name in left.keys() | right.keys():
         a = left.get(name, Value(unknown=True))
         b = right.get(name, Value(unknown=True))
