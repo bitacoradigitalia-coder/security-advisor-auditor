@@ -7,6 +7,7 @@ fetch inyectado, y E2E de SSRF ciego contra el laboratorio autorizado
 
 Los tests son independientes del orden de ejecucion.
 """
+
 import sys
 import unittest
 from pathlib import Path
@@ -99,7 +100,9 @@ class TestOOBScannerE2E(unittest.TestCase):
     def test_ssrf_blind_confirmado_con_callback(self):
         before = len(self.scanner.get_findings())
         results = self.scanner.probe_parameter(
-            self.base_url + "/fetch", "url", vuln_types=["ssrf_blind"],
+            self.base_url + "/fetch",
+            "url",
+            vuln_types=["ssrf_blind"],
         )
         self.assertEqual(len(results), 1)
         result = results[0]
@@ -119,7 +122,9 @@ class TestOOBScannerE2E(unittest.TestCase):
         # Sonda negativa: el numero de findings no crece sin callback
         before = len(self.scanner.get_findings())
         results = self.scanner.probe_parameter(
-            self.base_url + "/private/", "url", vuln_types=["ssrf_blind"],
+            self.base_url + "/private/",
+            "url",
+            vuln_types=["ssrf_blind"],
         )
         self.assertEqual(len(results), 1)
         self.assertFalse(results[0].is_confirmed)

@@ -11,6 +11,8 @@ Supported Languages:
 - Java, Go, Ruby, C/C++ and 20+ more via Semgrep
 """
 
+from typing import Optional, cast
+
 from .base_analyzer import BaseAnalyzer, Finding, ScanResult
 from .multi_language import MultiLanguageAnalyzer
 from .regex_rules import Rule, RuleEngine
@@ -29,25 +31,25 @@ from .external import (
 )
 
 __all__ = [
-    'BaseAnalyzer',
-    'Finding',
-    'ScanResult',
-    'MultiLanguageAnalyzer',
-    'Rule',
-    'RuleEngine',
-    'JavaScriptAnalyzer',
-    'TypeScriptAnalyzer',
-    'PHPAnalyzer',
-    'IaCAnalyzer',
-    'SemgrepAnalyzer',
-    'NucleiAnalyzer',
-    'BanditAnalyzer',
-    'EslintAnalyzer',
-    'PHPStanAnalyzer',
+    "BaseAnalyzer",
+    "Finding",
+    "ScanResult",
+    "MultiLanguageAnalyzer",
+    "Rule",
+    "RuleEngine",
+    "JavaScriptAnalyzer",
+    "TypeScriptAnalyzer",
+    "PHPAnalyzer",
+    "IaCAnalyzer",
+    "SemgrepAnalyzer",
+    "NucleiAnalyzer",
+    "BanditAnalyzer",
+    "EslintAnalyzer",
+    "PHPStanAnalyzer",
 ]
 
 
-def get_analyzer(language: str = None, tool: str = None):
+def get_analyzer(language: Optional[str] = None, tool: Optional[str] = None) -> Optional[BaseAnalyzer]:
     """
     Get the appropriate analyzer based on language or tool.
 
@@ -60,40 +62,40 @@ def get_analyzer(language: str = None, tool: str = None):
     """
     if tool:
         tools_map = {
-            'js_native': JavaScriptAnalyzer,
-            'ts_native': TypeScriptAnalyzer,
-            'php_native': PHPAnalyzer,
-            'iac_native': IaCAnalyzer,
-            'semgrep': SemgrepAnalyzer,
-            'nuclei': NucleiAnalyzer,
-            'bandit': BanditAnalyzer,
-            'eslint': EslintAnalyzer,
-            'phpstan': PHPStanAnalyzer,
+            "js_native": JavaScriptAnalyzer,
+            "ts_native": TypeScriptAnalyzer,
+            "php_native": PHPAnalyzer,
+            "iac_native": IaCAnalyzer,
+            "semgrep": SemgrepAnalyzer,
+            "nuclei": NucleiAnalyzer,
+            "bandit": BanditAnalyzer,
+            "eslint": EslintAnalyzer,
+            "phpstan": PHPStanAnalyzer,
         }
         if tool in tools_map:
-            return tools_map[tool]()
+            return cast(BaseAnalyzer, tools_map[tool]())
 
     if language:
         # Analizadores nativos: sin dependencias externas
         native_map = {
-            'javascript': JavaScriptAnalyzer,
-            'js': JavaScriptAnalyzer,
-            'jsx': JavaScriptAnalyzer,
-            'typescript': TypeScriptAnalyzer,
-            'ts': TypeScriptAnalyzer,
-            'tsx': TypeScriptAnalyzer,
-            'php': PHPAnalyzer,
-            'docker': IaCAnalyzer,
-            'dockerfile': IaCAnalyzer,
-            'yaml': IaCAnalyzer,
-            'yml': IaCAnalyzer,
-            'terraform': IaCAnalyzer,
-            'hcl': IaCAnalyzer,
-            'k8s': IaCAnalyzer,
-            'iac': IaCAnalyzer,
+            "javascript": JavaScriptAnalyzer,
+            "js": JavaScriptAnalyzer,
+            "jsx": JavaScriptAnalyzer,
+            "typescript": TypeScriptAnalyzer,
+            "ts": TypeScriptAnalyzer,
+            "tsx": TypeScriptAnalyzer,
+            "php": PHPAnalyzer,
+            "docker": IaCAnalyzer,
+            "dockerfile": IaCAnalyzer,
+            "yaml": IaCAnalyzer,
+            "yml": IaCAnalyzer,
+            "terraform": IaCAnalyzer,
+            "hcl": IaCAnalyzer,
+            "k8s": IaCAnalyzer,
+            "iac": IaCAnalyzer,
         }
         if language in native_map:
-            return native_map[language]()
+            return cast(BaseAnalyzer, native_map[language]())
 
     # Return multi-language analyzer for comprehensive analysis
     return MultiLanguageAnalyzer()

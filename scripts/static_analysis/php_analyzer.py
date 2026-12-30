@@ -124,11 +124,26 @@ class PHPAnalyzer(JavaScriptAnalyzer):
     def analyze_directory(self, dir_path: Union[str, Path], languages: Optional[List[str]] = None) -> ScanResult:
         root = Path(dir_path)
         if not root.exists():
-            return ScanResult(target=str(root), tool=self.TOOL_NAME, language=self.LANGUAGE, findings=[], errors=["Directorio no encontrado: " + str(root)], success=False)
+            return ScanResult(
+                target=str(root),
+                tool=self.TOOL_NAME,
+                language=self.LANGUAGE,
+                findings=[],
+                errors=["Directorio no encontrado: " + str(root)],
+                success=False,
+            )
         all_findings: List[Finding] = []
         errors: List[str] = []
         for path in sorted(root.rglob("*")):
-            if path.suffix in (".php", ".phtml", ".php3", ".php4", ".php5", ".php7", ".php8"):
+            if path.suffix in (
+                ".php",
+                ".phtml",
+                ".php3",
+                ".php4",
+                ".php5",
+                ".php7",
+                ".php8",
+            ):
                 try:
                     all_findings.extend(self.engine.scan_file(str(path)))
                 except OSError as exc:
@@ -138,7 +153,10 @@ class PHPAnalyzer(JavaScriptAnalyzer):
             tool=self.TOOL_NAME,
             language=self.LANGUAGE,
             findings=all_findings,
-            statistics={"files_scanned": len(all_findings), "by_severity": self._count_by_severity(all_findings)},
+            statistics={
+                "files_scanned": len(all_findings),
+                "by_severity": self._count_by_severity(all_findings),
+            },
             errors=errors,
             success=True,
         )

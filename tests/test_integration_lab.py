@@ -5,6 +5,7 @@ Arranca la app vulnerable en 127.0.0.1 (puerto efimero, hilo daemon) y
 ejecuta el ActiveScanner real contra ella: descubrimiento de endpoints,
 deteccion de vulnerabilidades y creacion de Findings con evidencia.
 """
+
 import sys
 import unittest
 from pathlib import Path

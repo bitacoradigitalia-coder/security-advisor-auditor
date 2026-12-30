@@ -9,17 +9,38 @@ on:
 jobs:
   quality:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.10"
       - name: Instalar dependencias
-        run: pip install -r requirements.txt pytest pytest-cov mypy ruff
+        run: pip install -r requirements.txt pytest pytest-cov mypy ruff types-PyYAML
+      - name: Instalar Playwright (E2E navegador opcional)
+        run: pip install playwright && python -m playwright install --with-deps chromium
+      - name: Instalar cliente PostgreSQL
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Verificar Docker
+        run: docker version
       - name: Tests con coverage
-        run: python -m pytest tests/ -q --cov=scripts --cov-report=term-missing --cov-report=xml
+        run: python -m pytest tests/ -q -rs --cov=scripts --cov-report=term-missing --cov-report=xml
+        env:
+          SAA_TEST_POSTGRES_DSN: postgresql://postgres:postgres@localhost:5432/test
       - name: Lint (ruff)
-        run: ruff check scripts/ tests/ --select E,F,W
+        run: ruff check scripts/ tests/
       - name: Mypy
         run: mypy --config-file .mypy.ini
       - name: Subir coverage a Codecov

@@ -38,7 +38,7 @@ GENESIS_HASH = "GENESIS"
 
 def _canonical_json(data: Dict[str, Any]) -> str:
     """JSON canonico: keys ordenadas, sin espacios, UTF-8."""
-    return json.dumps(data, sort_keys=True, separators=(',', ':'), ensure_ascii=False)
+    return json.dumps(data, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
 
 
 def compute_chain_hash(prev_hash: str, evidence: Dict[str, Any]) -> str:
@@ -53,15 +53,16 @@ def compute_chain_hash(prev_hash: str, evidence: Dict[str, Any]) -> str:
         SHA256 hex digest de prev_hash + evidence_json_canonico
     """
     # Remover chain_hash y prev_chain_hash si estan presentes (para recalculo)
-    evidence_clean = {k: v for k, v in evidence.items() if k not in ('chain_hash', 'prev_chain_hash')}
+    evidence_clean = {k: v for k, v in evidence.items() if k not in ("chain_hash", "prev_chain_hash")}
     canonical = _canonical_json(evidence_clean)
     combined = prev_hash + canonical
-    return hashlib.sha256(combined.encode('utf-8')).hexdigest()
+    return hashlib.sha256(combined.encode("utf-8")).hexdigest()
 
 
 @dataclass
 class ChainVerificationResult:
     """Resultado de la verificacion de la cadena."""
+
     valid: bool
     total_evidences: int
     broken_at: Optional[int] = None  # Posicion (0-indexed) donde se rompio
@@ -71,12 +72,12 @@ class ChainVerificationResult:
 
     def to_dict(self) -> Dict[str, Any]:
         return {
-            'valid': self.valid,
-            'total_evidences': self.total_evidences,
-            'broken_at': self.broken_at,
-            'broken_evidence_id': self.broken_evidence_id,
-            'reason': self.reason,
-            'errors': self.errors,
+            "valid": self.valid,
+            "total_evidences": self.total_evidences,
+            "broken_at": self.broken_at,
+            "broken_evidence_id": self.broken_evidence_id,
+            "reason": self.reason,
+            "errors": self.errors,
         }
 
 
@@ -105,11 +106,11 @@ class EvidenceChain:
         """
         prev_hash = self._chain_hashes[-1] if self._chain_hashes else GENESIS_HASH
         chain_hash = compute_chain_hash(prev_hash, evidence)
-        
+
         evidence_with_hash = dict(evidence)
-        evidence_with_hash['chain_hash'] = chain_hash
-        evidence_with_hash['prev_chain_hash'] = prev_hash
-        
+        evidence_with_hash["chain_hash"] = chain_hash
+        evidence_with_hash["prev_chain_hash"] = prev_hash
+
         self.evidences.append(evidence_with_hash)
         self._chain_hashes.append(chain_hash)
         return chain_hash
@@ -118,25 +119,25 @@ class EvidenceChain:
         """Guarda la cadena en un archivo JSON."""
         Path(path).parent.mkdir(parents=True, exist_ok=True)
         data = {
-            'chain_version': '1.0',
-            'genesis_hash': GENESIS_HASH,
-            'created_at': datetime.now(timezone.utc).isoformat(),
-            'evidences': self.evidences,
+            "chain_version": "1.0",
+            "genesis_hash": GENESIS_HASH,
+            "created_at": datetime.now(timezone.utc).isoformat(),
+            "evidences": self.evidences,
         }
-        with open(path, 'w', encoding='utf-8') as f:
+        with open(path, "w", encoding="utf-8") as f:
             json.dump(data, f, indent=2, ensure_ascii=False)
 
     @classmethod
-    def load(cls, path: str) -> 'EvidenceChain':
+    def load(cls, path: str) -> "EvidenceChain":
         """Carga una cadena desde un archivo JSON."""
         chain = cls()
-        with open(path, 'r', encoding='utf-8') as f:
+        with open(path, "r", encoding="utf-8") as f:
             data = json.load(f)
-        
-        for ev in data.get('evidences', []):
+
+        for ev in data.get("evidences", []):
             chain.evidences.append(ev)
-            chain._chain_hashes.append(ev.get('chain_hash', ''))
-        
+            chain._chain_hashes.append(ev.get("chain_hash", ""))
+
         return chain
 
     def verify_chain(self) -> ChainVerificationResult:
@@ -148,18 +149,18 @@ class EvidenceChain:
         2. El prev_chain_hash de cada evidencia coincida con el chain_hash
            de la evidencia anterior
         3. La primera evidencia use GENESIS_HASH como prev_chain_hash
-        
+
         Returns:
             ChainVerificationResult con el resultado de la verificacion
         """
         errors: List[str] = []
         prev_hash = GENESIS_HASH
-        
+
         for i, evidence in enumerate(self.evidences):
-            evidence_id = evidence.get('evidence_id', f'pos_{i}')
-            stored_chain_hash = evidence.get('chain_hash', '')
-            stored_prev_hash = evidence.get('prev_chain_hash', '')
-            
+            evidence_id = evidence.get("evidence_id", f"pos_{i}")
+            stored_chain_hash = evidence.get("chain_hash", "")
+            stored_prev_hash = evidence.get("prev_chain_hash", "")
+
             # Verificar que prev_chain_hash coincida con el hash anterior
             if stored_prev_hash != prev_hash:
                 errors.append(
@@ -171,10 +172,10 @@ class EvidenceChain:
                     total_evidences=len(self.evidences),
                     broken_at=i,
                     broken_evidence_id=evidence_id,
-                    reason='prev_chain_hash mismatch (orden alterado o evidencia insertada/eliminada)',
+                    reason="prev_chain_hash mismatch (orden alterado o evidencia insertada/eliminada)",
                     errors=errors,
                 )
-            
+
             # Recalcular chain_hash
             expected_hash = compute_chain_hash(prev_hash, evidence)
             if stored_chain_hash != expected_hash:
@@ -187,12 +188,12 @@ class EvidenceChain:
                     total_evidences=len(self.evidences),
                     broken_at=i,
                     broken_evidence_id=evidence_id,
-                    reason='chain_hash mismatch (evidencia manipulada)',
+                    reason="chain_hash mismatch (evidencia manipulada)",
                     errors=errors,
                 )
-            
+
             prev_hash = stored_chain_hash
-        
+
         return ChainVerificationResult(
             valid=True,
             total_evidences=len(self.evidences),
@@ -201,8 +202,8 @@ class EvidenceChain:
     def get_chain_summary(self) -> Dict[str, Any]:
         """Resumen de la cadena para inclusion en reportes."""
         return {
-            'total_evidences': len(self.evidences),
-            'genesis_hash': GENESIS_HASH,
-            'head_hash': self._chain_hashes[-1] if self._chain_hashes else None,
-            'chain_version': '1.0',
+            "total_evidences": len(self.evidences),
+            "genesis_hash": GENESIS_HASH,
+            "head_hash": self._chain_hashes[-1] if self._chain_hashes else None,
+            "chain_version": "1.0",
         }

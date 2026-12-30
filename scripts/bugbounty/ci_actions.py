@@ -10,7 +10,7 @@ if BASE not in sys.path:
 from bugbounty.manager import BugBountyManager
 
 
-def _write(name, text):
+def _write(name: str, text: str) -> None:
     out_dir = "reports/bugbounty"
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, name), "w", encoding="utf-8") as f:
@@ -18,7 +18,7 @@ def _write(name, text):
     print(text)
 
 
-def main():
+def main() -> None:
     action = os.environ.get("ACTION", "")
     program_name = os.environ.get("PROGRAM_NAME", "")
     manager = BugBountyManager()

@@ -7,5 +7,10 @@ from .manager import BugBountyManager
 from .platforms import HackerOneIntegration, BugcrowdIntegration
 from .prioritizer import FindingPrioritizer
 
-__all__ = ['BugBountyManager', 'HackerOneIntegration', 'BugcrowdIntegration', 'FindingPrioritizer']
+__all__ = [
+    "BugBountyManager",
+    "HackerOneIntegration",
+    "BugcrowdIntegration",
+    "FindingPrioritizer",
+]
 __version__ = "3.0.0"

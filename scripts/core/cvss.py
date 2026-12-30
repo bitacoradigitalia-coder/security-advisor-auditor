@@ -8,33 +8,33 @@ Reference: https://www.first.org/cvss/v3-1/cvss-v31-specification_r1.pdf
 CVSS Vector Format: AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H
 """
 
-import re
-from dataclasses import dataclass, field
-from typing import Dict, Optional, List, Any, Tuple
+from dataclasses import dataclass
+from typing import Dict, Optional, Any
 from enum import Enum
 
 
 class AttackVector(Enum):
     """Attack Vector (AV) - How the vulnerability is exploited"""
+
     NETWORK = ("N", 0.85, "Network")
     ADJACENT = ("A", 0.62, "Adjacent Network")
     LOCAL = ("L", 0.55, "Local")
     PHYSICAL = ("P", 0.2, "Physical")
-    
+
     @property
     def code(self) -> str:
         return self._value_[0]
-    
+
     @property
     def numeric_value(self) -> float:
         return self._value_[1]
-    
+
     @property
     def description(self) -> str:
         return self._value_[2]
-    
+
     @classmethod
-    def from_code(cls, code: str) -> 'AttackVector':
+    def from_code(cls, code: str) -> "AttackVector":
         """Get AttackVector from code (N, A, L, P)"""
         code = code.upper()
         for av in cls:
@@ -45,23 +45,24 @@ class AttackVector(Enum):
 
 class AttackComplexity(Enum):
     """Attack Complexity (AC) - Conditions beyond the attacker's control"""
+
     LOW = ("L", 0.77, "Low")
     HIGH = ("H", 0.44, "High")
-    
+
     @property
     def code(self) -> str:
         return self._value_[0]
-    
+
     @property
     def numeric_value(self) -> float:
         return self._value_[1]
-    
+
     @property
     def description(self) -> str:
         return self._value_[2]
-    
+
     @classmethod
-    def from_code(cls, code: str) -> 'AttackComplexity':
+    def from_code(cls, code: str) -> "AttackComplexity":
         """Get AttackComplexity from code (L, H)"""
         code = code.upper()
         for ac in cls:
@@ -72,24 +73,25 @@ class AttackComplexity(Enum):
 
 class PrivilegesRequired(Enum):
     """Privileges Required (PR) - Level of privileges needed to exploit"""
+
     NONE = ("N", 0.85, "None")
     LOW = ("L", 0.62, "Low")
     HIGH = ("H", 0.27, "High")
-    
+
     @property
     def code(self) -> str:
         return self._value_[0]
-    
+
     @property
     def numeric_value(self) -> float:
         return self._value_[1]
-    
+
     @property
     def description(self) -> str:
         return self._value_[2]
-    
+
     @classmethod
-    def from_code(cls, code: str) -> 'PrivilegesRequired':
+    def from_code(cls, code: str) -> "PrivilegesRequired":
         """Get PrivilegesRequired from code (N, L, H)"""
         code = code.upper()
         for pr in cls:
@@ -100,23 +102,24 @@ class PrivilegesRequired(Enum):
 
 class UserInteraction(Enum):
     """User Interaction (UI) - Whether user interaction is required"""
+
     NONE = ("N", 0.85, "None")
     REQUIRED = ("R", 0.62, "Required")
-    
+
     @property
     def code(self) -> str:
         return self._value_[0]
-    
+
     @property
     def numeric_value(self) -> float:
         return self._value_[1]
-    
+
     @property
     def description(self) -> str:
         return self._value_[2]
-    
+
     @classmethod
-    def from_code(cls, code: str) -> 'UserInteraction':
+    def from_code(cls, code: str) -> "UserInteraction":
         """Get UserInteraction from code (N, R)"""
         code = code.upper()
         for ui in cls:
@@ -127,19 +130,20 @@ class UserInteraction(Enum):
 
 class Scope(Enum):
     """Scope (S) - Whether the vulnerability affects components beyond the vulnerable one"""
+
     UNCHANGED = ("U", "Unchanged")
     CHANGED = ("C", "Changed")
-    
+
     @property
     def code(self) -> str:
         return self._value_[0]
-    
+
     @property
     def description(self) -> str:
         return self._value_[1]
-    
+
     @classmethod
-    def from_code(cls, code: str) -> 'Scope':
+    def from_code(cls, code: str) -> "Scope":
         """Get Scope from code (U, C)"""
         code = code.upper()
         for s in cls:
@@ -150,24 +154,25 @@ class Scope(Enum):
 
 class ImpactMetric(Enum):
     """Impact Metrics (C, I, A) - Confidentiality, Integrity, Availability"""
+
     NONE = ("N", 0.0, "None")
     LOW = ("L", 0.22, "Low")
     HIGH = ("H", 0.56, "High")
-    
+
     @property
     def code(self) -> str:
         return self._value_[0]
-    
+
     @property
     def numeric_value(self) -> float:
         return self._value_[1]
-    
+
     @property
     def description(self) -> str:
         return self._value_[2]
-    
+
     @classmethod
-    def from_code(cls, code: str) -> 'ImpactMetric':
+    def from_code(cls, code: str) -> "ImpactMetric":
         """Get ImpactMetric from code (N, L, H)"""
         code = code.upper()
         for im in cls:
@@ -180,9 +185,10 @@ class ImpactMetric(Enum):
 class CVSSVector:
     """
     CVSS v3.1 Vector representation.
-    
+
     Format: CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H
     """
+
     attack_vector: AttackVector
     attack_complexity: AttackComplexity
     privileges_required: PrivilegesRequired
@@ -191,32 +197,34 @@ class CVSSVector:
     confidentiality: ImpactMetric
     integrity: ImpactMetric
     availability: ImpactMetric
-    
+
     def to_vector_string(self) -> str:
         """Convert to CVSS vector string format."""
-        return (f"CVSS:3.1/AV:{self.attack_vector.code}/"
-                f"AC:{self.attack_complexity.code}/"
-                f"PR:{self.privileges_required.code}/"
-                f"UI:{self.user_interaction.code}/"
-                f"S:{self.scope.code}/"
-                f"C:{self.confidentiality.code}/"
-                f"I:{self.integrity.code}/"
-                f"A:{self.availability.code}")
-    
+        return (
+            f"CVSS:3.1/AV:{self.attack_vector.code}/"
+            f"AC:{self.attack_complexity.code}/"
+            f"PR:{self.privileges_required.code}/"
+            f"UI:{self.user_interaction.code}/"
+            f"S:{self.scope.code}/"
+            f"C:{self.confidentiality.code}/"
+            f"I:{self.integrity.code}/"
+            f"A:{self.availability.code}"
+        )
+
     @classmethod
-    def from_vector_string(cls, vector: str) -> 'CVSSVector':
+    def from_vector_string(cls, vector: str) -> "CVSSVector":
         """
         Parse CVSS vector string.
-        
+
         Args:
             vector: CVSS vector string (e.g., "AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H")
-            
+
         Returns:
             CVSSVector instance
         """
         # Remove CVSS:3.1/ prefix if present
         vector = vector.replace("CVSS:3.1/", "").replace("CVSS:3.0/", "")
-        
+
         # Parse components
         parts = vector.split("/")
         components = {}
@@ -224,7 +232,7 @@ class CVSSVector:
             if ":" in part:
                 key, value = part.split(":", 1)
                 components[key.upper()] = value.upper()
-        
+
         # Extract values
         av = AttackVector.from_code(components.get("AV", "N"))
         ac = AttackComplexity.from_code(components.get("AC", "L"))
@@ -234,7 +242,7 @@ class CVSSVector:
         c = ImpactMetric.from_code(components.get("C", "N"))
         i = ImpactMetric.from_code(components.get("I", "N"))
         a = ImpactMetric.from_code(components.get("A", "N"))
-        
+
         return cls(
             attack_vector=av,
             attack_complexity=ac,
@@ -243,35 +251,35 @@ class CVSSVector:
             scope=s,
             confidentiality=c,
             integrity=i,
-            availability=a
+            availability=a,
         )
-    
+
     def to_dict(self) -> Dict[str, Any]:
         """Convert to dictionary."""
         return {
-            'attack_vector': self.attack_vector.code,
-            'attack_complexity': self.attack_complexity.code,
-            'privileges_required': self.privileges_required.code,
-            'user_interaction': self.user_interaction.code,
-            'scope': self.scope.code,
-            'confidentiality': self.confidentiality.code,
-            'integrity': self.integrity.code,
-            'availability': self.availability.code,
-            'vector': self.to_vector_string()
+            "attack_vector": self.attack_vector.code,
+            "attack_complexity": self.attack_complexity.code,
+            "privileges_required": self.privileges_required.code,
+            "user_interaction": self.user_interaction.code,
+            "scope": self.scope.code,
+            "confidentiality": self.confidentiality.code,
+            "integrity": self.integrity.code,
+            "availability": self.availability.code,
+            "vector": self.to_vector_string(),
         }
-    
+
     @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> 'CVSSVector':
+    def from_dict(cls, data: Dict[str, Any]) -> "CVSSVector":
         """Create from dictionary."""
         return cls(
-            attack_vector=AttackVector.from_code(data.get('attack_vector', 'N')),
-            attack_complexity=AttackComplexity.from_code(data.get('attack_complexity', 'L')),
-            privileges_required=PrivilegesRequired.from_code(data.get('privileges_required', 'N')),
-            user_interaction=UserInteraction.from_code(data.get('user_interaction', 'N')),
-            scope=Scope.from_code(data.get('scope', 'U')),
-            confidentiality=ImpactMetric.from_code(data.get('confidentiality', 'N')),
-            integrity=ImpactMetric.from_code(data.get('integrity', 'N')),
-            availability=ImpactMetric.from_code(data.get('availability', 'N'))
+            attack_vector=AttackVector.from_code(data.get("attack_vector", "N")),
+            attack_complexity=AttackComplexity.from_code(data.get("attack_complexity", "L")),
+            privileges_required=PrivilegesRequired.from_code(data.get("privileges_required", "N")),
+            user_interaction=UserInteraction.from_code(data.get("user_interaction", "N")),
+            scope=Scope.from_code(data.get("scope", "U")),
+            confidentiality=ImpactMetric.from_code(data.get("confidentiality", "N")),
+            integrity=ImpactMetric.from_code(data.get("integrity", "N")),
+            availability=ImpactMetric.from_code(data.get("availability", "N")),
         )
 
 
@@ -280,40 +288,41 @@ class CVSSScore:
     """
     CVSS v3.1 Score calculation result.
     """
+
     vector: CVSSVector
     base_score: float
     impact_score: float
     exploitability_score: float
-    
+
     # Severity rating based on base score
     severity: str = ""  # NONE, LOW, MEDIUM, HIGH, CRITICAL
-    
+
     def to_dict(self) -> Dict[str, Any]:
         """Convert to dictionary."""
         return {
-            'vector': self.vector.to_vector_string(),
-            'base_score': round(self.base_score, 1),
-            'impact_score': round(self.impact_score, 1),
-            'exploitability_score': round(self.exploitability_score, 1),
-            'severity': self.severity
+            "vector": self.vector.to_vector_string(),
+            "base_score": round(self.base_score, 1),
+            "impact_score": round(self.impact_score, 1),
+            "exploitability_score": round(self.exploitability_score, 1),
+            "severity": self.severity,
         }
 
 
 class CVSSCalculator:
     """
     CVSS v3.1 Calculator.
-    
+
     Implements the CVSS v3.1 specification for calculating base scores.
     Reference: https://www.first.org/cvss/v3-1/cvss-v31-specification_r1.pdf
     """
-    
+
     # Severity thresholds
     SEVERITY_NONE = (0.0, "NONE")
     SEVERITY_LOW = (0.1, "LOW")
     SEVERITY_MEDIUM = (4.0, "MEDIUM")
     SEVERITY_HIGH = (7.0, "HIGH")
     SEVERITY_CRITICAL = (9.0, "CRITICAL")
-    
+
     @staticmethod
     def get_severity(base_score: float) -> str:
         """Get severity rating from base score."""
@@ -327,32 +336,29 @@ class CVSSCalculator:
             return "HIGH"
         else:
             return "CRITICAL"
-    
+
     @staticmethod
     def calculate_impact_subscore(
         confidentiality: ImpactMetric,
         integrity: ImpactMetric,
-        availability: ImpactMetric
+        availability: ImpactMetric,
     ) -> float:
         """
         Calculate Impact Subscore (ISS).
-        
+
         ISS = 1 - (1 - Confidentiality) * (1 - Integrity) * (1 - Availability)
         """
         c = confidentiality.numeric_value
         i = integrity.numeric_value
         a = availability.numeric_value
-        
+
         return 1 - (1 - c) * (1 - i) * (1 - a)
-    
+
     @staticmethod
-    def calculate_impact_score(
-        iss: float,
-        scope: Scope
-    ) -> float:
+    def calculate_impact_score(iss: float, scope: Scope) -> float:
         """
         Calculate Impact Score.
-        
+
         If Scope is Unchanged:
             Impact = 6.42 * ISS
         If Scope is Changed:
@@ -363,43 +369,39 @@ class CVSSCalculator:
         else:  # Scope is CHANGED
             # Simplified approximation
             return 7.52 * (iss - 0.029) - 3.25 * pow(iss - 0.02, 15)
-    
+
     @staticmethod
     def calculate_exploitability_score(
         attack_vector: AttackVector,
         attack_complexity: AttackComplexity,
         privileges_required: PrivilegesRequired,
-        user_interaction: UserInteraction
+        user_interaction: UserInteraction,
     ) -> float:
         """
         Calculate Exploitability Score.
-        
+
         Exploitability = 8.22 * AV * AC * PR * UI
         """
         return 8.22 * (
-            attack_vector.numeric_value *
-            attack_complexity.numeric_value *
-            privileges_required.numeric_value *
-            user_interaction.numeric_value
+            attack_vector.numeric_value
+            * attack_complexity.numeric_value
+            * privileges_required.numeric_value
+            * user_interaction.numeric_value
         )
-    
+
     def calculate(self, vector: CVSSVector) -> CVSSScore:
         """
         Calculate CVSS v3.1 base score from vector.
-        
+
         Args:
             vector: CVSSVector with all metric values
-            
+
         Returns:
             CVSSScore with base score, impact score, exploitability score, and severity
         """
         # Calculate Impact Subscore (ISS)
-        iss = self.calculate_impact_subscore(
-            vector.confidentiality,
-            vector.integrity,
-            vector.availability
-        )
-        
+        iss = self.calculate_impact_subscore(vector.confidentiality, vector.integrity, vector.availability)
+
         # If ISS is 0, base score is 0
         if iss == 0:
             return CVSSScore(
@@ -407,69 +409,59 @@ class CVSSCalculator:
                 base_score=0.0,
                 impact_score=0.0,
                 exploitability_score=0.0,
-                severity="NONE"
+                severity="NONE",
             )
-        
+
         # Calculate Impact Score
         impact_score = self.calculate_impact_score(iss, vector.scope)
-        
+
         # Calculate Exploitability Score
         exploitability_score = self.calculate_exploitability_score(
             vector.attack_vector,
             vector.attack_complexity,
             vector.privileges_required,
-            vector.user_interaction
+            vector.user_interaction,
         )
-        
+
         # Calculate Base Score
         if vector.scope == Scope.UNCHANGED:
             base_score = min(1.08 * (impact_score + exploitability_score), 10)
         else:  # Scope is CHANGED
             base_score = min(1.08 * (impact_score + exploitability_score), 10)
-        
+
         # Round to 1 decimal place (CVSS standard)
         base_score = round(base_score, 1)
         impact_score = round(impact_score, 1)
         exploitability_score = round(exploitability_score, 1)
-        
+
         # Determine severity
         severity = self.get_severity(base_score)
-        
+
         return CVSSScore(
             vector=vector,
             base_score=base_score,
             impact_score=impact_score,
             exploitability_score=exploitability_score,
-            severity=severity
+            severity=severity,
         )
-    
+
     def calculate_from_vector_string(self, vector_string: str) -> CVSSScore:
         """
         Calculate CVSS score from vector string.
-        
+
         Args:
             vector_string: CVSS vector string (e.g., "AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H")
-            
+
         Returns:
             CVSSScore with calculated values
         """
         vector = CVSSVector.from_vector_string(vector_string)
         return self.calculate(vector)
-    
-    def calculate_from_metrics(
-        self,
-        av: str,
-        ac: str,
-        pr: str,
-        ui: str,
-        s: str,
-        c: str,
-        i: str,
-        a: str
-    ) -> CVSSScore:
+
+    def calculate_from_metrics(self, av: str, ac: str, pr: str, ui: str, s: str, c: str, i: str, a: str) -> CVSSScore:
         """
         Calculate CVSS score from individual metric codes.
-        
+
         Args:
             av: Attack Vector code (N, A, L, P)
             ac: Attack Complexity code (L, H)
@@ -479,7 +471,7 @@ class CVSSCalculator:
             c: Confidentiality code (N, L, H)
             i: Integrity code (N, L, H)
             a: Availability code (N, L, H)
-            
+
         Returns:
             CVSSScore with calculated values
         """
@@ -491,7 +483,7 @@ class CVSSCalculator:
             scope=Scope.from_code(s),
             confidentiality=ImpactMetric.from_code(c),
             integrity=ImpactMetric.from_code(i),
-            availability=ImpactMetric.from_code(a)
+            availability=ImpactMetric.from_code(a),
         )
         return self.calculate(vector)
 
@@ -500,17 +492,17 @@ class CVSSCalculator:
 def get_cvss_for_vulnerability_type(vuln_type: str) -> Optional[CVSSVector]:
     """
     Get a pre-defined CVSS vector for common vulnerability types.
-    
+
     Args:
         vuln_type: Vulnerability type (e.g., 'sqli', 'xss', 'idor')
-        
+
     Returns:
         CVSSVector or None if no pre-defined vector exists
     """
     # Common vulnerability vectors
     vulnerability_vectors = {
         # SQL Injection
-        'sqli': CVSSVector(
+        "sqli": CVSSVector(
             attack_vector=AttackVector.NETWORK,
             attack_complexity=AttackComplexity.LOW,
             privileges_required=PrivilegesRequired.NONE,
@@ -518,10 +510,10 @@ def get_cvss_for_vulnerability_type(vuln_type: str) -> Optional[CVSSVector]:
             scope=Scope.UNCHANGED,
             confidentiality=ImpactMetric.HIGH,
             integrity=ImpactMetric.HIGH,
-            availability=ImpactMetric.HIGH
+            availability=ImpactMetric.HIGH,
         ),
         # Cross-Site Scripting (XSS)
-        'xss': CVSSVector(
+        "xss": CVSSVector(
             attack_vector=AttackVector.NETWORK,
             attack_complexity=AttackComplexity.HIGH,
             privileges_required=PrivilegesRequired.NONE,
@@ -529,10 +521,10 @@ def get_cvss_for_vulnerability_type(vuln_type: str) -> Optional[CVSSVector]:
             scope=Scope.CHANGED,
             confidentiality=ImpactMetric.LOW,
             integrity=ImpactMetric.LOW,
-            availability=ImpactMetric.NONE
+            availability=ImpactMetric.NONE,
         ),
         # IDOR (Insecure Direct Object Reference)
-        'idor': CVSSVector(
+        "idor": CVSSVector(
             attack_vector=AttackVector.NETWORK,
             attack_complexity=AttackComplexity.LOW,
             privileges_required=PrivilegesRequired.LOW,
@@ -540,10 +532,10 @@ def get_cvss_for_vulnerability_type(vuln_type: str) -> Optional[CVSSVector]:
             scope=Scope.UNCHANGED,
             confidentiality=ImpactMetric.HIGH,
             integrity=ImpactMetric.HIGH,
-            availability=ImpactMetric.NONE
+            availability=ImpactMetric.NONE,
         ),
         # BOLA (Broken Object Level Authorization)
-        'bola': CVSSVector(
+        "bola": CVSSVector(
             attack_vector=AttackVector.NETWORK,
             attack_complexity=AttackComplexity.LOW,
             privileges_required=PrivilegesRequired.LOW,
@@ -551,10 +543,10 @@ def get_cvss_for_vulnerability_type(vuln_type: str) -> Optional[CVSSVector]:
             scope=Scope.UNCHANGED,
             confidentiality=ImpactMetric.HIGH,
             integrity=ImpactMetric.HIGH,
-            availability=ImpactMetric.NONE
+            availability=ImpactMetric.NONE,
         ),
         # SSRF (Server-Side Request Forgery)
-        'ssrf': CVSSVector(
+        "ssrf": CVSSVector(
             attack_vector=AttackVector.NETWORK,
             attack_complexity=AttackComplexity.HIGH,
             privileges_required=PrivilegesRequired.LOW,
@@ -562,10 +554,10 @@ def get_cvss_for_vulnerability_type(vuln_type: str) -> Optional[CVSSVector]:
             scope=Scope.UNCHANGED,
             confidentiality=ImpactMetric.HIGH,
             integrity=ImpactMetric.HIGH,
-            availability=ImpactMetric.HIGH
+            availability=ImpactMetric.HIGH,
         ),
         # RCE (Remote Code Execution)
-        'rce': CVSSVector(
+        "rce": CVSSVector(
             attack_vector=AttackVector.NETWORK,
             attack_complexity=AttackComplexity.HIGH,
             privileges_required=PrivilegesRequired.NONE,
@@ -573,10 +565,10 @@ def get_cvss_for_vulnerability_type(vuln_type: str) -> Optional[CVSSVector]:
             scope=Scope.UNCHANGED,
             confidentiality=ImpactMetric.HIGH,
             integrity=ImpactMetric.HIGH,
-            availability=ImpactMetric.HIGH
+            availability=ImpactMetric.HIGH,
         ),
         # LFI (Local File Inclusion)
-        'lfi': CVSSVector(
+        "lfi": CVSSVector(
             attack_vector=AttackVector.NETWORK,
             attack_complexity=AttackComplexity.HIGH,
             privileges_required=PrivilegesRequired.NONE,
@@ -584,10 +576,10 @@ def get_cvss_for_vulnerability_type(vuln_type: str) -> Optional[CVSSVector]:
             scope=Scope.UNCHANGED,
             confidentiality=ImpactMetric.HIGH,
             integrity=ImpactMetric.LOW,
-            availability=ImpactMetric.NONE
+            availability=ImpactMetric.NONE,
         ),
         # Command Injection
-        'command_injection': CVSSVector(
+        "command_injection": CVSSVector(
             attack_vector=AttackVector.NETWORK,
             attack_complexity=AttackComplexity.HIGH,
             privileges_required=PrivilegesRequired.NONE,
@@ -595,10 +587,10 @@ def get_cvss_for_vulnerability_type(vuln_type: str) -> Optional[CVSSVector]:
             scope=Scope.UNCHANGED,
             confidentiality=ImpactMetric.HIGH,
             integrity=ImpactMetric.HIGH,
-            availability=ImpactMetric.HIGH
+            availability=ImpactMetric.HIGH,
         ),
         # XXE (XML External Entity)
-        'xxe': CVSSVector(
+        "xxe": CVSSVector(
             attack_vector=AttackVector.NETWORK,
             attack_complexity=AttackComplexity.HIGH,
             privileges_required=PrivilegesRequired.NONE,
@@ -606,10 +598,10 @@ def get_cvss_for_vulnerability_type(vuln_type: str) -> Optional[CVSSVector]:
             scope=Scope.UNCHANGED,
             confidentiality=ImpactMetric.HIGH,
             integrity=ImpactMetric.HIGH,
-            availability=ImpactMetric.HIGH
+            availability=ImpactMetric.HIGH,
         ),
     }
-    
+
     return vulnerability_vectors.get(vuln_type.lower())
 
 

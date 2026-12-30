@@ -18,10 +18,9 @@ Uso:
     print(report.to_dict())
 """
 
-import json
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
-from typing import Any, Dict, List, Optional, Set
+from typing import Any, Dict, List
 
 # =============================================================================
 # MAPEO CWE -> CONTROLES DE CUMPLIMIENTO
@@ -169,6 +168,7 @@ STANDARD_INFO: Dict[str, Dict[str, str]] = {
 @dataclass
 class ComplianceFinding:
     """Finding mapeado a controles de cumplimiento."""
+
     finding_id: str
     cwe: str
     title: str
@@ -177,17 +177,18 @@ class ComplianceFinding:
 
     def to_dict(self) -> Dict[str, Any]:
         return {
-            'finding_id': self.finding_id,
-            'cwe': self.cwe,
-            'title': self.title,
-            'severity': self.severity,
-            'controls': self.controls,
+            "finding_id": self.finding_id,
+            "cwe": self.cwe,
+            "title": self.title,
+            "severity": self.severity,
+            "controls": self.controls,
         }
 
 
 @dataclass
 class ComplianceReport:
     """Reporte de cumplimiento."""
+
     standard: str = ""
     standard_name: str = ""
     total_findings: int = 0
@@ -199,14 +200,14 @@ class ComplianceReport:
 
     def to_dict(self) -> Dict[str, Any]:
         return {
-            'standard': self.standard,
-            'standard_name': self.standard_name,
-            'total_findings': self.total_findings,
-            'mapped_findings': self.mapped_findings,
-            'unmapped_findings': self.unmapped_findings,
-            'controls_covered': self.controls_covered,
-            'findings': [f.to_dict() for f in self.findings],
-            'timestamp': self.timestamp,
+            "standard": self.standard,
+            "standard_name": self.standard_name,
+            "total_findings": self.total_findings,
+            "mapped_findings": self.mapped_findings,
+            "unmapped_findings": self.unmapped_findings,
+            "controls_covered": self.controls_covered,
+            "findings": [f.to_dict() for f in self.findings],
+            "timestamp": self.timestamp,
         }
 
 
@@ -220,77 +221,72 @@ class ComplianceReporter:
 
     def __init__(self) -> None:
         self.standards = list(STANDARD_INFO.keys())
-    
+
     def generate_report(self, findings: List[Dict[str, Any]], standard: str = "pci-dss") -> ComplianceReport:
         """
         Genera un reporte de cumplimiento para un estandar.
-        
+
         Args:
             findings: Lista de findings (dicts con id, cwe, title, severity)
             standard: Estandar a reportar (pci-dss, hipaa, gdpr, soc2)
-        
+
         Returns:
             ComplianceReport
         """
         if standard not in STANDARD_INFO:
             standard = "pci-dss"
-        
+
         report = ComplianceReport(
             standard=standard,
-            standard_name=STANDARD_INFO[standard]['name'],
+            standard_name=STANDARD_INFO[standard]["name"],
             total_findings=len(findings),
         )
-        
+
         controls_covered: Dict[str, List[str]] = {}
-        
+
         for fnd in findings:
-            cwe = fnd.get('cwe', '')
-            fid = fnd.get('id', fnd.get('finding_id', 'unknown'))
-            
+            cwe = fnd.get("cwe", "")
+            fid = fnd.get("id", fnd.get("finding_id", "unknown"))
+
             # Derivar CWE desde category si falta
             if not cwe:
                 from scripts.core.owasp_mapper import OwaspMapper
+
                 mapper = OwaspMapper()
-                category = fnd.get('category', '').lower()
-                cwe = mapper.CATEGORY_TO_CWE.get(category, '')
-            
+                category = fnd.get("category", "").lower()
+                cwe = mapper.CATEGORY_TO_CWE.get(category, "")
+
             if not cwe or cwe not in COMPLIANCE_MAPPING:
                 report.unmapped_findings += 1
                 continue
-            
+
             mapping = COMPLIANCE_MAPPING[cwe]
             controls = mapping.get(standard, [])
-            
+
             cf = ComplianceFinding(
                 finding_id=fid,
                 cwe=cwe,
-                title=fnd.get('title', ''),
-                severity=fnd.get('severity', ''),
+                title=fnd.get("title", ""),
+                severity=fnd.get("severity", ""),
                 controls={standard: controls} if controls else {},
             )
             report.findings.append(cf)
             report.mapped_findings += 1
-            
+
             for ctrl in controls:
                 controls_covered.setdefault(ctrl, []).append(fid)
-        
+
         report.controls_covered = controls_covered
         return report
-    
+
     def generate_all_standards(self, findings: List[Dict[str, Any]]) -> Dict[str, ComplianceReport]:
         """Genera reportes para todos los estandares."""
-        return {
-            std: self.generate_report(findings, std)
-            for std in self.standards
-        }
-    
+        return {std: self.generate_report(findings, std) for std in self.standards}
+
     def get_standard_info(self, standard: str) -> Dict[str, str]:
         """Retorna info de un estandar."""
         return STANDARD_INFO.get(standard, {})
-    
+
     def list_standards(self) -> List[Dict[str, str]]:
         """Lista todos los estandares disponibles."""
-        return [
-            {'id': k, 'name': v['name'], 'description': v['description']}
-            for k, v in STANDARD_INFO.items()
-        ]
+        return [{"id": k, "name": v["name"], "description": v["description"]} for k, v in STANDARD_INFO.items()]

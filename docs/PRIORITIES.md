@@ -91,3 +91,24 @@ Red Team encuentra vuln
 - ✅ Loop automatizado: `PurpleTeamLoop` con WAF simulado
 
 **El ciclo Purple Team esta completo.**
+
+---
+
+## Hoja de ruta ARTEX — Fases 1 a 6
+
+Vision: llevar el proyecto de CLI batch (`scan -> reporte`) a plataforma
+autonoma con grafos de conocimiento y agentes, tomando como referencia
+arquitectura a [BaaRai/ARTEX](https://github.com/BaaRai/ARTEX) (AGPL-3.0)
+**sin copiar su codigo** (reimplementacion propia MIT, ver clean room).
+
+Detalle completo, componentes por fase y Definition of Done:
+[docs/artex-roadmap.md](artex-roadmap.md).
+
+| Fase | Nombre | Estado |
+|------|--------|--------|
+| 1 | Persistencia y grafos de conocimiento (SQLite, asset + exploration graph, CLI `graph`) | En implementacion |
+| 2 | Motor multi-agente (planner / worker / retester con LLM opcional) | Implementada |
+| 3 | Captura de trafic y evidencia vinculada a findings | Implementada |
+| 4 | Approval gates human-in-the-loop (intercept, target gate, turbo) | Implementada |
+| 5 | Web UI local y API REST | Implementada |
+| 6 | Avanzado: sandbox por tarea, multi-LLM, retest autonomo, MCP | Implementada |

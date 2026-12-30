@@ -34,6 +34,7 @@
 | **SCA** | SBOM (CycloneDX 1.5), Advisories (OSV), dependencias auditadas | ✅ v2.3 |
 | **IaC** | Análisis de Docker, Kubernetes, Terraform, GitHub Actions | ✅ v2.3 |
 | **IA** | Deduplicación automática, priorización P0-P4, ponderación de endpoints sensibles | ✅ v2.2 |
+| **Grafos** | Asset graph + exploration graph persistentes (SQLite), CLI `python -m scripts.graph.cli` — Fase 1 del roadmap ARTEX | ✅ en desarrollo |
 
 ---
 

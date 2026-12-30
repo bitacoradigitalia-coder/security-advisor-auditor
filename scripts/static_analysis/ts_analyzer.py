@@ -75,7 +75,6 @@ class TypeScriptAnalyzer(JavaScriptAnalyzer):
     LANGUAGE = "typescript"
 
     def __init__(self, rules: Optional[List[Rule]] = None) -> None:
-        # type: ignore[no-redef]
         JavaScriptAnalyzer.__init__(self, rules=rules if rules is not None else self.default_rules())
         # Sobreescribir el motor con lenguaje typescript
         self.engine = RuleEngine(self.TOOL_NAME, self.LANGUAGE, self.default_rules())
@@ -87,7 +86,14 @@ class TypeScriptAnalyzer(JavaScriptAnalyzer):
     def analyze_directory(self, dir_path: Union[str, Path], languages: Optional[List[str]] = None) -> ScanResult:
         root = Path(dir_path)
         if not root.exists():
-            return ScanResult(target=str(root), tool=self.TOOL_NAME, language=self.LANGUAGE, findings=[], errors=["Directorio no encontrado: " + str(root)], success=False)
+            return ScanResult(
+                target=str(root),
+                tool=self.TOOL_NAME,
+                language=self.LANGUAGE,
+                findings=[],
+                errors=["Directorio no encontrado: " + str(root)],
+                success=False,
+            )
         all_findings: List[Finding] = []
         errors: List[str] = []
         for path in sorted(root.rglob("*")):

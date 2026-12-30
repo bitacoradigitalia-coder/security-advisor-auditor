@@ -24,6 +24,7 @@ from typing import Any, Callable, Dict, List, Optional, Tuple, cast
 @dataclass
 class OOBCallback:
     """Un callback OOB recibido por el servidor de interaccion."""
+
     callback_id: str
     interaction_id: str
     timestamp: datetime
@@ -34,13 +35,13 @@ class OOBCallback:
 
     def to_dict(self) -> Dict[str, Any]:
         return {
-            'callback_id': self.callback_id,
-            'interaction_id': self.interaction_id,
-            'timestamp': self.timestamp.isoformat(),
-            'remote_addr': self.remote_addr,
-            'method': self.method,
-            'path': self.path,
-            'user_agent': self.user_agent,
+            "callback_id": self.callback_id,
+            "interaction_id": self.interaction_id,
+            "timestamp": self.timestamp.isoformat(),
+            "remote_addr": self.remote_addr,
+            "method": self.method,
+            "path": self.path,
+            "user_agent": self.user_agent,
         }
 
 
