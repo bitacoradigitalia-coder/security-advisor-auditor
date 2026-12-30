@@ -481,10 +481,10 @@ The recommendations are organized by priority and category to help prioritize re
 
     def _generate_recommendations(self, findings: List[Dict[str, Any]]) -> Dict[str, List[Dict[str, Any]]]:
         """Generate recommendations from findings."""
-        recommendations = {"critical": [], "high": [], "medium": [], "low": []}
+        recommendations: Dict[str, List[Dict[str, Any]]] = {"critical": [], "high": [], "medium": [], "low": []}
 
         # Group findings by vulnerability type
-        by_type = {}
+        by_type: Dict[str, List[Dict[str, Any]]] = {}
         for finding in findings:
             vtype = finding.get("vulnerability_type", finding.get("type", "unknown")).lower()
             if vtype not in by_type:
@@ -900,7 +900,7 @@ The recommendations are organized by priority and category to help prioritize re
 
     def _count_by_severity(self, findings: List[Dict[str, Any]]) -> Dict[str, int]:
         """Count findings by severity."""
-        counts = {}
+        counts: Dict[str, int] = {}
         for finding in findings:
             severity = finding.get("severity", "unknown").lower()
             counts[severity] = counts.get(severity, 0) + 1
@@ -908,7 +908,7 @@ The recommendations are organized by priority and category to help prioritize re
 
     def _count_by_type(self, findings: List[Dict[str, Any]]) -> Dict[str, int]:
         """Count findings by type."""
-        counts = {}
+        counts: Dict[str, int] = {}
         for finding in findings:
             ftype = finding.get("type", "unknown").lower()
             counts[ftype] = counts.get(ftype, 0) + 1

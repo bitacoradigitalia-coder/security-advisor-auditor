@@ -20,7 +20,7 @@ import argparse
 import json
 import sys
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any, Optional, cast
 
 STANDARDS = ("owasp_samm", "nist_csf", "cis_controls")
 
@@ -165,7 +165,7 @@ def coverage_report(findings: list[dict[str, Any]], standard: Optional[str] = No
             "total_findings": len(findings),
             "unmapped_findings": unmapped,
         }
-    return report if standard is None else report[standard]
+    return cast(dict[str, Any], report if standard is None else report[standard])
 
 
 def main(argv: Optional[list[str]] = None) -> int:

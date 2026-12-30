@@ -24,8 +24,8 @@ try:
     EVIDENCE_AVAILABLE = True
 except ImportError:
     EVIDENCE_AVAILABLE = False
-    Finding = None
-    Evidence = None
+    Finding = None  # type: ignore
+    Evidence = None  # type: ignore
 
 
 # SARIF Schema version
@@ -44,7 +44,7 @@ class SarifLocation:
     physical_location: Optional[Dict[str, Any]] = None
 
     def to_dict(self) -> Dict[str, Any]:
-        result = {}
+        result: Dict[str, Any] = {}
         if self.start_line is not None:
             result["startLine"] = self.start_line
         if self.start_column is not None:
@@ -66,7 +66,7 @@ class SarifPhysicalLocation:
     region: Optional[Dict[str, Any]] = None
 
     def to_dict(self) -> Dict[str, Any]:
-        result = {"artifactLocation": self.artifact_location}
+        result: Dict[str, Any] = {"artifactLocation": self.artifact_location}
         if self.region is not None:
             result["region"] = self.region
         return result
@@ -81,7 +81,7 @@ class SarifArtifactLocation:
     index: Optional[int] = None
 
     def to_dict(self) -> Dict[str, Any]:
-        result = {"uri": self.uri}
+        result: Dict[str, Any] = {"uri": self.uri}
         if self.uri_base_id is not None:
             result["uriBaseId"] = self.uri_base_id
         if self.index is not None:
@@ -117,18 +117,18 @@ class SarifResult:
     rule_index: int
     level: str  # note, warning, error
     message: SarifMessage
-    locations: List[SarifLocation] = field(default_factory=list)
+    locations: List[Union[SarifLocation, Dict[str, Any]]] = field(default_factory=list)
     properties: Dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> Dict[str, Any]:
-        result = {
+        result: Dict[str, Any] = {
             "ruleId": self.rule_id,
             "ruleIndex": self.rule_index,
             "level": self.level,
             "message": self.message.to_dict(),
         }
         if self.locations:
-            result["locations"] = [loc.to_dict() for loc in self.locations]
+            result["locations"] = [loc.to_dict() if hasattr(loc, "to_dict") else loc for loc in self.locations]
         if self.properties:
             result["properties"] = self.properties
         return result
@@ -144,7 +144,7 @@ class SarifToolComponent:
     rules: List[Dict[str, Any]] = field(default_factory=list)
 
     def to_dict(self) -> Dict[str, Any]:
-        result = {"name": self.name}
+        result: Dict[str, Any] = {"name": self.name}
         if self.version is not None:
             result["version"] = self.version
         if self.information_uri is not None:
@@ -162,7 +162,7 @@ class SarifTool:
     extensions: List[SarifToolComponent] = field(default_factory=list)
 
     def to_dict(self) -> Dict[str, Any]:
-        result = {"driver": self.driver.to_dict()}
+        result: Dict[str, Any] = {"driver": self.driver.to_dict()}
         if self.extensions:
             result["extensions"] = [ext.to_dict() for ext in self.extensions]
         return result
@@ -178,7 +178,7 @@ class SarifRun:
     invocations: List[Dict[str, Any]] = field(default_factory=list)
 
     def to_dict(self) -> Dict[str, Any]:
-        result = {
+        result: Dict[str, Any] = {
             "tool": self.tool.to_dict(),
             "results": [r.to_dict() for r in self.results],
         }
@@ -320,7 +320,7 @@ class SarifExporter:
 
         return SarifLocation(physical_location=physical_location)
 
-    def _parse_endpoint(self, endpoint: Optional[str]) -> Optional[SarifLocation]:
+    def _parse_endpoint(self, endpoint: Optional[str]) -> Optional[Union[SarifLocation, Dict[str, Any]]]:
         """Parse endpoint URL to SARIF Location."""
         if not endpoint:
             return None
@@ -359,7 +359,7 @@ class SarifExporter:
             return self._rules_cache[rule_id]
 
         # Create rule
-        rule = {
+        rule: Dict[str, Any] = {
             "id": rule_id,
             "name": finding.name or rule_id,
             "shortDescription": {"text": finding.description[:200] if finding.description else rule_id},
@@ -615,7 +615,7 @@ def export_findings_to_sarif(
         return exporter.export_to_json(findings)
 
 
-def findings_to_sarif_json(findings: List[Any]) -> str:
+def findings_to_sarif_json(findings: List[Any]) -> Optional[str]:
     """Convert findings to SARIF JSON string."""
     return export_findings_to_sarif(findings)
 
